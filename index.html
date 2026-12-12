@@ -5220,12 +5220,19 @@ aside.aside2 .logo { display:none; }
 .sxchar-r { left:100%; }
 .th-celest .hx.boom, .th-titan .hx.boom { animation:none !important; background:none !important; box-shadow:none !important; }
 .th-celest .hx.boom .ftsym { animation:sxGlow .35s ease-in-out infinite alternate !important; }
-.dadibox { margin:12px 0; padding:12px; border-radius:12px; background:rgba(120,90,255,.12); border:1px solid rgba(160,130,255,.45); display:flex; flex-direction:column; gap:8px; }
-.dadibox b { font-size:13px; letter-spacing:.08em; text-transform:uppercase; }
-.dadirow { display:flex; gap:8px; align-items:center; } .dadirow span { font-weight:800; opacity:.8; }
-.dadirow input { flex:1; min-width:0; height:42px; border-radius:10px; border:1px solid rgba(255,255,255,.15); background:#0d1422; color:#fff; padding:0 12px; font:700 16px system-ui; }
-.dadirow .go { height:42px; padding:0 20px; width:auto; }
-.dadibox small { min-height:14px; opacity:.85; }
+.dadibox { margin:14px 0 8px; padding:14px 16px 12px; border-radius:16px; background:linear-gradient(180deg,rgba(124,92,255,.22),rgba(80,60,170,.12)); border:1px solid rgba(165,140,255,.5); box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.25); display:flex; flex-direction:column; gap:10px; width:100%; box-sizing:border-box; flex:none; }
+.dadibox b { font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#d9ccff; }
+.dadibox em { font-style:normal; font-size:11px; opacity:.65; margin-top:-8px; }
+.dadirow { display:flex; gap:10px; align-items:center; width:100%; }
+.dadirow .dadicur { font-weight:800; font-size:20px; color:#cbb8ff; }
+.dadirow input { flex:1 1 auto; min-width:0; width:100%; height:46px; border-radius:12px; border:1px solid rgba(255,255,255,.18); background:#0b1120; color:#fff; padding:0 14px; font:700 18px system-ui; box-sizing:border-box; }
+.dadirow input::placeholder { color:rgba(255,255,255,.4); font-weight:600; }
+.dadirow .go { flex:none; height:46px; width:auto; padding:0 26px; border-radius:12px; }
+.dadichips { display:flex; gap:8px; flex-wrap:wrap; }
+.dadichips button { flex:1 1 0; min-width:70px; height:34px; border-radius:999px; border:1px solid rgba(190,170,255,.4); background:rgba(255,255,255,.07); color:#e6dcff; font:700 13px system-ui; cursor:pointer; }
+.dadichips button:hover { background:rgba(160,130,255,.3); }
+.dadibox small { min-height:16px; opacity:.9; font-size:12.5px; line-height:1.3; }
+.wm-btns { align-items:stretch; }
 
 </style>
 <script>
@@ -7712,8 +7719,9 @@ ngTile("flyer", "Iceberg Flyer", "linear-gradient(165deg,#7fd0ff,#0b2f5e)", "", 
     if (!isDadi()) return;
     const anchor = $("wmReset"); if (!anchor || !anchor.parentElement) return;
     const d = document.createElement("div"); d.id = "dadiTop"; d.className = "dadibox";
-    d.innerHTML = `<b>Add money</b><div class="dadirow"><span>$</span><input id="dadiAmt" type="number" min="0.01" step="0.01" max="${MAXADD}" placeholder="Amount" inputmode="decimal"><button id="dadiGo" class="go">Add</button></div><small id="dadiMsg"></small>`;
-    anchor.parentElement.insertBefore(d, anchor);
+    d.innerHTML = `<b>Add money</b><em>Up to $100,000,000 at a time</em><div class="dadirow"><span class="dadicur">$</span><input id="dadiAmt" type="number" min="0.01" step="0.01" max="${MAXADD}" placeholder="Amount" inputmode="decimal"><button id="dadiGo" class="go">Add</button></div><div class="dadichips"><button type="button" data-v="1000000">+$1M</button><button type="button" data-v="10000000">+$10M</button><button type="button" data-v="100000000">+$100M</button></div><small id="dadiMsg"></small>`;
+    d.querySelectorAll(".dadichips button").forEach(b => b.onclick = () => { $("dadiAmt").value = b.dataset.v; $("dadiAmt").focus(); });
+    const row = anchor.parentElement; row.parentElement.insertBefore(d, row);
     $("dadiGo").onclick = () => {
       if (!isDadi()) { clear(); return; }
       const msgEl = $("dadiMsg"), v = Math.round(parseFloat($("dadiAmt").value) * 100) / 100;
