@@ -1317,19 +1317,22 @@
 <script>
 const EDGE = 0.01, START = 1000;
 // Slots pay back more than the other games. SLOT_RTP = 1.05 means $105 back per $100 bet on average. Set to 0.99 for the old odds.
-const SLOT_RTP = 1.05, SLOT_BOOST = SLOT_RTP / 0.99;
+const SLOT_RTP = 0.8, SLOT_BOOST = SLOT_RTP / 0.99;
 // Small slot wins are lifted so every win is a profit but wins still vary: a raw win t below SLOT_LIFT_TO
 // becomes SLOT_MIN_WIN + (SLOT_LIFT_TO - SLOT_MIN_WIN) * sqrt(t / SLOT_LIFT_TO), e.g. 0.05x -> 1.43x, 0.3x -> 1.77x, 1x -> 2.24x, 3x+ unchanged.
-const SLOT_MIN_WIN = 1.2, SLOT_LIFT_TO = 3;
+const SLOT_MIN_WIN = 1.1, SLOT_LIFT_TO = 2;
 // But SLOT_SMALL_CHANCE of those small wins stay small instead: they pay back part of the bet, 0.5x to 0.8x (bigger raw win -> bigger part).
-const SLOT_SMALL_CHANCE = 0.2;
+const SLOT_SMALL_CHANCE = 0.35;
+// Per-slot trim so every slot lands near 97% payback (measured over 150k+ rounds each).
+const SLOT_TRIM = { cosmic: .8, heist: .91, forge: .86, clover: .97, candy: 1.04, salvage: .86, pharaoh: 1.04, wildwest: 1.04, neon: .83 };
+const CLASSIC_RTP = 0.97;
 const slotLift = (t, rng = rand) => {
   if (!(t > 0 && t < SLOT_LIFT_TO)) return t;
   if (rng() < SLOT_SMALL_CHANCE) return Math.round((0.4 + 0.5 * Math.sqrt(t / SLOT_LIFT_TO)) * 10) / 10;
   return Math.round((SLOT_MIN_WIN + (SLOT_LIFT_TO - SLOT_MIN_WIN) * Math.sqrt(t / SLOT_LIFT_TO)) * 100) / 100;
 };
 let slotBoosted = false, slotBoostX = 1; // slotBoostX scales on-screen line wins so they add up to the boosted payout
-const slotFloor = round => (rng, buy) => { const R = round(rng, buy), t = slotLift(R.total, rng); slotBoosted = t > R.total; slotBoostX = R.total > 0 ? t / R.total : 1; R.total = t; return R; };
+const slotFloor = (round, trim = 1) => (rng, buy) => { const R = round(rng, buy), t = R.total > 0 ? Math.round(slotLift(R.total, rng) * trim * 100) / 100 : 0; slotBoosted = t > R.total; slotBoostX = R.total > 0 ? t / R.total : 1; R.total = t; return R; };
 // Multiplier tag at the end of each winning payline
 function lineTags(svg, LINES, wins, cols, nc, nr) {
   let box = svg.parentElement.querySelector(".lntags");
@@ -2749,8 +2752,8 @@ SETUP.baccarat = () => {};
 // Each symbol's pair and triple are set so the average return is SLOT_RTP (40% from pairs, 60% from triples).
 const SYM = [["🍒", 30], ["🍋", 25], ["🔔", 20], ["⭐", 15], ["💎", 7], ["7️⃣", 3]];
 const sRound = m => m >= 100 ? Math.round(m) : Math.round(m * 10) / 10;
-const SPAY = SYM.map(([, w]) => { const p = w / 100; return sRound(0.6 * SLOT_RTP / (SYM.length * p ** 3)); });
-const SPAY2 = SYM.map(([, w]) => { const p = w / 100; return sRound(0.4 * SLOT_RTP / (SYM.length * p ** 2 * (1 - p))); });
+const SPAY = SYM.map(([, w]) => { const p = w / 100; return sRound(0.6 * CLASSIC_RTP / (SYM.length * p ** 3)); });
+const SPAY2 = SYM.map(([, w]) => { const p = w / 100; return sRound(0.4 * CLASSIC_RTP / (SYM.length * p ** 2 * (1 - p))); });
 let slSpin = false;
 const pickSym = () => { let x = rand() * 100; for (let i = 0; i < SYM.length; i++) { x -= SYM[i][1]; if (x < 0) return i; } return 0; };
 SETUP.slots = () => { $("slPay").innerHTML = SYM.map(([s], i) => `<span>${s}${s}${s} = ${Math.max(SLOT_MIN_WIN, SPAY[i])}× · ${s}${s} = ${Math.max(SLOT_MIN_WIN, SPAY2[i])}×</span>`).join(""); };
@@ -3488,7 +3491,7 @@ function vRound(rng, buy) {
 }
 
 // Minimum-win boost (must run before the tumble-slot configs below grab fRound / vRound)
-ccRound = slotFloor(ccRound); hRound = slotFloor(hRound); fRound = slotFloor(fRound); lRound = slotFloor(lRound); vRound = slotFloor(vRound);
+ccRound = slotFloor(ccRound, SLOT_TRIM.cosmic); hRound = slotFloor(hRound, SLOT_TRIM.heist); fRound = slotFloor(fRound, SLOT_TRIM.forge); lRound = slotFloor(lRound, SLOT_TRIM.clover); vRound = slotFloor(vRound, SLOT_TRIM.candy);
 
 // ---------- Shared tumble-slot player (Thunder Forge, Candy Volcano) ----------
 const dataToBlobURL = d => { const [h, b] = d.split(","), bin = atob(b), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return URL.createObjectURL(new Blob([u], { type: h.slice(5, h.indexOf(";")) })); };
@@ -3846,7 +3849,7 @@ const SVART = {"sym": ["data:image/webp;base64,UklGRqQxAABXRUJQVlA4WAoAAAAQAAAAo
   ONE.salvage = () => bet_(false);
 })();
 
-SvRound = slotFloor(SvRound);
+SvRound = slotFloor(SvRound, SLOT_TRIM.salvage);
 
 // ---------- Reality check every 20 minutes ----------
 let nextCheck = 20;
@@ -4762,6 +4765,95 @@ aside.aside2 .logo { display:none; }
   .pghead { padding:10px 12px; gap:10px; border-radius:14px; flex-wrap:wrap; } .pgic { width:38px; height:38px; border-radius:11px; } .pgic .ic2 { width:20px; height:20px; }
   .pghead h1 { font-size:19px; } .pgsearch { height:36px; width:100%; margin-left:0; } .pgwm { width:80px; height:80px; }
 }
+/* scratch card ribbon titles: centred on each artwork's ribbon, scaling with the card */
+.sccard { container-type:inline-size; }
+.sctitle { left:34.5%; top:9.4%; width:46%; transform:translate(-50%,-50%); font-size:5.6cqw; line-height:1; white-space:nowrap; letter-spacing:.03em; }
+.sccard.dia .sctitle { left:29.5%; top:14%; width:42%; font-size:4.7cqw; transform:translate(-50%,-50%) rotate(-2.5deg); }
+
+/* ================= PREMIUM TABLE GAMES: Dragon Tiger, Sic Bo, Craps ================= */
+.dtfelt, .sbfelt, .crfelt { isolation:isolate; overflow:visible; border:0; padding:34px 28px; min-height:340px; border-radius:26px;
+  box-shadow:0 0 0 5px #4a2a0e, 0 0 0 7px #d4a64e, 0 0 0 9px #7a4a14, 0 0 0 15px #2a1707, 0 26px 50px rgba(0,0,0,.6), inset 0 0 90px rgba(0,0,0,.55), inset 0 2px 0 rgba(255,255,255,.1); }
+.dtfelt::before, .sbfelt::before, .crfelt::before { content:""; position:absolute; inset:0; z-index:-1; border-radius:26px; background:radial-gradient(circle at 50% 0%,rgba(255,255,255,.1),transparent 55%), repeating-linear-gradient(45deg,rgba(255,255,255,.03) 0 2px,transparent 2px 6px), repeating-linear-gradient(-45deg,rgba(0,0,0,.08) 0 2px,transparent 2px 6px); }
+.dtfelt::after, .sbfelt::after, .crfelt::after { content:""; position:absolute; inset:12px; border-radius:18px; border:1.5px solid rgba(255,211,107,.35); pointer-events:none; box-shadow:inset 0 0 0 4px rgba(0,0,0,.12); }
+.dtfelt, .sbfelt, .crfelt { margin:14px 14px 40px; }
+/* premium cards */
+.dtfelt .pcard { background:linear-gradient(160deg,#fffdf6,#efe6d2); border:1px solid #cdbd98; border-radius:12px; box-shadow:0 14px 22px rgba(0,0,0,.5), inset 0 0 0 3px rgba(212,166,78,.28), inset 0 1px 0 #fff; color:#1b1b2b; }
+.dtfelt .pcard b { font-size:44px; filter:drop-shadow(0 2px 0 rgba(0,0,0,.12)); }
+.dtfelt .pcard.back { background:repeating-linear-gradient(45deg,#a3141f 0 5px,#7a0c16 5px 10px); border:5px solid #f4e6bd; box-shadow:0 14px 22px rgba(0,0,0,.5), inset 0 0 0 2px #d4a64e; }
+/* Dragon Tiger */
+.dtfelt { gap:20px; background:radial-gradient(ellipse at 50% 45%,#9c1d1d,#4a0808 62%,#220303); }
+.dtside { position:relative; padding:44px 30px 22px; border-radius:20px; border:1px solid rgba(255,255,255,.1); box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 14px 30px rgba(0,0,0,.35); }
+.dtside.dragon { background:linear-gradient(180deg,rgba(255,110,60,.34),rgba(120,10,10,.2)); } .dtside.tiger { background:linear-gradient(180deg,rgba(255,196,60,.32),rgba(120,60,0,.2)); }
+.dtside::before { content:""; position:absolute; top:-26px; left:50%; width:58px; height:58px; transform:translateX(-50%); border-radius:50%; border:3px solid #f1cd78; box-shadow:0 8px 16px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.4); background:center/62% no-repeat, radial-gradient(circle at 35% 30%,#ff7a4a,#a5120f 70%); }
+.dtside.dragon::before { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffe9a8' d='M12 2c1 3 4 4.5 4 8a4 4 0 0 1-8 0c0-1.2.5-2 1-3 .3 1.2 1 1.8 1.8 2C10.5 6.5 11 4 12 2Zm-5 12c1.5 3.5 3.200 5 5 8 1.800-3 3.500-4.500 5-8-1.500 1.200-3.200 1.800-5 1.800S8.500 15.200 7 14Z'/%3E%3C/svg%3E"); }
+.dtside.tiger::before { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff1c2' d='M4 3l4 18h2L6.500 3Zm5.500 0 3 18h2L11.500 3Zm5.500 0 3 18h2L17 3Z' transform='translate(-1 0) scale(.95)'/%3E%3C/svg%3E"); background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%231a0d00'%3E%3C/g%3E%3Cpath fill='%23fff1c2' d='M3 4c5 1 8 5 9 10-3-2-6-2-9-1 2-2 3-5 0-9Zm18 0c-5 1-8 5-9 10 3-2 6-2 9-1-2-2-3-5 0-9ZM8 18c2 2 6 2 8 0l-1 3h-6Z'/%3E%3C/svg%3E"); background-color:#b8701a; }
+.dtname { font-size:24px; letter-spacing:.18em; background:linear-gradient(180deg,#fff2c0,#e8b64a); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+.dtvs { position:relative; display:grid; place-items:center; width:70px; height:70px; border-radius:50%; font-size:24px; background:radial-gradient(circle at 35% 30%,#2a1010,#0c0303); border:3px solid #d4a64e; box-shadow:0 0 24px rgba(255,150,60,.5), inset 0 0 14px rgba(0,0,0,.8); color:#ffe39a; opacity:1; }
+.dtside.won { box-shadow:0 0 0 3px #ffd36b, 0 0 60px rgba(255,200,80,.65), 0 14px 30px rgba(0,0,0,.35); transform:translateY(-6px) scale(1.03); }
+.dtside.won::after { content:""; position:absolute; inset:-30px; z-index:-1; border-radius:50%; background:repeating-conic-gradient(rgba(255,214,120,.22) 0 8deg,transparent 8deg 20deg); mask-image:radial-gradient(circle,#000,transparent 70%); animation:rcSpin 12s linear infinite; }
+.dtside.lost { opacity:.45; filter:saturate(.3) brightness(.8); transform:scale(.97); }
+.dtfelt .bjbanner, .sbfelt .bjbanner, .crfelt .bjbanner { bottom:-34px; padding:9px 30px; border-radius:14px; font:900 22px "Arial Black",system-ui; letter-spacing:.06em; background:linear-gradient(180deg,#2a1a1f,#12080b); border:2px solid #ff4f6e; color:#ff8da1; box-shadow:0 12px 26px rgba(0,0,0,.6); }
+.dtfelt .bjbanner.win, .sbfelt .bjbanner.win, .crfelt .bjbanner.win { background:linear-gradient(180deg,#ffe58a,#e6a91c); border-color:#fff3c4; color:#3a2300; box-shadow:0 0 36px rgba(255,200,70,.7), 0 12px 26px rgba(0,0,0,.6); }
+.dtfelt .bjbanner.push, .sbfelt .bjbanner.push, .crfelt .bjbanner.push { background:linear-gradient(180deg,#34465a,#1f2c3a); border-color:#8fb0cf; color:#e1edf8; }
+/* bet buttons */
+.tgopts { gap:12px; margin:8px 14px 0; }
+.tgopts button { position:relative; overflow:hidden; border-radius:16px; padding:12px 22px; min-width:128px; border:1px solid rgba(255,255,255,.14); background:linear-gradient(180deg,#27405a,#16273a); box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 6px 0 #0c1520, 0 10px 18px rgba(0,0,0,.4); transition:transform .12s, box-shadow .12s, filter .12s; }
+.tgopts button::before { content:""; position:absolute; left:0; right:0; top:0; height:48%; background:linear-gradient(rgba(255,255,255,.14),transparent); pointer-events:none; }
+.tgopts button:hover { transform:translateY(-2px); filter:brightness(1.12); } .tgopts button:active { transform:translateY(4px); box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 2px 0 #0c1520; }
+.tgopts button b { font-size:16px; letter-spacing:.02em; text-shadow:0 2px 0 rgba(0,0,0,.35); } .tgopts button small { color:#c3d3e2; }
+.tgopts button.sel { border-color:#ffe08a; background:linear-gradient(180deg,#5a4a1c,#2c230c); box-shadow:0 0 0 2px #ffd36b, 0 0 26px rgba(255,211,107,.4), 0 6px 0 #1a1405; transform:translateY(-3px); }
+.tgopts button.sel::after { content:"✓"; position:absolute; top:6px; right:9px; width:18px; height:18px; border-radius:50%; background:#ffd36b; color:#3a2300; font:900 11px/18px system-ui; text-align:center; }
+.dtopts button.dragon { background:linear-gradient(180deg,#a8301f,#5a0f0b); box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 6px 0 #2a0604, 0 10px 18px rgba(0,0,0,.4); } .dtopts button.tiger { background:linear-gradient(180deg,#d28a1f,#7a4605); box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 6px 0 #3a2002, 0 10px 18px rgba(0,0,0,.4); } .dtopts button.tie { background:linear-gradient(180deg,#1f9d5a,#0b4a2a); box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 6px 0 #04200f, 0 10px 18px rgba(0,0,0,.4); }
+.dtopts button.sel { box-shadow:0 0 0 2px #ffd36b, 0 0 26px rgba(255,211,107,.5), 0 6px 0 #1a1405; }
+.dtopts button { min-width:150px; padding:14px 26px; } .dtopts button b { font-size:19px; }
+/* Sic Bo */
+.sbfelt { background:radial-gradient(ellipse at 50% 30%,#13906c,#05392d 65%,#021a15); gap:16px; }
+.sbfelt .sbbowl, .sbfelt .sbsum { position:relative; z-index:1; }
+.sbfelt::before { background:radial-gradient(circle at 50% 0%,rgba(255,255,255,.1),transparent 55%), repeating-linear-gradient(45deg,rgba(255,255,255,.03) 0 2px,transparent 2px 6px), repeating-linear-gradient(-45deg,rgba(0,0,0,.08) 0 2px,transparent 2px 6px); }
+.sbbowl { width:290px; height:170px; border-radius:0 0 145px 145px / 0 0 100px 100px; margin-top:24px; background:radial-gradient(ellipse at 50% 0%,#fff0b8,#e0aa3a 38%,#8a5a0c 85%); box-shadow:inset 0 16px 26px rgba(0,0,0,.38), inset 0 -10px 20px rgba(255,220,130,.25), 0 16px 30px rgba(0,0,0,.55), 0 0 0 3px #5a3a08; padding-top:26px; }
+.sbbowl::before { content:""; position:absolute; left:-10px; right:-10px; top:-12px; height:28px; border-radius:50%; background:linear-gradient(180deg,#fff3c4,#d9a034 55%,#8a5a0c); box-shadow:0 4px 8px rgba(0,0,0,.4), inset 0 -3px 5px rgba(0,0,0,.25); }
+.sbdice { gap:14px; position:relative; z-index:2; }
+.sbdice .tgdie { width:64px; height:64px; padding:10px; border-radius:15px; background:radial-gradient(circle at 30% 25%,#ff8a8a,#d4202f 45%,#7a0612 100%); box-shadow:inset 0 -5px 8px rgba(0,0,0,.35), inset 0 3px 4px rgba(255,255,255,.45), 0 10px 14px rgba(0,0,0,.5); border:1px solid rgba(255,220,220,.35); }
+.sbdice .tgdie i.on { background:radial-gradient(circle at 35% 30%,#fff,#f0e6d0 70%); box-shadow:inset 0 -2px 3px rgba(0,0,0,.3), 0 1px 1px rgba(0,0,0,.4); width:11px; height:11px; }
+.sblid { top:-86px; height:150px; border-radius:145px 145px 24px 24px; background:radial-gradient(ellipse at 38% 22%,rgba(255,255,255,.65),rgba(190,225,255,.28) 42%,rgba(110,160,215,.2)); border:2px solid rgba(255,255,255,.5); box-shadow:inset 0 0 30px rgba(255,255,255,.25), 0 10px 24px rgba(0,0,0,.4); }
+.sbsum { font-size:18px; padding:7px 22px; border-radius:999px; background:rgba(0,0,0,.35); border:1px solid rgba(255,211,107,.35); } .sbsum b { font-size:24px; }
+.sbopts { margin:16px 14px 0; padding:18px; border-radius:22px; background:radial-gradient(ellipse at 50% 0%,#0f6f55,#053b2f 70%); box-shadow:0 0 0 3px #7a4a14, 0 0 0 5px #d4a64e, 0 16px 30px rgba(0,0,0,.45), inset 0 0 40px rgba(0,0,0,.4); gap:12px; }
+.sbrow { gap:10px; width:100%; } .sbrow:first-child button { flex:1; min-width:0; }
+.sbrow.tot { display:grid !important; grid-template-columns:repeat(7,minmax(0,1fr)); gap:8px; max-width:720px; } .sbrow.tot button { min-width:0 !important; padding:10px 4px; border-radius:12px; }
+.sbopts button { background:linear-gradient(180deg,#2c4a63,#16293a); }
+.sbopts button[data-k="small"] { background:linear-gradient(180deg,#2f6fc9,#173a73); } .sbopts button[data-k="big"] { background:linear-gradient(180deg,#d13a45,#6e1119); }
+.sbopts button[data-k="odd"], .sbopts button[data-k="even"] { background:linear-gradient(180deg,#5a3d8f,#2b1b4d); }
+.sbopts button.gold { background:linear-gradient(180deg,#e6b43a,#8a5d06); } .sbopts button.gold b { color:#fff4c4; }
+.sbopts button.sel { background:linear-gradient(180deg,#6a5520,#2e2509); }
+.sbopts button.hit { border-color:#7dffb4; background:linear-gradient(180deg,#1f9d5a,#0b4a2a); box-shadow:0 0 0 2px #7dffb4, 0 0 30px rgba(80,255,150,.55), 0 6px 0 #04200f; animation:pgBob .6s ease-in-out 3; }
+/* Craps */
+.crfelt { background:radial-gradient(ellipse at 50% 40%,#1f9a4d,#08421f 65%,#032311); gap:18px; }
+.crpoints { gap:12px; }
+.crpoints span { position:relative; width:60px; height:60px; border-radius:50%; font-size:22px; border:3px dashed rgba(255,244,200,.55); background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.18),rgba(0,0,0,.28)); box-shadow:0 6px 12px rgba(0,0,0,.4), inset 0 0 0 4px rgba(0,0,0,.15); text-shadow:0 2px 0 rgba(0,0,0,.4); }
+.crpoints span.on { background:radial-gradient(circle at 35% 30%,#fff,#e9e2cf); color:#0d4a22; border:3px solid #ffd36b; box-shadow:0 0 0 3px rgba(255,211,107,.35), 0 0 30px rgba(255,255,255,.55), 0 6px 12px rgba(0,0,0,.4); text-shadow:none; transform:translateY(-4px) scale(1.08); }
+.crpoints span.on::after { content:"POINT"; position:absolute; bottom:-18px; left:50%; transform:translateX(-50%); padding:1px 7px; border-radius:6px; background:#ffd36b; color:#3a2300; font:900 9px system-ui; letter-spacing:.1em; }
+.crdice { gap:22px; min-height:90px; align-items:center; }
+.crdice .tgdie { width:76px; height:76px; padding:12px; border-radius:17px; background:linear-gradient(145deg,#ffffff,#e7e0cf 60%,#c9c0a8); box-shadow:inset 0 -6px 8px rgba(0,0,0,.14), inset 0 3px 3px #fff, 0 16px 16px rgba(0,0,0,.5); border:1px solid rgba(0,0,0,.12); }
+.crdice .tgdie i.on { width:13px; height:13px; background:radial-gradient(circle at 35% 30%,#555,#050505); box-shadow:inset 0 2px 2px rgba(255,255,255,.2); }
+.crstat { padding:7px 24px; border-radius:999px; background:rgba(0,0,0,.4); border:1px solid rgba(255,211,107,.4); font-size:17px; }
+.crlog span { background:rgba(0,0,0,.4); border:1px solid rgba(255,255,255,.12); } .crlog span.seven { background:linear-gradient(180deg,#e0384a,#8a0f1c); }
+.cropts button[data-k="pass"] { background:linear-gradient(180deg,#1f9d5a,#0b4a2a); } .cropts button[data-k="dont"] { background:linear-gradient(180deg,#c9373f,#6a1016); } .cropts button[data-k="field"] { background:linear-gradient(180deg,#d29a22,#7a4f05); }
+.cropts button.sel { box-shadow:0 0 0 2px #ffd36b, 0 0 26px rgba(255,211,107,.5), 0 6px 0 #1a1405; }
+.dtopts button.sel, .cropts button.sel { filter:brightness(1.1); }
+@media (max-width:760px) {
+  .dtfelt, .sbfelt, .crfelt { margin:10px 8px 34px; padding:26px 12px; border-radius:20px; min-height:0; }
+  .dtfelt { gap:6px; } .dtside { padding:38px 12px 14px; } .dtvs { width:46px; height:46px; font-size:16px; } .dtname { font-size:17px; } .dtside::before { width:46px; height:46px; top:-22px; }
+  .sbbowl { width:240px; height:146px; } .sbdice .tgdie { width:54px; height:54px; } .sbopts { padding:10px; margin:10px 6px 0; } .sbrow.tot { gap:5px; } .sbrow.tot button b { font-size:14px; } .sbrow.tot button small { font-size:9px; }
+  .sbrow:first-child { flex-wrap:wrap; } .sbrow:first-child button { flex:1 1 30%; }
+  .crpoints { gap:6px; } .crpoints span { width:44px; height:44px; font-size:17px; } .crdice .tgdie { width:62px; height:62px; } .tgopts { margin:8px 6px 0; } .tgopts button { min-width:0; padding:10px 12px; }
+  .dtopts button { min-width:0; flex:1; padding:12px 8px; }
+}
+.dtfelt, .sbfelt, .crfelt { width:min(calc(100% - 28px),680px); box-sizing:border-box; align-self:center; padding-bottom:50px; }
+.sbopts { width:min(calc(100% - 28px),680px); box-sizing:border-box; align-self:center; }
+/* advent: doors run 1-24 in order, door 24 is a normal-size gold door */
+.addoor.big { grid-column:auto !important; aspect-ratio:1/1.05 !important; --dc:#e0a21c !important; }
+.addoor.big .adfront b { width:58px; height:58px; font-size:28px; }
+@media (max-width:760px) { .addoor.big .adfront b { width:42px; height:42px; font-size:20px; } }
 
 </style>
 <script>
@@ -5593,7 +5685,7 @@ function ntRound(rng, buy) {
 
 // ---------- UI for the 3 new slots (shared engine, same wallet, lift, pop-ups and line tags as the other slots) ----------
 [PV, WW, NT].forEach(C => { C.SCALE *= SLOT_BOOST; C.FSCALE *= SLOT_BOOST; });
-const pvRoundF = slotFloor(pvRound), wwRoundF = slotFloor(wwRound), ntRoundF = slotFloor(ntRound);
+const pvRoundF = slotFloor(pvRound, SLOT_TRIM.pharaoh), wwRoundF = slotFloor(wwRound, SLOT_TRIM.wildwest), ntRoundF = slotFloor(ntRound, SLOT_TRIM.neon);
 const NS_COLS = ["#ffd84d", "#3dffb4", "#ff6bd5", "#6bc6ff", "#ff8a3a"];
 const NS = {};
 function nsMake(cfg) {
@@ -6816,7 +6908,7 @@ fvRender();
   const secIds = name => { const h = [...document.querySelectorAll("#v-lobby h2.cat")].find(x => x.textContent.trim().startsWith(name)); return h ? [...h.nextElementSibling.querySelectorAll(".tile-g[data-go]")].map(t => t.dataset.go) : []; };
   const CAT = {
     originals: { t: "Originals", sub: "Lucky Lab's own games", ids: secIds("Originals"), c: "#ff8a4c" },
-    slots: { t: "Slots", sub: "Boosted play-money slots", ids: secIds("Slots"), c: "#ffcf4d" },
+    slots: { t: "Slots", sub: "Play-money slots", ids: secIds("Slots"), c: "#ffcf4d" },
     table: { t: "Table Games", sub: "Cards, wheels and tables", ids: secIds("Table"), c: "#4fd1ff" },
     fresh: { t: "New Games", sub: "The latest additions", ids: ["tcp", "dragon", "sicbo", "craps", "flyer", "scratch", "neon", "wildwest", "pharaoh", "holdem", "blackjack", "icefish", "frog", "penalty", "duck", "cups", "horse"], c: "#b18cff" },
   };
@@ -6924,7 +7016,7 @@ fvRender();
   const adNow = () => { const d = new Date(); if (AD.y !== d.getFullYear()) { AD.y = d.getFullYear(); AD.open = {}; adSave(); } return d; };
   const adToday = () => { const d = adNow(); return d.getMonth() === 11 && d.getDate() <= 24 ? d.getDate() : 0; };
   const adReady = () => { const t = adToday(); return t && !AD.open[t]; };
-  const AD_ORDER = [7, 15, 2, 21, 11, 4, 18, 9, 24, 13, 1, 20, 6, 16, 10, 3, 22, 12, 5, 19, 14, 8, 23, 17];
+  const AD_ORDER = Array.from({ length: 24 }, (_, i) => i + 1);
   const AD_COL = ["#d93a4a", "#1f9d5c", "#d8a630", "#3a6fd9", "#a046d6", "#1fa3a3"];
   const adPrize = day => { if (day === 24) return 1000; const r = rand(); return r < .35 ? 50 : r < .62 ? 75 : r < .8 ? 100 : r < .91 ? 150 : r < .97 ? 250 : 500; };
   function adventPage() {
@@ -6959,8 +7051,8 @@ fvRender();
         `<div class="prbar"><i style="width:${adN / 24 * 100}%"></i></div><span>${adN}/24 doors opened</span>`, "Open calendar", "#ff5a6e", "#b3122f", adReady()],
       ["vip", 3, "VIP CLUB", "VIP Level-ups", `You're <b style="color:${T[5]}">${T[0]}</b>. Every level pays a bonus and bigger daily gifts.`,
         `<div class="prbar"><i style="width:${vipPct}%"></i></div><span>${N ? `${Math.round(VIP.xp).toLocaleString()} / ${N[1].toLocaleString()} XP to ${N[0]}` : "Top level reached"}</span>`, "See levels", "#b18cff", "#5b2fd6", false],
-      ["slots", 4, "ALWAYS ON", "Boosted Slots", "Every slot here pays back <b>over 100%</b>. Spin and see for yourself.",
-        `<div class="prstat"><b>${CAT.slots.ids.length}</b><small>slots</small></div><div class="prstat"><b>105%+</b><small>payback</small></div>`, "Play slots", "#ff8a3c", "#c2401a", false],
+      ["slots", 4, "ALWAYS ON", "Fair Slots", "Every slot here is tuned to pay back about <b>97%</b>, with big wins and small ones.",
+        `<div class="prstat"><b>${CAT.slots.ids.length}</b><small>slots</small></div><div class="prstat"><b>~97%</b><small>payback</small></div>`, "Play slots", "#ff8a3c", "#c2401a", false],
       ["fresh", 5, "JUST ADDED", "New Games", "Three Card Poker, Sic Bo, Craps, Iceberg Flyer and more.",
         `<div class="prstat"><b>${CAT.fresh.ids.length}</b><small>new games</small></div>`, "Play new games", "#4fb8ff", "#1c5fd0", false],
     ];
