@@ -8005,7 +8005,7 @@ fvRender();
     let cfg = { on: true, music: 0.5, sfx: 0.8 };
     try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
     const saveCfg = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} };
-    let ac = null, master, sfxG, musG, rvIn, noiseBuf, run = null, curTheme = "", started = false, timer = 0;
+    let an = null, ac = null, master, sfxG, musG, rvIn, noiseBuf, run = null, curTheme = "", started = false, timer = 0;
     const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 
     function init() {
@@ -8014,6 +8014,7 @@ fvRender();
       const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = 0.005; comp.release.value = 0.2;
       master = ac.createGain(); sfxG = ac.createGain(); musG = ac.createGain();
       sfxG.connect(comp); musG.connect(comp); comp.connect(master); master.connect(ac.destination);
+      an = ac.createAnalyser(); an.fftSize = 2048; master.connect(an);
       // small hall reverb from a generated impulse
       const len = ac.sampleRate * 1.9, ir = ac.createBuffer(2, len, ac.sampleRate);
       for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
@@ -8026,8 +8027,8 @@ fvRender();
     function applyVol() {
       if (!ac) return; const t = ac.currentTime;
       master.gain.setTargetAtTime(cfg.on ? 1 : 0, t, 0.05);
-      sfxG.gain.setTargetAtTime(cfg.sfx * 0.9, t, 0.05);
-      musG.gain.setTargetAtTime(cfg.music * 0.55, t, 0.08);
+      sfxG.gain.setTargetAtTime(cfg.sfx * 1.1, t, 0.05);
+      musG.gain.setTargetAtTime(cfg.music * 1.3, t, 0.08);
     }
 
     // ----- building blocks -----
@@ -8156,10 +8157,15 @@ fvRender();
     // ----- first gesture + click sounds -----
     const SPINTXT = /spin|bet|deal|play|start|drop|roll|flip|launch|shoot|kick|draw|hit|stand|buy|reveal|cash|toss|pump|hop|go\b|throw|fish|drill|dive|jump/i;
     let curGame = "lobby";
-    addEventListener("pointerdown", e => {
+    const unlock = () => {
       if (!init()) return;
-      if (ac.state !== "running") ac.resume().catch(() => {});
+      if (ac.state !== "running") { ac.resume().catch(() => {}); try { const b = ac.createBuffer(1, 1, 22050), n = ac.createBufferSource(); n.buffer = b; n.connect(ac.destination); n.start(0); } catch (e) {} }
       if (!started) { startMusic(); setTheme(themeFor(curGame)); }
+    };
+    ["click", "touchend", "keydown", "mousedown"].forEach(ev => addEventListener(ev, unlock, true));
+    window.LL_audio = () => { let rms = 0; if (an) { const d = new Float32Array(an.fftSize); an.getFloatTimeDomainData(d); rms = Math.sqrt(d.reduce((a, x) => a + x * x, 0) / d.length); } return { state: ac && ac.state, on: cfg.on, theme: curGame && curTheme, music: cfg.music, sfx: cfg.sfx, rms }; };
+    addEventListener("pointerdown", e => {
+      unlock(); if (!ac) return;
       const el = e.target.closest && e.target.closest("button,[data-go],.tile-g,.llchip,.tile,.cell,[data-i],a,.cardbtn,select,input[type=checkbox],input[type=range]");
       if (!el || el.closest("#sndWrap")) return;
       if (!gate("click", 40)) return;
