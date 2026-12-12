@@ -4963,6 +4963,20 @@ aside.aside2 .logo { display:none; }
 .ngst[data-g="feast"] .tag2 { max-width:min(480px,54vw); margin:12px auto 0; padding:8px 14px; font-size:12px; line-height:1.35; background:rgba(20,6,2,.78); border:1px solid rgba(255,200,90,.25); border-radius:12px; color:#f1d9b8; box-shadow:0 4px 14px rgba(0,0,0,.4); }
 @media (max-width:900px) { .nswrap.ftwrap { padding:10px 10px 12px; } .ngst[data-g="feast"] .tag2 { max-width:92vw; } }
 .nswrap.ftwrap .hxtitle { filter:none !important; }
+/* ---- Big Bite Buffet: messy room ---- */
+.ftroom { display:none; position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; border-radius:inherit; }
+#v-game .stage:has(.ngst[data-g="feast"]:not(.hidden)) > .ftroom { display:block; }
+.ftroomsvg { width:100%; height:100%; display:block; }
+#v-game .stage:has(.ngst[data-g="feast"]:not(.hidden)) { background:#120d08 !important; }
+.ngst[data-g="feast"] { z-index:2; }
+.ftflick { opacity:0; animation:ftFlicker 7s infinite; }
+@keyframes ftFlicker { 0%,100% { opacity:.0; } 8% { opacity:.35; } 9% { opacity:0; } 10% { opacity:.5; } 11% { opacity:.05; } 48% { opacity:0; } 50% { opacity:.25; } 51% { opacity:0; } 83% { opacity:.4; } 84% { opacity:0; } 85% { opacity:.3; } 86% { opacity:0; } }
+.ftglow { animation:ftGlow 3.4s ease-in-out infinite; transform-origin:center; transform-box:fill-box; } .ftglow2 { animation-duration:4.6s; animation-delay:-1.3s; }
+@keyframes ftGlow { 0%,100% { opacity:1; } 45% { opacity:.88; } 50% { opacity:.55; } 55% { opacity:.95; } }
+.ftlampg { animation:ftSway 5s ease-in-out infinite; transform-origin:50% 0; transform-box:fill-box; } @keyframes ftSway { 0%,100% { transform:rotate(-.6deg); } 50% { transform:rotate(.6deg); } }
+.ftfly { animation:ftFly 2.8s ease-in-out infinite; }
+@keyframes ftFly { 0% { transform:translate(0,0); } 20% { transform:translate(34px,-22px); } 40% { transform:translate(-10px,-40px); } 60% { transform:translate(-44px,-6px); } 80% { transform:translate(18px,16px); } 100% { transform:translate(0,0); } }
+
 
 </style>
 <script>
@@ -6480,6 +6494,76 @@ nsMake({ id: "feast", k: "ft", title: "BIG BITE BUFFET", cls: "ftwrap", cols: 6,
 ngNav("feast", "Big Bite Buffet", '<path d="M3 11a9 7 0 0 1 18 0zM3 13h18v2H3zM4 16h16a0 0 0 0 1 0 0 3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/>', "slots");
 ngTile("feast", "Big Bite Buffet", "linear-gradient(165deg,#ff7a1a,#5a0d05)", `<rect width="300" height="400" fill="none"/>`, "slots");
 if (window.__R) window.__R.feast = ftRoundF;
+
+// ---------- Big Bite Buffet: filthy, cluttered apartment background (all drawn in code) ----------
+{
+  const R = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+  const can = (x, y, c, tilt = 0) => `<g transform="translate(${x} ${y}) rotate(${tilt})"><rect x="-9" y="-26" width="18" height="26" rx="3" fill="${c}"/><rect x="-9" y="-26" width="18" height="5" rx="2" fill="#c9ccd1"/><rect x="-5" y="-20" width="4" height="18" fill="rgba(255,255,255,.35)"/></g>`;
+  const bottle = (x, y, c, tilt = 0) => `<g transform="translate(${x} ${y}) rotate(${tilt})"><rect x="-7" y="-34" width="14" height="34" rx="5" fill="${c}"/><rect x="-3" y="-48" width="6" height="16" rx="2" fill="${c}"/><rect x="-3" y="-50" width="6" height="4" fill="#d8b04a"/><rect x="-4" y="-22" width="3" height="16" fill="rgba(255,255,255,.3)"/></g>`;
+  const ball = (x, y, r) => `<polygon transform="translate(${x} ${y})" points="${[0, 1, 2, 3, 4, 5, 6].map(i => { const a = i / 7 * 6.283; const rr = r * (.75 + R() * .4); return `${(Math.cos(a) * rr).toFixed(1)},${(Math.sin(a) * rr).toFixed(1)}`; }).join(" ")}" fill="#c9c2a8" stroke="#8d866c" stroke-width="1"/>`;
+  const slice = (x, y, rot) => `<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M0 0 L46 -10 L40 14 Z" fill="#e0a23a"/><path d="M4 -1 L42 -9 L38 8 Z" fill="#f2c452"/><circle cx="24" cy="-2" r="4" fill="#b3261a"/><circle cx="34" cy="3" r="3.4" fill="#b3261a"/><path d="M0 0 L46 -10" stroke="#8a5a1a" stroke-width="3"/></g>`;
+  const box = (x, y, w, rot, c = "#d9c79a") => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="0" y="-14" width="${w}" height="14" fill="${c}"/><rect x="0" y="-14" width="${w}" height="3" fill="rgba(255,255,255,.35)"/><rect x="0" y="-3" width="${w}" height="3" fill="rgba(0,0,0,.25)"/><ellipse cx="${w * .3}" cy="-8" rx="9" ry="3" fill="rgba(120,40,10,.45)"/><ellipse cx="${w * .7}" cy="-7" rx="6" ry="2.5" fill="rgba(60,40,10,.4)"/></g>`;
+  const bag = (x, y, c) => `<g transform="translate(${x} ${y})"><path d="M-20 0 L-24 -46 Q-8 -52 0 -52 Q8 -52 24 -46 L20 0 Z" fill="${c}"/><path d="M-10 -52 Q0 -70 10 -52" stroke="${c}" stroke-width="4" fill="none"/><rect x="-10" y="-34" width="20" height="14" rx="3" fill="rgba(255,255,255,.18)"/><path d="M-24 -46 L24 -46" stroke="rgba(0,0,0,.25)" stroke-width="2"/></g>`;
+  const stain = (x, y, rx, ry, c, o) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}" opacity="${o}" filter="url(#ftBlur)"/>`;
+  const drip = (x, y, len, c) => `<path d="M${x} ${y} v${len} q3 8 6 0 v${-len + 10}" fill="${c}" opacity=".55"/>`;
+  let floorJunk = "";
+  [[60, 640, "#2a7a3a"], [150, 668, "#b3262a"], [255, 655, "#3a6fb3"], [520, 676, "#b3262a"], [640, 662, "#2a7a3a"], [770, 684, "#caa32a"], [905, 650, "#3a6fb3"], [1010, 672, "#b3262a"]].forEach(([x, y, c], i) => floorJunk += can(x, y, c, (i * 47) % 100 - 50));
+  [[330, 662, "#3b5a2a"], [585, 680, "#6b3a1a"], [840, 664, "#2a4a6b"]].forEach(([x, y, c], i) => floorJunk += bottle(x, y, c, i % 2 ? -84 : 76));
+  for (let i = 0; i < 16; i++) floorJunk += ball(30 + R() * 1140, 600 + R() * 90, 6 + R() * 6);
+  floorJunk += slice(430, 650, -12) + slice(700, 690, 18) + slice(960, 640, 160);
+  floorJunk += box(470, 616, 120, -2, "#d9c79a") + box(480, 604, 112, 3, "#e8dcb4") + box(735, 650, 130, 4, "#cdb98a") + bag(1020, 690, "#c9a24a") + bag(180, 696, "#b5532a") + bag(900, 700, "#d6c7a0");
+  let flies = ""; for (let i = 0; i < 7; i++) flies += `<circle class="ftfly" style="--x:${(i * 83) % 260}px;--y:${(i * 37) % 120}px;animation-delay:${-i * .7}s;animation-duration:${2.4 + (i % 3) * .8}s" cx="${[260, 330, 380, 880, 940, 600, 150][i]}" cy="${[420, 450, 500, 470, 520, 120, 380][i]}" r="2.2" fill="#111"/>`;
+  const svg = `<svg class="ftroomsvg" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="ftWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a6844"/><stop offset=".6" stop-color="#46522f"/><stop offset="1" stop-color="#2f3822"/></linearGradient>
+<linearGradient id="ftFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a4128"/><stop offset="1" stop-color="#22160c"/></linearGradient>
+<radialGradient id="ftLamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".85"/><stop offset=".35" stop-color="#ffb84a" stop-opacity=".28"/><stop offset="1" stop-color="#ffb84a" stop-opacity="0"/></radialGradient>
+<radialGradient id="ftVig" cx=".5" cy=".5" r=".75"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient>
+<filter id="ftBlur"><feGaussianBlur stdDeviation="9"/></filter>
+<filter id="ftGrime"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .05  0 0 0 0 .04  0 0 0 0 .02  0 0 0 .9 -.25"/></filter>
+<filter id="ftGrime2"><feTurbulence type="fractalNoise" baseFrequency=".012 .03" numOctaves="3" seed="9"/><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .07  0 0 0 0 .02  0 0 0 1.4 -.55"/></filter>
+<pattern id="ftStripes" width="46" height="20" patternUnits="userSpaceOnUse"><rect width="23" height="20" fill="rgba(255,255,255,.035)"/><circle cx="34" cy="10" r="3" fill="rgba(0,0,0,.14)"/></pattern>
+</defs>
+<rect width="1200" height="720" fill="#120d08"/>
+<rect width="1200" height="480" fill="url(#ftWall)"/><rect width="1200" height="480" fill="url(#ftStripes)"/>
+<rect width="1200" height="480" filter="url(#ftGrime2)" opacity=".9"/>
+${stain(180, 120, 120, 70, "#4a3a12", .55)}${stain(980, 90, 150, 60, "#3a2a10", .6)}${stain(620, 330, 220, 80, "#2a1c0c", .45)}${stain(1090, 330, 90, 120, "#4a3512", .4)}${stain(60, 300, 80, 110, "#3b2a10", .5)}
+${drip(150, 60, 120, "#5a4414")}${drip(210, 80, 70, "#5a4414")}${drip(960, 40, 150, "#4a3510")}${drip(1010, 60, 90, "#4a3510")}${drip(430, 30, 60, "#4a3510")}
+<path d="M0 0 L90 0 L40 70 L0 40Z" fill="#4c5638" opacity=".9"/><path d="M0 40 L40 70 L20 85 L0 70Z" fill="#1c1a10"/><path d="M1200 0 L1090 0 L1150 90 L1200 60Z" fill="#4c5638" opacity=".9"/><path d="M1200 60 L1150 90 L1175 110 L1200 100Z" fill="#1c1a10"/>
+<path d="M300 0 L312 70 L296 120 L318 200" stroke="#14110a" stroke-width="2.5" fill="none"/><path d="M880 20 L870 90 L890 150" stroke="#14110a" stroke-width="2" fill="none"/>
+<g transform="rotate(-6 1040 190)"><rect x="985" y="120" width="110" height="150" fill="#6a2a1a"/><rect x="995" y="130" width="90" height="100" fill="#d9a43a"/><circle cx="1040" cy="170" r="26" fill="#b3261a"/><rect x="1010" y="240" width="60" height="8" fill="#e8dcb4"/><path d="M985 120 L1000 138 L985 150Z" fill="#2d3523"/></g>
+<g><rect x="70" y="60" width="150" height="190" fill="#0c1a22"/><rect x="70" y="60" width="150" height="190" fill="none" stroke="#6a5a3a" stroke-width="8"/><path d="M75 70 L215 70 M75 90 L215 90 M75 110 L215 110 M75 130 L190 130 M75 150 L215 150" stroke="#8a7e5a" stroke-width="9" opacity=".8"/><path d="M200 110 l15 70 M170 130 l10 60" stroke="#8a7e5a" stroke-width="9"/><path d="M70 60 L220 250" stroke="rgba(255,255,255,.07)" stroke-width="30"/></g>
+<rect y="470" width="1200" height="14" fill="#241a10"/><rect y="466" width="1200" height="5" fill="#4b3b24"/>
+<rect y="484" width="1200" height="236" fill="url(#ftFloor)"/>
+${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<path d="M0 ${496 + i * 30} H1200" stroke="rgba(0,0,0,.45)" stroke-width="2"/>`).join("")}
+<rect y="484" width="1200" height="236" filter="url(#ftGrime2)" opacity=".8"/>
+${stain(300, 600, 160, 24, "#000", .5)}${stain(760, 560, 120, 18, "#4a2a0a", .55)}${stain(1000, 640, 150, 22, "#5a1a0a", .4)}${stain(520, 520, 90, 14, "#6a5a1a", .35)}
+<g transform="translate(120 0)">
+<rect x="18" y="340" width="330" height="150" rx="26" fill="#5b4a2a"/><rect x="0" y="388" width="52" height="130" rx="20" fill="#4a3b20"/><rect x="316" y="388" width="52" height="130" rx="20" fill="#4a3b20"/>
+<path d="M44 424 Q180 470 326 424 L326 500 L44 500Z" fill="#6b5733"/><path d="M44 424 Q180 470 326 424" stroke="#2a2010" stroke-width="3" fill="none"/>
+<path d="M120 440 Q180 462 250 440" stroke="rgba(0,0,0,.35)" stroke-width="3" fill="none"/>
+<ellipse cx="110" cy="400" rx="22" ry="12" fill="#2a2410" opacity=".6"/><ellipse cx="250" cy="372" rx="30" ry="14" fill="#2a2410" opacity=".5"/>
+<path d="M200 350 L222 372 L205 392 L226 410" stroke="#241c0c" stroke-width="3" fill="none"/><path d="M226 410 q14 -6 22 6 q-10 8 -20 2" fill="#d8cfb0"/>
+<g transform="rotate(-8 120 412)"><rect x="70" y="392" width="100" height="26" fill="#e8dcb4"/><rect x="70" y="392" width="100" height="4" fill="#fff"/><circle cx="100" cy="405" r="7" fill="rgba(140,50,10,.5)"/></g>${slice(190, 426, 6)}
+<rect x="40" y="498" width="14" height="22" fill="#241a10"/><rect x="316" y="498" width="14" height="22" fill="#241a10"/>
+</g>
+<g transform="translate(-352 -6)">
+<path d="M370 520 L384 640 Q384 656 400 656 L458 656 Q474 656 474 640 L488 520Z" fill="#6a6f74"/><path d="M370 520 H488" stroke="#9aa0a6" stroke-width="8"/><path d="M392 536 L398 646 M428 536 V650 M464 536 L458 646" stroke="rgba(0,0,0,.3)" stroke-width="4"/>
+${bag(398, 524, "#243024")}${bag(448, 520, "#2d2a22")}${bag(424, 508, "#3a2e20")}${box(380, 500, 80, -10, "#d6c7a0")}${slice(444, 488, -30)}${can(480, 520, "#b3262a", 40)}${ball(366, 538, 8)}
+<ellipse cx="420" cy="522" rx="40" ry="9" fill="rgba(70,90,30,.5)" filter="url(#ftBlur)"/>
+</g>
+<g><rect x="1072" y="520" width="90" height="130" fill="#6a6f74"/><path d="M1060 520 H1174" stroke="#9aa0a6" stroke-width="9"/>${bag(1100, 510, "#243024")}${bag(1140, 506, "#3a2e20")}${box(1070, 500, 96, 6, "#d6c7a0")}</g>
+${floorJunk}
+<rect width="1200" height="720" filter="url(#ftGrime)" opacity=".3"/>
+<g class="ftlampg"><line x1="300" y1="0" x2="300" y2="112" stroke="#111" stroke-width="3"/><path d="M280 140 L286 112 H314 L320 140Z" fill="#2a2a24"/><ellipse cx="300" cy="144" rx="9" ry="12" fill="#ffe7a0"/><circle cx="300" cy="150" r="190" fill="url(#ftLamp)" class="ftglow"/></g>
+<g class="ftlampg"><line x1="900" y1="0" x2="900" y2="80" stroke="#111" stroke-width="3"/><path d="M884 106 L889 80 H911 L916 106Z" fill="#2a2a24"/><ellipse cx="900" cy="110" rx="8" ry="10" fill="#ffd885"/><circle cx="900" cy="114" r="150" fill="url(#ftLamp)" class="ftglow ftglow2"/></g>
+${flies}
+<rect width="1200" height="720" fill="url(#ftVig)"/>
+<rect class="ftflick" width="1200" height="720" fill="#000"/>
+</svg>`;
+  const st1 = document.querySelector("#v-game .stage");
+  st1.insertAdjacentHTML("afterbegin", `<div class="ftroom">${svg}</div>`);
+}
 
 // ---------- Iceberg Flyer ----------
 // The plane is launched off an ice cliff and bounces between sky objects; each hit raises the multiplier.
