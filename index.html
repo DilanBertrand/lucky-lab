@@ -4977,6 +4977,48 @@ aside.aside2 .logo { display:none; }
 .ftfly { animation:ftFly 2.8s ease-in-out infinite; }
 @keyframes ftFly { 0% { transform:translate(0,0); } 20% { transform:translate(34px,-22px); } 40% { transform:translate(-10px,-40px); } 60% { transform:translate(-44px,-6px); } 80% { transform:translate(18px,16px); } 100% { transform:translate(0,0); } }
 
+/* ---- Six more slots (shared theme styles driven by CSS variables set per game) ---- */
+.ngst:has(> .sxwrap) { position:relative; z-index:2; }
+.sxbg { display:none; position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+.sxd { position:absolute; line-height:1; font-style:normal; filter:saturate(.8); }
+.sxp { position:absolute; font-style:normal; line-height:1; opacity:.8; }
+.sxp.fall { animation:sxFall linear infinite; } .sxp.rise { animation:sxRise linear infinite; top:auto !important; bottom:-6%; } .sxp.tw { animation:sxTw ease-in-out infinite alternate; color:#fff; }
+@keyframes sxFall { from { transform:translateY(0) rotate(0); } to { transform:translateY(118vh) rotate(200deg); } }
+@keyframes sxRise { from { transform:translateY(0); opacity:.9; } to { transform:translateY(-110vh) rotate(40deg); opacity:0; } }
+@keyframes sxTw { from { opacity:.15; transform:scale(.7); } to { opacity:1; transform:scale(1.2); } }
+.nswrap.sxwrap { position:relative; z-index:2; background:linear-gradient(180deg,var(--bg1),var(--bg2)); border-radius:24px; padding:14px 16px 16px; box-shadow:0 0 0 3px var(--f1), 0 0 0 7px var(--f2), 0 0 0 10px var(--f1), 0 0 0 13px rgba(0,0,0,.55), 0 18px 40px rgba(0,0,0,.7), 0 0 58px var(--glow), inset 0 2px 0 rgba(255,255,255,.16); }
+.nswrap.sxwrap::before { content:""; position:absolute; inset:-9px; border-radius:30px; border:3px dotted var(--f1); opacity:.7; pointer-events:none; animation:ftBulbs 1.4s steps(2) infinite; }
+.nswrap.sxwrap .hxtitle { position:relative; display:block; margin:-2px auto 10px; padding:4px 22px 5px; width:max-content; max-width:94%; text-align:center; font-family:Impact,"Arial Black",system-ui; letter-spacing:2px; font-size:clamp(17px,3vw,27px); background:linear-gradient(var(--t1),var(--t2)); -webkit-background-clip:text; background-clip:text; color:transparent; filter:none !important; }
+.nswrap.sxwrap .hxtitle::before { content:""; position:absolute; inset:0; z-index:-1; border-radius:13px; background:linear-gradient(var(--bg1),var(--bg2)); box-shadow:0 0 0 2px var(--f1), 0 4px 0 rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.25); }
+.sxwrap .nsgrid { gap:5px; padding:6px; border-radius:16px; background:rgba(0,0,0,.55); box-shadow:inset 0 3px 14px #000, 0 0 0 2px var(--f2); container-type:inline-size; }
+.sxwrap .hx { position:relative; overflow:hidden; border-radius:12px; --tc:var(--f1); background:linear-gradient(160deg, color-mix(in srgb, var(--tc) 55%, #0a0a0a), color-mix(in srgb, var(--tc) 18%, #060606) 75%); box-shadow:inset 0 0 0 2px color-mix(in srgb, var(--tc) 75%, #000), inset 0 -6px 12px rgba(0,0,0,.35), 0 2px 5px rgba(0,0,0,.5); }
+.sxwrap .hx::before { content:""; position:absolute; left:6%; right:6%; top:3%; height:38%; border-radius:50% 50% 60% 60% / 80% 80% 40% 40%; background:linear-gradient(rgba(255,255,255,.32),rgba(255,255,255,0)); pointer-events:none; }
+.sxwrap .hx::after { content:""; position:absolute; inset:0; border-radius:12px; background:radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--tc) 45%, transparent), transparent 65%); pointer-events:none; }
+.sxwrap .hx .ftsym, .sxwrap .hx .val, .sxwrap .hx .lpv { position:relative; z-index:2; }
+.sxwrap.sx5 .ftsym { font-size:13.5cqw; } .sxwrap .hx { display:grid; place-items:center; }
+.sxwrap .hx:has(.sxi0) { --tc:var(--c0); } .sxwrap .hx:has(.sxi1) { --tc:var(--c1); } .sxwrap .hx:has(.sxi2) { --tc:var(--c2); } .sxwrap .hx:has(.sxi3) { --tc:var(--c3); } .sxwrap .hx:has(.sxi4) { --tc:var(--c4); } .sxwrap .hx:has(.sxi5) { --tc:var(--c5); } .sxwrap .hx:has(.sxi6) { --tc:var(--c6); }
+.sxwrap .hx:has(.sxw) { --tc:#ffd84d; background:radial-gradient(circle at 50% 50%,#fff0a0,#c88400 78%); box-shadow:inset 0 0 0 2px #fff6c8, 0 0 14px rgba(255,216,77,.8); }
+.sxwrap .hx:has(.sxs) { --tc:#ffd84d; background:radial-gradient(circle at 50% 50%,#fff0a0,#d89200 75%); box-shadow:inset 0 0 0 2px #fff6c8, 0 0 16px rgba(255,216,77,.85); animation:ftScat 1.4s ease-in-out infinite alternate; }
+.sxwrap .hx:has(.sxk) { --tc:#ff3b3b; background:radial-gradient(circle at 50% 50%,#ff8a8a,#7a0010 75%); box-shadow:inset 0 0 0 2px #ffd0d0, 0 0 14px rgba(255,60,60,.85); }
+.sxwrap .hx:has(.sxb) { --tc:#ff9a3a; background:radial-gradient(circle at 50% 60%,#8a8a9a,#2a2a38 75%); box-shadow:inset 0 0 0 2px #ffd84d, 0 0 14px rgba(255,160,60,.7); }
+.sxwrap .hx.win { z-index:3; animation:ftWin .38s ease-in-out infinite alternate; box-shadow:inset 0 0 0 3px #fff6c8, 0 0 0 2px var(--tc), 0 0 22px var(--tc); }
+.sxwrap .hx.win .ftsym { animation:ftWinSym .38s ease-in-out infinite alternate; }
+.sxwrap .hx.pop { animation:ftBurst .28s ease-in forwards; } .sxwrap .hx.pop .ftsym { animation:none; }
+.sxwrap .hx.fresh { animation:ftDrop .42s cubic-bezier(.3,1.5,.5,1) both; } .sxwrap .hx.fresh .ftsym { animation:none; }
+.sxwrap .hx.tease { box-shadow:inset 0 0 0 3px #ffd84d, 0 0 18px #ffd84d; } .sxwrap .hx.boom { animation:ftWin .2s ease-in-out infinite alternate; }
+.sxwrap .hx.xform { animation:sxXform .6s ease-out both; }
+@keyframes sxXform { 0% { transform:scale(.4) rotate(-20deg); filter:brightness(3) saturate(0); } 60% { transform:scale(1.2) rotate(6deg); filter:brightness(1.6); } 100% { transform:none; } }
+.sxwrap .hx.expand { animation:nsExpand .45s ease both; }
+.sxwrap .nstag { background:linear-gradient(var(--bg1),var(--bg2)); border:2px solid var(--f1); box-shadow:0 0 18px var(--glow); }
+.sxwrap .hxbar { color:var(--f1); font-weight:900; min-height:20px; }
+.sxwrap .hxbar #azInfo2 b { color:#fff; font-size:1.25em; }
+.sxwrap .hx .val.big { color:#fff; text-shadow:0 0 6px #000,0 2px 0 #000; font-size:11cqw; }
+.lpempty { background:radial-gradient(circle,#000 0,#0a1a0c 70%) !important; box-shadow:inset 0 0 0 2px #1f7a3a !important; } .lpempty::before, .lpempty::after { display:none; }
+.lpcoin { --tc:#ffc233 !important; background:radial-gradient(circle at 50% 40%,#fff0a0,#d89200 70%) !important; }
+.lpcoin.lpj { background:radial-gradient(circle at 50% 40%,#ffd0ff,#8a1ab8 75%) !important; }
+.lpv { font:900 clamp(11px,2.6cqw,22px) Impact,"Arial Black",system-ui; color:#5a2a00; text-shadow:0 1px 0 #fff6c8; } .lpcoin.lpj .lpv { color:#fff; text-shadow:0 2px 0 #4a0a68; }
+.ngst[data-g="space"] .hx:has(.sxb)::after { background:radial-gradient(circle at 50% 55%, rgba(255,160,60,.5), transparent 65%); }
+@media (max-width:900px) { .nswrap.sxwrap { padding:10px 10px 12px; } .sxwrap .nsgrid { width:min(90vw,480px) !important; } .sxd { display:none; } }
 
 </style>
 <script>
@@ -5836,6 +5878,7 @@ function nsMake(cfg) {
 }
 const nsEl = (cfg, c, r) => $(cfg.k + "Grid").children[r * cfg.cols + c];
 function nsCell(cfg, x) {
+  if (cfg.cell) return cfg.cell(x);
   let extra = "";
   if (x.s === "W" && x.m) extra = `<span class="val big">×${x.m}</span>`;
   if (x.s === "B") extra = `<span class="val big">×${x.m}</span>`;
@@ -5858,6 +5901,7 @@ async function nsShowLines(cfg, spin, bet, sp, acc) {
 async function nsLineSpin(cfg, spin, bet, sp, acc) {
   $(cfg.k + "Lines").innerHTML = "";
   await dropSpin($(cfg.k + "Grid"), cfg.cols, () => nsRender(cfg, spin.orig || spin.grid), sp);
+  if (spin.stages && spin.stages.length) for (const st of spin.stages) { nsRender(cfg, st.grid); st.changed.forEach(([c, r]) => nsEl(cfg, c, r).classList.add("xform")); ngTone(240, 700, .3, "sawtooth", .045); ngNoise && ngNoise(.25, .04, 0, 300); await wait(620 * sp); }
   if (spin.exp && spin.exp.length) { // Pharaoh: wild reels expand
     for (const c of spin.exp) {
       for (let r = 0; r < 3; r++) { const e = nsEl(cfg, c, r); if (spin.grid[c][r].s === "W") { e.innerHTML = cfg.icon("W"); e.classList.add("expand"); } }
@@ -5877,6 +5921,7 @@ async function nsTumbleSpin(cfg, spin, bet, sp, acc0, meterText) {
     const s = spin.steps[i];
     if (i > 0) { nsRender(cfg, s.grid); await wait(420 * sp); }
     if (!s.wins.length) break;
+    if (s.label) { const l2 = $(cfg.k + "Info2"); if (l2) { l2.innerHTML = s.label; anim(l2, "pop"); } }
     const ws = new Set(s.wins.map(w => w.s));
     s.grid.forEach((col, c) => col.forEach((x, r) => { if (ws.has(x.s)) nsEl(cfg, c, r).classList.add("win"); }));
     acc += s.wins.reduce((a, w) => a + w.pay, 0); nsWinText(cfg, bet, acc);
@@ -5886,7 +5931,8 @@ async function nsTumbleSpin(cfg, spin, bet, sp, acc0, meterText) {
     s.grid.forEach((col, c) => col.forEach((x, r) => { if (ws.has(x.s)) { const e = nsEl(cfg, c, r); e.classList.remove("win"); e.classList.add("pop"); } }));
     await wait(260 * sp);
   }
-  if (spin.mult > 1 && spin.rawWin > 0) {
+  if (cfg.finish) await cfg.finish(cfg, spin, bet, sp);
+  else if (spin.mult > 1 && spin.rawWin > 0) {
     const last = spin.steps[spin.steps.length - 1].grid;
     last.forEach((col, c) => col.forEach((x, r) => { if (x.s === "B") nsEl(cfg, c, r).classList.add("win", "boom"); }));
     anim($(cfg.k + "Wrap"), "shake"); ngNoise(.5, .06, 0, 600);
@@ -6565,6 +6611,215 @@ ${flies}
   st1.insertAdjacentHTML("afterbegin", `<div class="ftroom">${svg}</div>`);
 }
 
+// ---------- Six more slots: Aztec Sun Temple, Space Miners, Frozen Kingdom, Samurai Spirit, Dragon's Hoard, Lucky Leprechaun Gold Pots ----------
+// Shared math helpers (tumble scatter-pays and 5x3 line slots); every game is data-driven and calibrated with its own SCALE.
+const SXR = (() => { let s = 11; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+const sxPick = (rng, l) => nsPick(rng, l);
+
+// ---- tumble engine (6x5, 8+ anywhere) with two flavours: "grow" (cascade multiplier) and "coins" (asteroids crack into coins)
+function tmCell(T, rng, fs) {
+  const b = fs ? T.B * T.fsB : T.B, tot = T.SYM.reduce((a, s) => a + s[0], 0) + b + T.SC; let x = rng() * tot;
+  for (let i = 0; i < T.SYM.length; i++) { x -= T.SYM[i][0]; if (x < 0) return { s: i }; }
+  x -= b; return x < 0 ? { s: "B", m: sxPick(rng, T.BM) } : { s: "S" };
+}
+function tmSpin(T, rng, fs, meter) {
+  const R = 5; let grid = Array.from({ length: 6 }, () => Array.from({ length: R }, () => tmCell(T, rng, fs)));
+  const steps = []; let win = 0, n = 0;
+  for (;;) {
+    const count = {}; grid.flat().forEach(x => { if (typeof x.s === "number") count[x.s] = (count[x.s] || 0) + 1; });
+    const m = T.mode === "grow" ? (fs ? Math.min(meter.m, T.CAP) : Math.min(1 + n, T.CAP)) : 1;
+    const wins = Object.entries(count).filter(([, c]) => c >= 8).map(([s, c]) => { s = +s; return { s, n: c, pay: T.SYM[s][1][c >= 12 ? 2 : c >= 10 ? 1 : 0] * T.SCALE * m }; });
+    steps.push({ grid: grid.map(c => c.map(x => ({ ...x }))), wins, label: T.mode === "grow" ? `Multiplier <b>×${m}</b>` : "" });
+    if (!wins.length) break;
+    wins.forEach(w => win += w.pay); n++; if (T.mode === "grow" && fs) meter.m++;
+    const ws = new Set(wins.map(w => w.s));
+    grid = grid.map(col => { const keep = col.filter(x => !ws.has(x.s)); const add = R - keep.length; return [...Array.from({ length: add }, () => ({ ...tmCell(T, rng, fs), fresh: true })), ...keep.map(x => { const y = { ...x }; delete y.fresh; return y; })]; });
+  }
+  const last = steps[steps.length - 1].grid.flat();
+  let coins = 0;
+  if (T.mode === "coins") last.forEach(x => { if (x.s === "B") { x.pay = x.m * T.SCALE * (fs ? T.FSC : 1); coins += x.pay; } });
+  const scat = last.filter(x => x.s === "S").length;
+  return { steps, win: win + coins, rawWin: win, coins, mult: 1, scat };
+}
+function tmRound(T) {
+  return (rng, buy) => {
+    const meter = { m: 1 }; const base = buy ? null : tmSpin(T, rng, false, meter); let total = base ? base.win : 0, fs = null;
+    if (buy || base.scat >= 4) {
+      fs = []; meter.m = 1; let left = T.FS;
+      while (left > 0 && fs.length < 25) { left--; const s = tmSpin(T, rng, true, meter); s.meter = meter.m; fs.push(s); total += s.win; if (s.scat >= 3) left += 5; }
+    }
+    return { base, fs, total };
+  };
+}
+
+// ---- 5x3 line engine with a "post" hook that transforms the grid in stages (spread, slash, fire)
+function lnCell(T, rng, c, fs) {
+  const sp = T.SP.filter(p => !p.cols || p.cols.includes(c)).map(p => [p.s, (fs && p.fsw ? p.fsw : p.w)]);
+  const tot = T.SYM.reduce((a, s) => a + s[0], 0) + sp.reduce((a, p) => a + p[1], 0); let x = rng() * tot;
+  for (let i = 0; i < T.SYM.length; i++) { x -= T.SYM[i][0]; if (x < 0) return { s: i }; }
+  for (const [s, w] of sp) { x -= w; if (x < 0) return { s }; }
+  return { s: 0 };
+}
+const lnSnap = g => g.map(c => c.map(x => ({ ...x })));
+function lnSpin(T, rng, fs, st) {
+  const grid = Array.from({ length: 5 }, (_, c) => Array.from({ length: 3 }, () => lnCell(T, rng, c, fs)));
+  if (T.pre) T.pre(grid, rng, fs, st);
+  const orig = lnSnap(grid), stages = [];
+  if (T.post) T.post(grid, rng, fs, st, stages);
+  const wins = nsLines(grid, T.SYM, T.WPAY);
+  wins.forEach(w => w.pay = w.raw * w.m * T.SCALE * (fs && T.FSX ? T.FSX : 1));
+  const scat = grid.flat().filter(x => x.s === "S").length;
+  return { grid, orig, stages, wins, win: wins.reduce((a, w) => a + w.pay, 0), scat };
+}
+function lnRound(T) {
+  return (rng, buy) => {
+    const st = { keep: [] }; const base = buy ? null : lnSpin(T, rng, false, st); let total = base ? base.win : 0, fs = null;
+    if (buy || base.scat >= 3) {
+      fs = []; const fst = { keep: [] }; let left = T.FS;
+      while (left > 0 && fs.length < 30) { left--; const s = lnSpin(T, rng, true, fst); fs.push(s); total += s.win; if (s.scat >= 3) left += 3; }
+    }
+    return { base, fs, total };
+  };
+}
+const NB4 = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+// Frozen Kingdom: frozen wilds spread to neighbours; in free spins the first wild of the spin freezes in place and spreads again
+const FK = { SYM: [[30, [0.2, 0.5, 1.5]], [27, [0.25, 0.6, 2]], [23, [0.3, 0.8, 3]], [17, [0.5, 1.2, 5]], [12, [0.8, 2.5, 8]], [7, [1.5, 5, 20]]], WPAY: [2, 6, 30],
+  SP: [{ s: "W", w: 3.0, fsw: 5, cols: [1, 2, 3, 4] }, { s: "S", w: 3.6 }], FS: 10, BUY: 48, SCALE: 1.4, SPREAD: .5, FSPREAD: .7,
+  post(grid, rng, fs, st, stages) {
+    const rounds = fs ? 2 : 1, p = fs ? FK.FSPREAD : FK.SPREAD;
+    for (let k = 0; k < rounds; k++) {
+      const ws = []; grid.forEach((col, c) => col.forEach((x, r) => { if (x.s === "W") ws.push([c, r]); })); if (!ws.length) break;
+      const changed = [];
+      ws.forEach(([c, r]) => NB4.forEach(([dc, dr]) => { const cc = c + dc, rr = r + dr; if (grid[cc] && grid[cc][rr] && grid[cc][rr].s !== "W" && grid[cc][rr].s !== "S" && rng() < p) { grid[cc][rr] = { s: "W", spread: true }; changed.push([cc, rr]); } }));
+      if (changed.length) stages.push({ grid: lnSnap(grid), changed });
+    }
+  } };
+// Samurai Spirit: a katana symbol slashes its whole row into wilds
+const SS = { SYM: [[30, [0.2, 0.5, 1.5]], [27, [0.25, 0.6, 2]], [23, [0.3, 0.8, 3]], [17, [0.5, 1.2, 5]], [12, [0.8, 2.5, 8]], [7, [1.5, 5, 20]]], WPAY: [2, 6, 30],
+  SP: [{ s: "K", w: .7, fsw: 1.1 }, { s: "S", w: 3.6 }], FS: 10, BUY: 11, SCALE: 2.2,
+  post(grid, rng, fs, st, stages) {
+    const ks = []; grid.forEach((col, c) => col.forEach((x, r) => { if (x.s === "K") ks.push([c, r]); }));
+    ks.forEach(([c, r]) => { const changed = []; grid.forEach((col, cc) => { if (col[r].s !== "S" && col[r].s !== "W") { col[r] = { s: "W", slash: true }; changed.push([cc, r]); } }); if (changed.length) stages.push({ grid: lnSnap(grid), changed }); });
+  } };
+// Dragon's Hoard: a dragon is wild and breathes fire; every low symbol of a random kind is upgraded to a rich one
+const DH = { SYM: [[30, [0.2, 0.5, 1.5]], [27, [0.25, 0.6, 2]], [23, [0.3, 0.8, 3]], [17, [0.5, 1.2, 5]], [12, [0.8, 2.5, 8]], [7, [1.5, 5, 20]]], WPAY: [2, 6, 30],
+  SP: [{ s: "W", w: 2.6, fsw: 4.4, cols: [1, 2, 3] }, { s: "S", w: 3.6 }], FS: 10, BUY: 22, SCALE: 2.1,
+  post(grid, rng, fs, st, stages) {
+    const ds = []; grid.forEach((col, c) => col.forEach((x, r) => { if (x.s === "W") ds.push([c, r]); }));
+    const used = new Set();
+    ds.forEach(() => {
+      const pool = [0, 1, 2].filter(a => !used.has(a)); if (!pool.length) return; const a = pool[Math.floor(rng() * pool.length)]; used.add(a);
+      const to = fs ? 5 : a + 3, changed = [];
+      grid.forEach((col, c) => col.forEach((x, r) => { if (x.s === a) { col[r] = { s: to, fire: true }; changed.push([c, r]); } }));
+      if (changed.length) stages.push({ grid: lnSnap(grid), changed });
+    });
+  } };
+const FKround = lnRound(FK), SSround = lnRound(SS), DHround = lnRound(DH);
+// Aztec Sun Temple and Space Miners
+const AZ = { mode: "grow", CAP: 25, SYM: [[26, [0.25, 0.75, 2]], [24, [0.4, 0.9, 4]], [22, [0.5, 1, 5]], [20, [0.8, 1.2, 8]], [15, [1, 1.5, 10]], [12, [1.5, 2, 12]], [8, [2, 5, 15]]], B: 0, fsB: 1, BM: [[1, 1]], SC: 2.3, FS: 10, BUY: 24, SCALE: 0.2 };
+const SM = { mode: "coins", SYM: [[26, [0.25, 0.75, 2]], [24, [0.4, 0.9, 4]], [22, [0.5, 1, 5]], [20, [0.8, 1.2, 8]], [15, [1, 1.5, 10]], [12, [1.5, 2, 12]], [8, [2, 5, 15]]], B: 1.6, fsB: 1.7, FSC: 2, BM: [[0.2, 34], [0.5, 28], [1, 20], [2, 11], [5, 5], [10, 2]], SC: 2.3, FS: 10, BUY: 10, SCALE: 0.2 };
+const AZround = tmRound(AZ), SMround = tmRound(SM);
+// Haunted Mansion: ghost wilds float to a new spot before every win is counted; in free spins the ghosts stay and keep haunting
+const HM = { SYM: [[30, [0.2, 0.5, 1.5]], [27, [0.25, 0.6, 2]], [23, [0.3, 0.8, 3]], [17, [0.5, 1.2, 5]], [12, [0.8, 2.5, 8]], [7, [1.5, 5, 20]]], WPAY: [2, 6, 30],
+  SP: [{ s: "W", w: 2.6, fsw: 3.2, cols: [0, 1, 2, 3] }, { s: "S", w: 3.6 }], FS: 10, BUY: 27, SCALE: 2.0,
+  pre(grid, rng, fs, st) { if (fs && st.keep) st.keep.forEach(([c, r]) => { if (grid[c][r].s !== "S") grid[c][r] = { s: "W", ghost: true }; }); },
+  post(grid, rng, fs, st, stages) {
+    const gs = []; grid.forEach((col, c) => col.forEach((x, r) => { if (x.s === "W") gs.push([c, r]); }));
+    const moved = [];
+    gs.forEach(([c, r]) => {
+      // the ghost drifts one reel to the right (wrapping) and to any row
+      const nc = (c + 1) % 5, nr = Math.floor(rng() * 3);
+      if (grid[nc][nr].s === "S" || grid[nc][nr].s === "W") { moved.push([c, r]); return; }
+      grid[c][r] = { s: Math.floor(rng() * 4) }; grid[nc][nr] = { s: "W", ghost: true }; moved.push([nc, nr]);
+    });
+    if (gs.length) stages.push({ grid: lnSnap(grid), changed: moved });
+    if (fs) st.keep = moved;
+  } };
+const HMround = lnRound(HM);
+// ---------- calibrated through the sim harness; boost like every other slot ----------
+const SXK = { aztec: 0.815, space: 1.75, frozen: 0.46, samurai: 0.134, hoard: 0.925, haunted: 2.1 };
+AZ.SCALE *= SLOT_BOOST * SXK.aztec; SM.SCALE *= SLOT_BOOST * SXK.space; FK.SCALE *= SLOT_BOOST * SXK.frozen; SS.SCALE *= SLOT_BOOST * SXK.samurai; DH.SCALE *= SLOT_BOOST * SXK.hoard;
+HM.SCALE *= SLOT_BOOST * SXK.haunted; // coin values scale with the boost, line pays already did
+SLOT_TRIM.aztec = .99; SLOT_TRIM.space = 1; SLOT_TRIM.frozen = 1.03; SLOT_TRIM.samurai = 1.01; SLOT_TRIM.hoard = .98; SLOT_TRIM.haunted = .96;
+const azRoundF = slotFloor(AZround, SLOT_TRIM.aztec), smRoundF = slotFloor(SMround, SLOT_TRIM.space), fkRoundF = slotFloor(FKround, SLOT_TRIM.frozen),
+  ssRoundF = slotFloor(SSround, SLOT_TRIM.samurai), dhRoundF = slotFloor(DHround, SLOT_TRIM.hoard), hmRoundF = slotFloor(HMround, SLOT_TRIM.haunted);
+if (window.__SIM) window.__SIM({ aztec: [AZround, azRoundF], space: [SMround, smRoundF], frozen: [FKround, fkRoundF], samurai: [SSround, ssRoundF], hoard: [DHround, dhRoundF], haunted: [HMround, hmRoundF] });
+
+// ---------- UI ----------
+const sxCSS = [];
+function sxGame(g) {
+  const E = g.E, icon = s => s === "W" ? `<span class="ftsym sxw">${g.W}</span>` : s === "S" ? `<span class="ftsym sxs">${g.S}</span>` : s === "B" ? `<span class="ftsym sxb">${g.B || ""}</span>` : s === "K" ? `<span class="ftsym sxk">${g.K}</span>` : `<span class="ftsym sxi${s}">${E[s]}</span>`;
+  const cfg = Object.assign({ id: g.id, k: g.k, title: g.title, cls: "sxwrap th-" + g.id + (g.cols === 5 ? " sx5" : ""), cols: g.cols, rows: g.rows, C: g.C, round: g.round, width: g.cols === 5 ? "min(500px,56vw,calc((100vh - 330px) * 1.6))" : "min(480px,54vw,calc((100vh - 300px) * 1.2))", icon,
+    idle: g.cols === 6 ? () => Array.from({ length: 6 }, () => Array.from({ length: 5 }, () => tmCell(g.C, rand, false))) : () => Array.from({ length: 5 }, (_, c) => Array.from({ length: 3 }, () => lnCell(g.C, rand, c, false))),
+    buyBg: g.buyBg, buyIcon: g.buyIcon, buyName: g.buyName, fsTitle: g.fsTitle, fsInfo: g.fsInfo, infoIdle: g.infoIdle, desc: g.desc, spinAnim: g.spinAnim }, g.extra || {});
+  nsMake(cfg);
+  const w = $(g.k + "Wrap"); Object.entries(g.vars).forEach(([k, v]) => w.style.setProperty(k, v));
+  E.forEach((e, i) => w.style.setProperty("--c" + i, g.pal[i]));
+  // background scene: gradient + drifting emoji + falling particles, all code
+  const st = document.querySelector("#v-game .stage"); const bg = document.createElement("div"); bg.className = "sxbg"; bg.dataset.for = g.id;
+  bg.style.background = g.bg; let h = "";
+  g.deco.forEach(([e, x, y, sz, o, rot]) => h += `<i class="sxd" style="left:${x}%;top:${y}%;font-size:${sz}px;opacity:${o};transform:rotate(${rot}deg)">${e}</i>`);
+  for (let i = 0; i < (g.pn || 0); i++) h += `<i class="sxp ${g.pk}" style="left:${(SXR() * 100).toFixed(1)}%;animation-delay:${(-SXR() * 9).toFixed(1)}s;animation-duration:${(g.pk === "tw" ? 2 + SXR() * 3 : 6 + SXR() * 6).toFixed(1)}s;font-size:${(10 + SXR() * 12).toFixed(0)}px;top:${g.pk === "tw" ? (SXR() * 100).toFixed(0) + "%" : "-8%"}">${g.pe[i % g.pe.length]}</i>`;
+  bg.innerHTML = h; st.insertAdjacentElement("afterbegin", bg);
+  sxCSS.push(`#v-game .stage:has(.ngst[data-g="${g.id}"]:not(.hidden)) > .sxbg[data-for="${g.id}"] { display:block; } #v-game .stage:has(.ngst[data-g="${g.id}"]:not(.hidden)) { background:${g.bgc} !important; }`);
+  // lobby tile art + nav
+  const tile = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><defs><radialGradient id="a" cx=".5" cy=".42" r=".7"><stop offset="0" stop-color="${g.tile[0]}"/><stop offset=".6" stop-color="${g.tile[1]}"/><stop offset="1" stop-color="${g.tile[2]}"/></radialGradient></defs><rect width="300" height="400" fill="url(#a)"/>` +
+    Array.from({ length: 12 }, (_, i) => `<path d="M150 168 L${(150 + Math.cos(i / 12 * 6.283) * 400).toFixed(0)} ${(168 + Math.sin(i / 12 * 6.283) * 400).toFixed(0)} L${(150 + Math.cos((i + .5) / 12 * 6.283) * 400).toFixed(0)} ${(168 + Math.sin((i + .5) / 12 * 6.283) * 400).toFixed(0)}Z" fill="#fff" opacity=".07"/>`).join("") +
+    g.tileDeco.map(([e, x, y, s, r]) => `<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" opacity=".85" transform="rotate(${r} ${x} ${y})">${e}</text>`).join("") +
+    `<text x="150" y="238" font-size="156" text-anchor="middle" style="filter:drop-shadow(0 8px 6px rgba(0,0,0,.5))">${g.hero}</text><rect y="250" width="300" height="150" fill="#000" opacity=".0"/></svg>`;
+  NGI["t_" + g.id] = "data:image/svg+xml;utf8," + encodeURIComponent(tile);
+  ngNav(g.id, g.name, g.navIcon, "slots");
+  ngTile(g.id, g.name, g.tile[1], "", "slots");
+  const gl = window.__R || (window.__R = {}); gl[g.id] = g.round;
+}
+const sxTumbleAnim = id => (sp_, bet, sp, acc, fs) => nsTumbleSpin(NS[id], sp_, bet, sp, acc, "");
+const sxLineAnim = id => (sp_, bet, sp, acc) => nsLineSpin(NS[id], sp_, bet, sp, acc + sp_.win);
+const fsLine = txt => (i, fs) => `Free spin <b>${i + 1}/${fs.length}</b> · ${txt}`;
+
+sxGame({ id: "aztec", k: "az", title: "AZTEC SUN TEMPLE", name: "Aztec Sun Temple", cols: 6, rows: 5, C: AZ, round: azRoundF, E: ["\u{1F33D}", "\u{1F951}", "\u{1F40D}", "\u{1F99C}", "\u{1F3FA}", "\u{1F5FF}", "\u{1F406}"], W: "", S: "☀️", B: "",
+  pal: ["#3fc46a", "#19b8a6", "#4a8cff", "#a064ff", "#ff9a3a", "#ffc233", "#ff4a3a"], vars: { "--f1": "#ffe08a", "--f2": "#2a8a5a", "--bg1": "#12301f", "--bg2": "#0a1a10", "--glow": "rgba(60,220,130,.45)", "--t1": "#fff3a8", "--t2": "#3fc46a" },
+  bg: "radial-gradient(ellipse at 50% 0,#ffd36a55,transparent 55%),linear-gradient(#183a22,#0b1c10 70%,#08140a)", bgc: "#0b1c10", deco: [["\u{1F5FF}", 4, 58, 150, .16, -6], ["\u{1F5FF}", 88, 52, 170, .16, 5], ["\u{1F33F}", 18, 78, 90, .2, 0], ["\u{1F33F}", 78, 82, 80, .2, 0], ["☀️", 50, -8, 190, .22, 0]], pk: "fall", pn: 14, pe: ["\u{1F343}", "✨"],
+  tile: ["#ffd36a", "#c0501a", "#2a0e05"], tileDeco: [["✨", 60, 90, 30, 0], ["✨", 250, 120, 24, 0]], hero: "☀️", navIcon: '<circle cx="12" cy="12" r="5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4M4 4l3 3M17 17l3 3M20 4l-3 3M7 17l-3 3" stroke="currentColor" stroke-width="2"/>',
+  buyBg: "linear-gradient(135deg,#ffb62e,#7a3a08)", buyIcon: "☀️", buyName: "Temple Free Spins", fsTitle: "SUN TEMPLE OPENS!", fsInfo: (i, fs) => `Free spin <b>${i + 1}/${fs.length}</b> · multiplier never resets <b>×${Math.min(fs[i].meter || 1, AZ.CAP)}</b>`, infoIdle: "Every tumble raises the multiplier",
+  desc: "8+ of a symbol anywhere pays · wins tumble and the multiplier grows ×1, ×2, ×3 with every tumble · 4+ sun discs = 10 free spins where the multiplier never resets", spinAnim: sxTumbleAnim("aztec") });
+
+sxGame({ id: "space", k: "sm", title: "SPACE MINERS", name: "Space Miners", cols: 6, rows: 5, C: SM, round: smRoundF, E: ["\u{1F529}", "⛽", "\u{1F50B}", "\u{1F9F0}", "\u{1F48E}", "\u{1F6F0}️", "\u{1F680}"], W: "", S: "\u{1F6F8}", B: "☄️",
+  pal: ["#7a8aa0", "#19c7d8", "#4a8cff", "#a064ff", "#ff4fb0", "#ffb62e", "#3dffb4"], vars: { "--f1": "#9fe9ff", "--f2": "#3a2a8a", "--bg1": "#120d33", "--bg2": "#07051a", "--glow": "rgba(120,100,255,.5)", "--t1": "#ffffff", "--t2": "#6bc6ff" },
+  bg: "radial-gradient(ellipse at 20% 20%,#5a3aff44,transparent 50%),radial-gradient(ellipse at 80% 70%,#19c7d833,transparent 50%),linear-gradient(#0c0828,#05030f)", bgc: "#05030f", deco: [["\u{1FA90}", 6, 66, 130, .22, -12], ["\u{1F30D}", 84, 14, 90, .2, 8], ["\u{1F6F0}️", 82, 70, 70, .25, 20], ["☄️", 10, 14, 70, .22, -10]], pk: "tw", pn: 40, pe: ["✦", "·", "✧"],
+  tile: ["#7a5aff", "#1a1060", "#05030f"], tileDeco: [["\u{1FA90}", 52, 80, 56, -10], ["✦", 250, 90, 28, 0]], hero: "\u{1F9D1}‍\u{1F680}", navIcon: '<path d="M12 2c4 3 6 8 5 13l-3 3h-4l-3-3c-1-5 1-10 5-13z"/><circle cx="12" cy="10" r="2" fill="#000" opacity=".4"/>',
+  buyBg: "linear-gradient(135deg,#6a4aff,#1a0a60)", buyIcon: "☄️", buyName: "Asteroid Free Spins", fsTitle: "ASTEROID FIELD!", fsInfo: (i, fs) => `Free spin <b>${i + 1}/${fs.length}</b> · coins pay double`, infoIdle: "Asteroids crack open into coins",
+  desc: "8+ of a symbol anywhere pays · wins tumble away · every asteroid left on the board cracks open into coins you keep · 4+ UFOs = 10 free spins with more asteroids and double coins", spinAnim: sxTumbleAnim("space"),
+  extra: { finish: async (cfg, spin, bet, sp) => { const last = spin.steps[spin.steps.length - 1].grid; let any = false; last.forEach((col, c) => col.forEach((x, r) => { if (x.s === "B") { any = true; const e = nsEl(cfg, c, r); e.classList.add("win", "boom"); e.insertAdjacentHTML("beforeend", `<span class="val big">+${(x.pay * slotBoostX).toFixed(2)}×</span>`); } })); if (any) { ngTone(700, 1500, .25, "triangle", .05); await wait(1100 * sp); } } } });
+
+sxGame({ id: "frozen", k: "fk", title: "FROZEN KINGDOM", name: "Frozen Kingdom", cols: 5, rows: 3, C: FK, round: fkRoundF, E: ["\u{1F9E4}", "\u{1F9E3}", "\u{1F427}", "\u{1F98C}", "⛄", "\u{1F451}"], W: "❄️", S: "\u{1F3F0}",
+  pal: ["#7ab8ff", "#5ad2e8", "#8f9cff", "#b08cff", "#e8f4ff", "#ffd36a"], vars: { "--f1": "#e8fbff", "--f2": "#3a78b8", "--bg1": "#0f2a48", "--bg2": "#071526", "--glow": "rgba(120,210,255,.5)", "--t1": "#ffffff", "--t2": "#7ad6ff" },
+  bg: "radial-gradient(ellipse at 50% 0,#9fe9ff55,transparent 55%),linear-gradient(#123a5e,#091c33 70%,#06111f)", bgc: "#091c33", deco: [["\u{1F3D4}️", 6, 56, 170, .2, 0], ["\u{1F3D4}️", 86, 60, 150, .2, 0], ["\u{1F332}", 22, 78, 90, .22, 0], ["\u{1F332}", 74, 80, 100, .22, 0], ["\u{1F3F0}", 48, 36, 120, .12, 0]], pk: "fall", pn: 26, pe: ["❄️", "❅", "❆"],
+  tile: ["#b8f0ff", "#2a68b8", "#07142a"], tileDeco: [["❄️", 50, 80, 40, -10], ["❄️", 252, 110, 30, 10]], hero: "\u{1F478}", navIcon: '<path d="M12 2v20M3 7l18 10M3 17L21 7" stroke="currentColor" stroke-width="2" fill="none"/>',
+  buyBg: "linear-gradient(135deg,#6ad2ff,#1a4a8a)", buyIcon: "❄️", buyName: "Ice Palace Free Spins", fsTitle: "THE KINGDOM FREEZES!", fsInfo: fsLine("ice spreads twice"), infoIdle: "Frozen wilds spread to their neighbours",
+  desc: "10 lines · frozen wilds (reels 2–5) spread ice to the symbols next to them before the win is counted · 3+ castles = 10 free spins where the ice spreads twice as far", spinAnim: sxLineAnim("frozen") });
+
+sxGame({ id: "samurai", k: "ss", title: "SAMURAI SPIRIT", name: "Samurai Spirit", cols: 5, rows: 3, C: SS, round: ssRoundF, E: ["\u{1F359}", "\u{1F375}", "\u{1F3EE}", "\u{1F38E}", "\u{1F977}", "\u{1F47A}"], W: "⚔️", S: "⛩️", K: "\u{1F5E1}️",
+  pal: ["#d85a5a", "#e07a4a", "#ffb62e", "#7ad66a", "#4a8cff", "#ff4a8a"], vars: { "--f1": "#ffd0d0", "--f2": "#a01820", "--bg1": "#2a0a12", "--bg2": "#14050a", "--glow": "rgba(255,70,90,.5)", "--t1": "#fff0f0", "--t2": "#ff4a5a" },
+  bg: "radial-gradient(circle at 78% 18%,#ff5a5a55,transparent 32%),linear-gradient(#3a0d18,#17060b 70%,#0d0306)", bgc: "#17060b", deco: [["\u{1F305}", 50, 4, 200, .14, 0], ["⛩️", 8, 52, 170, .2, 0], ["\u{1F338}", 90, 70, 100, .2, 0], ["\u{1F3EF}", 86, 30, 90, .14, 0]], pk: "fall", pn: 22, pe: ["\u{1F338}", "\u{1F33A}"],
+  tile: ["#ff5a6a", "#7a0f1c", "#14050a"], tileDeco: [["\u{1F338}", 48, 80, 40, -20], ["\u{1F338}", 252, 120, 30, 20]], hero: "\u{1F977}", navIcon: '<path d="M3 20L19 4l2 2L5 22z"/><path d="M15 4l5 5-2 2-5-5z"/>',
+  buyBg: "linear-gradient(135deg,#ff4a5a,#6a0a18)", buyIcon: "\u{1F5E1}️", buyName: "Shrine Free Spins", fsTitle: "THE SPIRIT AWAKENS!", fsInfo: fsLine("slashes come twice as often"), infoIdle: "Katana slashes turn a whole row wild",
+  desc: "10 lines · a katana slashes its whole row into wilds before the win is counted · 3+ shrines = 10 free spins with far more katanas", spinAnim: sxLineAnim("samurai") });
+
+sxGame({ id: "hoard", k: "dh", title: "DRAGON'S HOARD", name: "Dragon's Hoard", cols: 5, rows: 3, C: DH, round: dhRoundF, E: ["\u{1FA99}", "\u{1F48D}", "\u{1F4DC}", "\u{1F6E1}️", "\u{1F451}", "\u{1F48E}"], W: "\u{1F409}", S: "\u{1F4B0}",
+  pal: ["#c98a3a", "#d8b04a", "#e0c070", "#ff8a3a", "#ff4a3a", "#7ad6ff"], vars: { "--f1": "#ffd27a", "--f2": "#a02a08", "--bg1": "#2a0e08", "--bg2": "#120503", "--glow": "rgba(255,110,30,.55)", "--t1": "#fff3b0", "--t2": "#ff6a1a" },
+  bg: "radial-gradient(ellipse at 50% 100%,#ff6a1a66,transparent 55%),linear-gradient(#1c0a06,#0c0403 70%,#070201)", bgc: "#0c0403", deco: [["\u{1F4B0}", 6, 74, 120, .3, 0], ["\u{1F4B0}", 84, 72, 130, .3, 0], ["\u{1FA99}", 20, 88, 70, .35, 0], ["\u{1F48E}", 72, 86, 70, .3, 0], ["\u{1F525}", 50, 92, 120, .2, 0]], pk: "rise", pn: 22, pe: ["\u{1F525}", "✨", "·"],
+  tile: ["#ff9a3a", "#8a1a08", "#0c0403"], tileDeco: [["\u{1F525}", 56, 90, 44, -10], ["\u{1F525}", 248, 120, 34, 10]], hero: "\u{1F409}", navIcon: '<path d="M12 2c3 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-7 1 2 2 2 3-4z"/>',
+  buyBg: "linear-gradient(135deg,#ff7a1a,#7a1204)", buyIcon: "\u{1F525}", buyName: "Dragon Free Spins", fsTitle: "THE DRAGON WAKES!", fsInfo: fsLine("fire upgrades to crowns"), infoIdle: "Dragon fire upgrades symbols",
+  desc: "10 lines · each dragon (reels 2–4, wild) breathes fire and upgrades every symbol of a random low kind to a richer one · 3+ treasure bags = 10 free spins where the fire upgrades to crowns", spinAnim: sxLineAnim("hoard") });
+
+sxGame({ id: "haunted", k: "hm", title: "HAUNTED MANSION", name: "Haunted Mansion", cols: 5, rows: 3, C: HM, round: hmRoundF, E: ["\u{1F56F}\uFE0F", "\u{1F5DD}\uFE0F", "\u{1F987}", "\u{1F577}\uFE0F", "\u{1F52E}", "\u{1F383}"], W: "\u{1F47B}", S: "\u{1F3DA}\uFE0F",
+  pal: ["#8a7a5a", "#b8a070", "#8a6ac8", "#6a6a7a", "#5ad2c8", "#ff8a1a"], vars: { "--f1": "#d8c8ff", "--f2": "#4a2a8a", "--bg1": "#1a1030", "--bg2": "#0a0618", "--glow": "rgba(150,110,255,.5)", "--t1": "#ffffff", "--t2": "#b89cff" },
+  bg: "radial-gradient(circle at 78% 14%,#d8e8ff66,transparent 22%),radial-gradient(ellipse at 50% 100%,#5a2a9a55,transparent 55%),linear-gradient(#1a1233,#0a0716 70%,#05030c)", bgc: "#0a0716", deco: [["\u{1F3DA}\uFE0F", 50, 30, 230, .2, 0], ["\u{1F319}", 82, 4, 120, .5, 0], ["\u{1FAA6}", 8, 80, 90, .3, 0], ["\u{1FAA6}", 90, 82, 80, .3, 0], ["\u{1F987}", 20, 12, 60, .3, 0], ["\u{1F578}\uFE0F", 2, 0, 90, .3, 0]], pk: "tw", pn: 18, pe: ["\u{1F47B}", "\u2726", "\u00B7"],
+  tile: ["#b89cff", "#3a1a7a", "#07030f"], tileDeco: [["\u{1F319}", 240, 70, 60, 0], ["\u{1F987}", 56, 90, 40, -10]], hero: "\u{1F3DA}\uFE0F", navIcon: '<path d="M12 2a7 7 0 0 0-7 7v13l3-2 2 2 2-2 2 2 2-2 3 2V9a7 7 0 0 0-7-7z"/><circle cx="9.5" cy="10" r="1.4" fill="#000" opacity=".5"/><circle cx="14.5" cy="10" r="1.4" fill="#000" opacity=".5"/>',
+  buyBg: "linear-gradient(135deg,#8a5aff,#2a0a6a)", buyIcon: "\u{1F47B}", buyName: "Haunting Free Spins", fsTitle: "THE MANSION AWAKENS!", fsInfo: fsLine("ghosts stay and keep haunting"), infoIdle: "Ghost wilds float to a new spot each spin",
+  desc: "10 lines · ghost wilds (reels 1–4) float one reel to the right before the win is counted · 3+ haunted houses = 10 free spins where ghosts stay and keep drifting every spin", spinAnim: sxLineAnim("haunted") });
+{ const s = document.createElement("style"); s.textContent = sxCSS.join("\n"); document.head.append(s); }
+
 // ---------- Iceberg Flyer ----------
 // The plane is launched off an ice cliff and bounces between sky objects; each hit raises the multiplier.
 // It either lands on the iceberg runway (pays the multiplier) or drops into the sea (bet lost).
@@ -6956,7 +7211,7 @@ ngTile("flyer", "Iceberg Flyer", "linear-gradient(165deg,#7fd0ff,#0b2f5e)", "", 
   if (game === "darts") dartsDraw();
 
   // Stats bar: premium cards, and an honest "Expected result" using each game's real payback
-  const RTP = { cosmic: 1.70, heist: 1.45, forge: 1.59, clover: 1.33, candy: 1.30, salvage: 1.53, pharaoh: 1.34, wildwest: 1.27, neon: 1.59, feast: .97, slots: 1.06, pkslot: 0.991 };
+  const RTP = { cosmic: 1.70, heist: 1.45, forge: 1.59, clover: 1.33, candy: 1.30, salvage: 1.53, pharaoh: 1.34, wildwest: 1.27, neon: 1.59, feast: .97, aztec: .97, space: .97, frozen: .97, samurai: .97, hoard: .97, haunted: .97, slots: 1.06, pkslot: 0.991 };
   st.exp = 0;
   { const settle0 = settle; settle = function (bet, payout) { st.exp += bet * ((RTP[game] || (1 - EDGE)) - 1); return settle0(bet, payout); }; }
   const IC = {
@@ -7159,7 +7414,7 @@ fvRender();
     originals: { t: "Originals", sub: "Lucky Lab's own games", ids: secIds("Originals"), c: "#ff8a4c" },
     slots: { t: "Slots", sub: "Play-money slots", ids: secIds("Slots"), c: "#ffcf4d" },
     table: { t: "Table Games", sub: "Cards, wheels and tables", ids: secIds("Table"), c: "#4fd1ff" },
-    fresh: { t: "New Games", sub: "The latest additions", ids: ["feast", "tcp", "dragon", "sicbo", "craps", "flyer", "scratch", "neon", "wildwest", "pharaoh", "holdem", "blackjack", "icefish", "frog", "penalty", "duck", "cups", "horse"], c: "#b18cff" },
+    fresh: { t: "New Games", sub: "The latest additions", ids: ["aztec", "space", "frozen", "samurai", "hoard", "haunted", "feast", "tcp", "dragon", "sicbo", "craps", "flyer", "scratch", "neon", "wildwest", "pharaoh", "holdem", "blackjack", "icefish", "frog", "penalty", "duck", "cups", "horse"], c: "#b18cff" },
   };
   const catOf = id => ["originals", "slots", "table"].find(k => CAT[k].ids.includes(id));
   const masters = () => { const m = {}; document.querySelectorAll("#v-lobby .tiles:not(.fvrow) .tile-g[data-go]").forEach(t => { m[t.dataset.go] = t; }); return m; };
