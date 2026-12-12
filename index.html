@@ -4855,6 +4855,40 @@ aside.aside2 .logo { display:none; }
 .addoor.big .adfront b { width:58px; height:58px; font-size:28px; }
 @media (max-width:760px) { .addoor.big .adfront b { width:42px; height:42px; font-size:20px; } }
 
+/* ===== Mole Mash: clean dark board ===== */
+.mlfield.mlclean { background:radial-gradient(ellipse at 50% 40%,#1c252e,#12181f 75%) !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.06), 0 14px 30px rgba(0,0,0,.4) !important; padding:46px 44px 40px !important; border-radius:22px; }
+.mlclean .mlrow { gap:38px; justify-content:center; } .mlclean .mlrow + .mlrow { margin-top:-34px; }
+.mlclean .mlhole { width:140px; height:128px; background:none; border:0; box-shadow:none; }
+.mlclean .mlhole::before { display:block; content:""; position:absolute; left:50%; bottom:4px; width:128px; height:88px; transform:translateX(-50%); border-radius:50%; background:radial-gradient(ellipse at 50% 35%,#05080b,#0e1419 70%); border:13px solid #3a4651; box-shadow:0 5px 0 #222b34; box-sizing:border-box; z-index:0; }
+.mlclean .mlhole::after { content:""; position:absolute; left:50%; bottom:4px; width:128px; height:50px; transform:translateX(-50%); border-radius:0 0 64px 64px / 0 0 44px 44px; border:13px solid #3a4651; border-top:0; box-sizing:border-box; z-index:3; pointer-events:none; }
+.mlclean .mlhole svg.mole { z-index:2; width:92%; left:4%; filter:drop-shadow(0 6px 4px rgba(0,0,0,.35)); clip-path:inset(0 0 22% 0); }
+.mlclean .mlhole.up svg.mole { clip-path:inset(0 0 22% 0); transform:translateY(-14%); }
+.mlclean .mlhole.peek svg.mole { transform:translateY(46%); clip-path:inset(0 0 44% 0); }
+.mlclean .mlhole:not(:disabled):hover::before { border-color:#556675; }
+.mlclean .mlhole.hit::before { border-color:#ffd84d; box-shadow:0 5px 0 #222b34; } .mlclean .mlhole.hit::after { border-color:#ffd84d; }
+.mlclean .mlhole.miss::before { border-color:#ff5470; box-shadow:0 5px 0 #222b34; } .mlclean .mlhole.miss::after { border-color:#ff5470; }
+.mlhidden { display:none !important; }
+.mlnext { align-self:center; display:flex; align-items:center; gap:12px; margin:22px auto 0; padding:12px 26px; border-radius:999px; background:#1b242d; border:1px solid rgba(255,255,255,.07); box-shadow:0 8px 20px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.06); font:800 22px system-ui; color:#fff; }
+.mlnext svg { width:22px; height:22px; color:#9fb4c7; } .mlnext b { font-variant-numeric:tabular-nums; }
+[data-g="moles"] #mlStatus { display:none; }
+.mlside { display:flex; flex-direction:column; gap:12px; margin-top:14px; width:100%; }
+.mlrand { height:48px; border:0; border-radius:12px; background:#26323f; color:#e3edf6; font:800 15px system-ui; cursor:pointer; transition:background .15s, transform .1s; } .mlrand:hover:not(:disabled) { background:#31404f; } .mlrand:active:not(:disabled) { transform:translateY(2px); } .mlrand:disabled { color:#6b7f91; background:#1d2833; cursor:default; }
+.mlprofit label { display:flex; justify-content:space-between; color:#8fa3b6; font:700 13px system-ui; margin-bottom:6px; } .mlprofit label em { font-style:normal; }
+.mlpbox { display:flex; align-items:center; gap:6px; height:46px; padding:0 14px; border-radius:11px; background:#0f161d; border:1px solid #2a3947; font:800 16px system-ui; color:#8fa3b6; } .mlpbox b { color:#c8d6e3; } .mlpbox b.pos { color:#2fe089; }
+@media (max-width:760px) {
+  .mlfield.mlclean { padding:30px 10px 26px !important; } .mlclean .mlrow { gap:12px; } .mlclean .mlrow + .mlrow { margin-top:-26px; }
+  .mlclean .mlhole { width:96px; height:92px; } .mlclean .mlhole::before { width:88px; height:62px; border-width:9px; } .mlclean .mlhole::after { width:88px; height:36px; border-width:9px; border-radius:0 0 44px 44px / 0 0 32px 32px; }
+  .mlnext { margin-top:16px; font-size:19px; padding:10px 20px; }
+}
+.mlclean .mlhole { overflow:visible !important; }
+.mlclean .mlhole svg.mole { width:122%; left:-11%; opacity:0; transform:translateY(40%); clip-path:inset(-120% -30% 25% -30%); transition:transform .28s cubic-bezier(.3,1.6,.5,1), opacity 0s .28s; }
+.mlclean .mlhole.up svg.mole, .mlclean .mlhole.hit svg.mole { opacity:1; transform:translateY(-40%); clip-path:inset(-120% -30% 25% -30%); transition:transform .28s cubic-bezier(.3,1.6,.5,1), opacity 0s; }
+.mlclean .mlhole.peek svg.mole { opacity:1; transform:translateY(-6%); clip-path:inset(-120% -30% 25% -30%); transition:transform .28s cubic-bezier(.3,1.6,.5,1), opacity 0s; }
+.mlclean .mlhole.hit svg.mole { animation:mlSquash2 .45s ease-out; }
+@keyframes mlSquash2 { 0%{transform:translateY(-34%) scale(1,1)} 30%{transform:translateY(-12%) scale(1.15,.78)} 100%{transform:translateY(-34%) scale(1,1)} }
+.mlclean .mlhole.up:not(.hit):not(.peek) svg.mole { animation:mlLaugh2 .35s ease-in-out 2 alternate; }
+@keyframes mlLaugh2 { from{transform:translateY(-34%) rotate(-5deg)} to{transform:translateY(-38%) rotate(5deg)} }
+
 </style>
 <script>
 (() => {
@@ -7298,6 +7332,37 @@ fvRender();
   };
   { const c0 = cashCrash; cashCrash = function (m) { const was = !!crash && !crash.out, p = crash && crash.pts.length ? crash.pts[crash.pts.length - 1] : null; c0(m); if (was && p) S.cashed = { m, p: [p[0], p[1]] }; }; }
   { const g0 = go; go = function (v) { g0(v); if (v === "crash") { ensure(); } }; }
+}
+
+// ---------- Mole Mash: clean dark board, ring holes in a staggered layout, left-panel extras ----------
+{
+  const field = $("mlField"); field.classList.remove("mlpremium"); field.style.backgroundImage = ""; field.classList.add("mlclean");
+  field.querySelectorAll("img.mlh").forEach(i => i.remove());
+  $("molesLadder").classList.add("mlhidden");
+  // pill under the holes: the multiplier you would reach with the next mole
+  const pill = document.createElement("div"); pill.className = "mlnext"; pill.id = "mlNext";
+  pill.innerHTML = `<svg viewBox="0 0 24 24"><path d="M3 12h13M12 6l6 6-6 6M21 5v14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><b id="mlNextV">1.00×</b>`;
+  field.after(pill);
+  // left panel: pick random + total profit, under the main buttons
+  const side = document.createElement("div"); side.dataset.g = "moles"; side.className = "mlside";
+  side.innerHTML = `<button class="mlrand" id="mlRand" disabled>Pick random</button>
+    <div class="mlprofit"><label><span id="mlPL">Total profit (1.00×)</span><em id="mlPV0">$0.00</em></label><div class="mlpbox"><span>$</span><b id="mlPV">0.00</b></div></div>`;
+  $("cashout").after(side);
+  $("mlRand").onclick = () => {
+    if (!sk || sk.id !== "moles" || sk.busy) return;
+    const hs = [...document.querySelectorAll(".mlhole")]; hs[Math.floor(rand() * hs.length)].click(); ngTone(700, 900, .05, "triangle", .03);
+  };
+  const upd = () => {
+    const live = sk && sk.id === "moles", k = live ? sk.k : 0, p = live ? sk.p : (+$("mlCount").value) / 7, m = k ? skMult(p, k) : 1;
+    const bet = live ? sk.bet : r2(parseFloat($("bet").value)) || 0;
+    $("mlNextV").textContent = skX(skMult(p, k + 1));
+    $("mlPL").textContent = `Total profit (${skX(m)})`; $("mlPV0").textContent = fmt(r2(bet * (k ? m - 1 : 0)));
+    $("mlPV").textContent = (r2(bet * (k ? m - 1 : 0))).toFixed(2); $("mlPV").classList.toggle("pos", k > 0);
+    $("mlRand").disabled = !(live && !sk.busy);
+  };
+  const ms0 = mlStatus; mlStatus = function () { ms0(); upd(); };
+  setInterval(() => { if (game === "moles") upd(); }, 250);
+  $("mlCount").addEventListener("change", upd);
 }
 
 })();
