@@ -569,7 +569,7 @@
   @keyframes suck { 0%{transform:scale(1)} 50%{transform:scale(1.5)} 100%{transform:scale(1.25)} }
   .ccin.suck { animation:suck .7s ease-in-out infinite alternate; filter:drop-shadow(0 0 16px #ff8a2a); }
   .prize { width:88%; height:88%; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:900; font-size:clamp(9px,1.15vw,13px); color:#fff; text-shadow:0 1px 2px #000; }
-  .prize.coin { background:radial-gradient(circle at 35% 30%, #fff6c0, #ffc933 40%, #b86b00); box-shadow:0 0 12px #ffcc33, inset 0 -4px 0 rgba(0,0,0,.25); color:#4a2500; text-shadow:none; }
+  .prize.pcn { background:radial-gradient(circle at 35% 30%, #fff6c0, #ffc933 40%, #b86b00); box-shadow:0 0 12px #ffcc33, inset 0 -4px 0 rgba(0,0,0,.25); color:#4a2500; text-shadow:none; }
   .prize.comet { background:radial-gradient(circle at 35% 30%, #ffd6e2, #ff4d78 45%, #8f0b2e); box-shadow:0 0 16px #ff4d78; font-size:clamp(14px,1.8vw,22px); }
   .prize.pot { border-radius:12px; background:radial-gradient(circle, rgba(180,100,255,.55), transparent 70%); box-shadow:0 0 18px #c06bff; }
   .prize.pot img { width:70%; height:62%; object-fit:contain; }
@@ -3018,7 +3018,7 @@ SETUP.cosmic = () => {
   ccPayUI();
 };
 function prizeHTML(p, bet) {
-  if (p.t === "coin") return `<div class="prize coin"><span>${fmt(bet * p.v)}</span></div>`;
+  if (p.t === "coin") return `<div class="prize pcn"><span>${fmt(bet * p.v)}</span></div>`;
   if (p.t === "comet") return `<div class="prize comet"><b>×${p.v}</b></div>`;
   return `<div class="prize pot"><img src="${ART.m2}" alt=""><span>${fmt(bet * p.v)}</span></div>`;
 }
