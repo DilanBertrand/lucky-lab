@@ -4,6 +4,102 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lucky Lab — Play Money</title>
+<script>
+// ---- Lucky Lab accounts: a player name picks which saved game (balance, VIP, favourites...) this browser uses. No password, play money only. ----
+// Saves are kept in this browser and also copied to a small online table (two functions, no direct table access) so the same name resumes on any device.
+(() => {
+  const SB = "https://tqgyvktdyxrzkhkutgiw.supabase.co", KEY = "sb_publishable_5hBWUXYd1m5XA4u3xK59nQ_z2jL_6-3";
+  const mine = k => /^(lucky|ll_)/.test(k) && !/^lucky(Name|Accts|LegacyClaimed)$/.test(k);
+  const P = Storage.prototype, gi = P.getItem, si = P.setItem, ri = P.removeItem, ls = localStorage;
+  const get = k => { try { return gi.call(ls, k); } catch (e) { return null; } };
+  const set = (k, v) => { try { si.call(ls, k, v); } catch (e) {} };
+  const del = k => { try { ri.call(ls, k); } catch (e) {} };
+  const name = get("luckyName"), pre = n => "acct:" + n.toLowerCase() + ":";
+  const live = !!name, SAVE_KEYS = ["lucky", "luckyVip", "luckyFav", "luckyRecent", "luckyRace", "luckyAdvent", "luckyNotif", "ll_fiat", "ll_coin"];
+  const rpc = (fn, body, ms = 4000) => { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); return fetch(SB + "/rest/v1/rpc/" + fn, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify(body), signal: c.signal, keepalive: true }).then(r => r.ok ? r.json() : null).catch(() => null).finally(() => clearTimeout(t)); };
+  const stampOf = n => +get(pre(n) + "_stamp") || 0;
+  const snapshot = n => { const o = {}, p = pre(n); for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (k.startsWith(p) && !k.endsWith(":_stamp")) o[k.slice(p.length)] = get(k); } return o; };
+  const adopt = (n, remote) => { const p = pre(n); for (let i = ls.length - 1; i >= 0; i--) { const k = ls.key(i); if (k && k.startsWith(p)) del(k); } Object.entries(remote.data || {}).forEach(([k, v]) => set(p + k, v)); set(p + "_stamp", String(remote.stamp || 0)); };
+  let pushT = 0;
+  const push = () => { clearTimeout(pushT); if (!live) return; const st = stampOf(name); rpc("lucky_save", { p_name: name, p_data: snapshot(name), p_stamp: st }).then(r => { if (r && r.err === "newer") pull(true); }); };
+  const queuePush = () => { clearTimeout(pushT); pushT = setTimeout(push, 2500); };
+  // scratch store while nobody is signed in so the page never touches a saved game
+  const scratch = {};
+  P.getItem = function (k) { if (this === ls && mine(k)) return live ? gi.call(this, pre(name) + k) : (k in scratch ? scratch[k] : null); return gi.call(this, k); };
+  P.setItem = function (k, v) {
+    if (this === ls && mine(k)) {
+      if (!live) { scratch[k] = String(v); return; }
+      const key = pre(name) + k, old = gi.call(this, key), r = si.call(this, key, v);
+      if (String(v) !== old) { if (k === "lucky") si.call(this, pre(name) + "_stamp", String(Date.now())); queuePush(); }
+      return r;
+    }
+    return si.call(this, k, v);
+  };
+  P.removeItem = function (k) { if (this === ls && mine(k)) { if (live) { const r = ri.call(this, pre(name) + k); queuePush(); return r; } delete scratch[k]; return; } return ri.call(this, k); };
+  window.LL_NAME = name;
+  const accts = () => { try { return JSON.parse(get("luckyAccts") || "[]"); } catch (e) { return []; } };
+  const clean = n => String(n || "").trim().replace(/\s+/g, " ");
+  const okName = n => /^[\p{L}\p{N} _.\-]{2,20}$/u.test(n);
+  window.LL_accounts = accts;
+  window.LL_login = async n => {
+    n = clean(n); if (!okName(n)) return "Use 2 to 20 letters, numbers, spaces, _ . or -";
+    const list = accts(), low = n.toLowerCase(), have = list.find(x => x.toLowerCase() === low), remote = await rpc("lucky_load", { p_name: n }), shown = have || (remote && remote.name) || n;
+    if (!list.some(x => x.toLowerCase() === low)) list.push(shown);
+    set("luckyAccts", JSON.stringify(list));
+    if (remote && remote.data && (remote.stamp || 0) >= stampOf(shown)) adopt(shown, remote);   // a save for this name exists online: carry on from it
+    else if (!get("luckyLegacyClaimed") && get(pre(shown) + "lucky") === null) {                 // first name on this browser inherits the pre-accounts save
+      SAVE_KEYS.forEach(k => { const v = get(k); if (v !== null) set(pre(shown) + k, v); }); set(pre(shown) + "_stamp", String(Date.now()));
+    }
+    if (!get("luckyLegacyClaimed")) set("luckyLegacyClaimed", low);
+    set("luckyName", shown); location.reload(); return "";
+  };
+  window.LL_logout = () => { try { push(); } catch (e) {} del("luckyName"); setTimeout(() => location.reload(), 150); };
+  // pull: compare with the online copy; newer online -> adopt and reload once, older -> upload
+  function pull(force) {
+    if (!live) return Promise.resolve();
+    return rpc("lucky_load", { p_name: name }).then(r => {
+      const mineStamp = stampOf(name);
+      if (!r) return;
+      if (!r.data) { if (!mineStamp) set(pre(name) + "_stamp", String(Date.now())); push(); return; }
+      if ((r.stamp || 0) > mineStamp) { if (!sessionStorage.getItem("llPulled") || force) { sessionStorage.setItem("llPulled", "1"); adopt(name, r); location.reload(); } }
+      else if ((r.stamp || 0) < mineStamp) push();
+    });
+  }
+  if (live) {
+    pull();
+    addEventListener("pagehide", () => push());
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") push(); });
+    setTimeout(() => { try { sessionStorage.removeItem("llPulled"); } catch (e) {} }, 8000);
+    return;
+  }
+  document.addEventListener("DOMContentLoaded", () => {
+    const o = document.createElement("div"); o.id = "llLogin";
+    const list = accts();
+    o.innerHTML = `<div class="llbox"><div class="lllogo">Lucky<span>Lab</span></div><h2>Who's playing?</h2>
+      <p>Pick a player name. Your balance and progress are saved under it, so you carry on where you left off every time you open the page, on any device.</p>
+      <form id="llForm"><input id="llName" maxlength="20" placeholder="Your player name" autocomplete="off" autofocus><button class="llgo">Play</button></form>
+      <div class="llerr" id="llErr"></div>
+      ${list.length ? `<div class="llsub">Saved players on this device</div><div class="llchips">${list.map(n => `<button type="button" class="llchip" data-n="${n.replace(/"/g, "&quot;")}">${n.replace(/</g, "&lt;")}</button>`).join("")}</div>` : ""}
+      <small>Play money only. There is no password: anyone who types the same name opens the same game, so pick a name nobody else will guess.</small></div>`;
+    const css = document.createElement("style");
+    css.textContent = `#llLogin{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 50% 20%,#3a1a6e,#0b0f1a 70%)}
+#llLogin .llbox{width:min(420px,100%);background:#141c2b;border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:26px 24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6);color:#e8eef8;font-family:system-ui,sans-serif}
+#llLogin .lllogo{font:900 30px system-ui;letter-spacing:-.5px}#llLogin .lllogo span{color:#8f6bff}
+#llLogin h2{margin:10px 0 6px;font-size:22px}#llLogin p{margin:0 0 16px;color:#9fb3c8;font-size:14px;line-height:1.4}
+#llLogin form{display:flex;gap:8px}#llLogin input{flex:1;min-width:0;padding:13px 14px;border-radius:12px;border:1px solid #2c3b52;background:#0d1420;color:#fff;font:600 16px system-ui}
+#llLogin .llgo{padding:0 20px;border:0;border-radius:12px;background:linear-gradient(#2fe089,#14b865);color:#04210f;font:900 16px system-ui;cursor:pointer}#llLogin .llgo:disabled{opacity:.6}
+#llLogin .llerr{min-height:18px;margin-top:8px;color:#ff7a8a;font-size:13px}#llLogin .llsub{margin:12px 0 8px;color:#7f93ab;font-size:12px;text-transform:uppercase;letter-spacing:1px}
+#llLogin .llchips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#llLogin .llchip{padding:8px 14px;border-radius:999px;border:1px solid #33465f;background:#1b2740;color:#e8eef8;font:700 14px system-ui;cursor:pointer}
+#llLogin .llchip:hover{background:#27385a}#llLogin small{display:block;margin-top:16px;color:#6f839b;font-size:11.5px;line-height:1.4}`;
+    document.head.append(css); document.body.append(o);
+    const err = o.querySelector("#llErr"), btn = o.querySelector(".llgo");
+    const go = async n => { btn.disabled = true; err.textContent = "Loading your save…"; const e = await window.LL_login(n); if (e) { err.textContent = e; btn.disabled = false; } };
+    o.querySelector("#llForm").onsubmit = e => { e.preventDefault(); go(o.querySelector("#llName").value); };
+    o.querySelectorAll(".llchip").forEach(b => b.onclick = () => go(b.dataset.n));
+    setTimeout(() => o.querySelector("#llName").focus(), 50);
+  });
+})();
+</script>
 <style>
   :root {
     --bg:#101a24; --side:#16232f; --panel:#1b2a38; --panel2:#24374a; --input:#0c151e;
@@ -1306,13 +1402,6 @@
 </svg>
 <div class="overlay hidden" id="bigwin" style="cursor:pointer"><div class="bw"><div id="bwTitle"></div><div id="bwAmt"></div><small>click to continue</small></div></div>
 
-<div class="overlay hidden" id="checkin">
-  <div class="box">
-    <h2>Reality check</h2>
-    <p id="checkinText"></p>
-    <button class="go" id="checkinOk">Got it</button>
-  </div>
-</div>
 
 <script>
 const EDGE = 0.01, START = 1000;
@@ -1713,7 +1802,7 @@ function landPlinko(b) {
 
 // ---------- Mines ----------
 for (let i = 1; i <= 24; i++) { const o = document.createElement("option"); o.value = i; o.textContent = i; if (i === 3) o.selected = true; $("mCount").append(o); }
-let mines = null, mines_set_last = new Set(), mPicking = false;
+let mines = null, mines_set_last = new Set(), mPicking = false, mPend = 0;
 function minesMult(n, k) { let m = 1; for (let i = 0; i < k; i++) m *= (25 - i) / (25 - n - i); return (1 - EDGE) * m; }
 function buildGrid(active) {
   $("mGrid").innerHTML = "";
@@ -1757,11 +1846,11 @@ function endMines(from) {
   mines = null; busy = false; minesUI();
 }
 async function pickTile(i, b) {
-  if (!mines || b.textContent || mPicking) return;
-  mPicking = true; b.classList.remove("deal"); b.style.animationDelay = "0ms"; b.classList.add("charge");
+  if (!mines || b.textContent || b.dataset.pend) return;
+  b.dataset.pend = "1"; mPend++; b.classList.remove("deal"); b.style.animationDelay = "0ms"; b.classList.add("charge");
   await wait(auto ? 60 : 300);
-  b.classList.remove("charge", "live"); mPicking = false;
-  if (!mines) return;
+  b.classList.remove("charge", "live"); delete b.dataset.pend; mPend--;
+  if (!mines || b.textContent) return;
   if (mines.set.has(i)) {
     b.textContent = "💣"; b.classList.add("mine");
     const r = document.createElement("i"); r.className = "ring"; b.append(r); setTimeout(() => r.remove(), 650);
@@ -1779,6 +1868,7 @@ async function pickTile(i, b) {
   minesUI(); anim($("mNext"), "bump"); msg(`${cur.toFixed(2)}×`, "win");
 }
 function cashMines() {
+  if (mines && mPend > 0) { setTimeout(cashMines, 60); return; } // let clicks that are still animating land first
   if (!mines || mines.k === 0) { msg("Pick at least one tile first."); return; }
   const m = minesMult(mines.n, mines.k), payout = r2(mines.bet * m);
   settle(mines.bet, payout); msgWin(mines.bet, payout); if (!auto) winPop(mines.bet, payout);
@@ -2328,8 +2418,9 @@ function chickenStart() {
   $("crStep").disabled = false; $("crRoad").classList.remove("fade"); crBuild(); msg("Cross the first lane!");
 }
 async function crStep() {
-  if (!cr || cr.moving) return;
-  cr.moving = true; $("crStep").disabled = true;
+  if (!cr) return;
+  if (cr.moving) { cr.queue = Math.min((cr.queue || 0) + 1, 4); return; } // fast clicks queue up as the next hops
+  cr.moving = true;
   const next = cr.lane + 1, laneEl = $("crLanes").children[next], hen = $("crHen");
   hen.src = CRART.hop; hen.style.left = (laneEl.offsetLeft + (laneEl.offsetWidth - 104) / 2) + "px"; anim(hen, "hop");
   $("crRoad").scrollLeft = Math.max(0, laneEl.offsetLeft - 200);
@@ -2348,6 +2439,7 @@ async function crStep() {
   if (cr.lane === CRN) { confetti(80); crCash(); return; }
   $("cashout").textContent = `Cash Out ${fmt(r2(cr.bet * m))}`; msg(`${m.toFixed(2)}× — keep going or cash out`, "win");
   cr.moving = false; $("crStep").disabled = false;
+  if (cr.queue > 0) { cr.queue--; crStep(); }
 }
 $("crStep").onclick = crStep;
 function crCash() {
@@ -3855,18 +3947,7 @@ const SVART = {"sym": ["data:image/webp;base64,UklGRqQxAABXRUJQVlA4WAoAAAAQAAAAo
 
 SvRound = slotFloor(SvRound, SLOT_TRIM.salvage);
 
-// ---------- Reality check every 20 minutes ----------
-let nextCheck = 20;
-setInterval(() => {
-  render();
-  const mins = Math.floor((Date.now() - st.start) / 60000);
-  if (mins >= nextCheck && !busy) {
-    nextCheck += 20; stopAuto();
-    $("checkinText").textContent = `You've played ${mins} minutes and bet ${fmt(st.wager)}. Net: ${fmt(st.net)}. With real money, that would be real. Good time for a break?`;
-    $("checkin").classList.remove("hidden");
-  }
-}, 5000);
-$("checkinOk").onclick = () => $("checkin").classList.add("hidden");
+setInterval(render, 5000);
 
 render();
 </script>
@@ -5707,43 +5788,45 @@ function ifStart() {
   $("play").classList.add("hidden"); $("cashout").classList.remove("hidden"); $("cashout").textContent = "Cash Out"; ifUI(); msg("Pick a spot to drill!");
 }
 async function ifDrill(i) {
-  if (!ic || ic.busy) return; const spot = $("ifGrid").children[i]; if (spot.classList.contains("open")) return;
-  ic.busy = true; $("ifGrid").querySelectorAll(".ifspot").forEach(b => b.disabled = true);
+  // state is settled the moment you click, so spots can be drilled back to back while earlier animations still play
+  const G = ic; if (!G || G.ending) return; const spot = $("ifGrid").children[i]; if (spot.classList.contains("open") || spot.dataset.pend) return;
+  spot.dataset.pend = "1"; spot.disabled = true;
+  const bad = G.traps.has(i); let m = 0, last = false;
+  if (!bad) { G.k++; m = ifMult(G.n, G.k); last = G.k >= IF_N - G.n; if (last) G.ending = true; $("cashout").textContent = `Cash Out ${fmt(r2(G.bet * m))}`; ifUI(); }
+  else { G.ending = true; $("ifGrid").querySelectorAll(".ifspot").forEach(b => b.disabled = true); settle(G.bet, 0); msg(`Lost ${fmt(G.bet)}`, "lose"); hist("🦀", false); }
   const aug = document.createElement("div"); aug.className = "ifauger"; aug.innerHTML = AUGER_SVG; spot.append(aug);
   for (let c = 0; c < 10; c++) { const ch = document.createElement("i"); ch.className = "ifchip"; ch.style.setProperty("--dx", (Math.random() * 120 - 60) + "px"); ch.style.setProperty("--dy", (-Math.random() * 60 - 20) + "px"); ch.style.animationDelay = (c * 45) + "ms"; spot.append(ch); setTimeout(() => ch.remove(), 1200); }
   ngNoise(.7, .04, 0, 2500); ngTone(120, 160, .7, "sawtooth", .02);
   await wait(auto ? 200 : 720);
   aug.remove(); spot.classList.add("open");
   await wait(auto ? 80 : 260);
-  const bad = ic.traps.has(i), pr = spot.querySelector(".ifprize");
+  const pr = spot.querySelector(".ifprize");
   if (!bad) {
-    ic.k++; const m = ifMult(ic.n, ic.k);
-    pr.innerHTML = fishSVG(FISH[(i + ic.k) % FISH.length]) + `<b>${m.toFixed(2)}×</b>`; spot.classList.add("fish");
+    if (!pr.innerHTML) pr.innerHTML = fishSVG(FISH[(i + G.k) % FISH.length]) + `<b>${m.toFixed(2)}×</b>`;
+    spot.classList.add("fish");
     ngTone(500, 1200, .25, "triangle", .06); ngNoise(.25, .03, .15, 1500);
     const big = $("ifBig"); big.innerHTML = `CATCH!<small>${m.toFixed(2)}×</small>`; big.className = "ifbig good"; anim(big, "show");
-    $("cashout").textContent = `Cash Out ${fmt(r2(ic.bet * m))}`; msg(`${m.toFixed(2)}× — drill again or cash out`, "win");
-    await wait(auto ? 200 : 700); $("ifBig").className = "ifbig hidden";
-    ic.busy = false; ifUI();
-    if (ic.k >= IF_N - ic.n) return ifCash();
-    $("ifGrid").querySelectorAll(".ifspot:not(.open)").forEach(b => b.disabled = false);
+    if (ic === G && !G.ending) msg(`${m.toFixed(2)}× — drill again or cash out`, "win");
+    await wait(auto ? 200 : 700); if (!G.pendBig || G.pendBig <= performance.now()) $("ifBig").className = "ifbig hidden";
+    delete spot.dataset.pend;
+    if (last && ic === G) return ifCash(true);
   } else {
     pr.innerHTML = CRAB_SVG; spot.classList.add("crab");
     ngTone(220, 70, .5, "sawtooth", .07); ngTone(900, 300, .1, "square", .05, .05);
     $("ifScene").classList.remove("shake"); void $("ifScene").offsetWidth; $("ifScene").classList.add("shake");
     const big = $("ifBig"); big.innerHTML = "SNAP!"; big.className = "ifbig bad"; anim(big, "show");
-    settle(ic.bet, 0); msg(`Lost ${fmt(ic.bet)}`, "lose"); hist("🦀", false);
-    await wait(600); ifReveal(); await wait(900); $("ifBig").className = "ifbig hidden"; ifEnd();
+    await wait(600); if (ic !== G) return; ifReveal(); await wait(900); $("ifBig").className = "ifbig hidden"; if (ic === G) ifEnd();
   }
 }
 function ifReveal() {
   [...$("ifGrid").children].forEach((s, j) => { if (s.classList.contains("open")) return; s.classList.add("open", "ghost", ic.traps.has(j) ? "crab" : "fish"); s.querySelector(".ifprize").innerHTML = ic.traps.has(j) ? CRAB_SVG : fishSVG(FISH[j % FISH.length]); });
 }
 function ifEnd() { ic = null; busy = false; $("ifTraps").disabled = false; $("play").classList.remove("hidden"); $("cashout").classList.add("hidden"); ifUI(); }
-async function ifCash() {
-  if (!ic || ic.busy) return; if (!ic.k) { msg("Catch at least one fish first."); return; }
+async function ifCash(force) {
+  if (!ic || (ic.ending && force !== true)) return; if (!ic.k) { msg("Catch at least one fish first."); return; }
   const m = ifMult(ic.n, ic.k), payout = r2(ic.bet * m);
   settle(ic.bet, payout); msgWin(ic.bet, payout); winPop(ic.bet, payout); hist(m.toFixed(2) + "×", true); confetti(m >= 5 ? 90 : 35); ngJingle();
-  ic.busy = true; ifReveal(); $("ifGrid").querySelectorAll(".ifspot").forEach(b => b.disabled = true);
+  ic.ending = true; ifReveal(); $("ifGrid").querySelectorAll(".ifspot").forEach(b => b.disabled = true);
   const keep = ic; ifEnd(); void keep;
 }
 NG_CASH.icefish = ifCash;
@@ -7344,23 +7427,23 @@ ngTile("flyer", "Iceberg Flyer", "linear-gradient(165deg,#7fd0ff,#0b2f5e)", "", 
   fake.remove(); box.append(acct);
   const btn = document.getElementById("acctBtn"), dd = document.getElementById("aDrop");
   btn.className = "acctchip";
-  btn.innerHTML = `<span class="ac-av"><b>P</b></span><span class="ac-name">Player</span><svg class="ac-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><i class="ac-dot hidden"></i>`;
+  btn.innerHTML = `<span class="ac-av"><b>${(window.LL_NAME || "P").trim().charAt(0).toUpperCase()}</b></span><span class="ac-name">${(window.LL_NAME || "Player").replace(/</g, "&lt;")}</span><svg class="ac-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><i class="ac-dot hidden"></i>`;
   const ic = {
     wallet: `<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 13h2M3 10h18"/></svg>`,
     stats: `<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>`,
     vip: `<svg viewBox="0 0 24 24"><path d="M12 2l3 6 6 .9-4.5 4.3 1 6.3L12 16.6 6.5 19.5l1-6.3L3 8.9 9 8Z"/></svg>`,
     reset: `<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>`,
   };
-  dd.innerHTML = `<div class="ad-top"><span class="ac-av big"><b>P</b></span><div><b>Player</b><small>Play-money account</small></div></div>
+  dd.innerHTML = `<div class="ad-top"><span class="ac-av big"><b>${(window.LL_NAME || "P").trim().charAt(0).toUpperCase()}</b></span><div><b>${(window.LL_NAME || "Player").replace(/</g, "&lt;")}</b><small>Play-money account</small></div></div>
     <div class="ad-vip" data-a="vip"><img id="adBadge" alt=""><div class="ad-vtxt"><small>VIP LEVEL</small><b id="adTier"></b><div class="ad-bar"><i id="adFill"></i></div><small id="adNext"></small></div></div>
     <div class="ad-daily"><span>🎁</span><div><b>Daily reward</b><small id="adStreak"></small></div><button class="ad-claim" id="adClaim"></button></div>
-    <div class="ad-list"><button data-a="wallet">${ic.wallet}Wallet</button><button data-a="stats">${ic.stats}Statistics</button><button data-a="vip">${ic.vip}VIP levels &amp; rewards</button><div class="ad-sep"></div><button data-a="reset" class="danger">${ic.reset}Reset balance</button></div>`;
+    <div class="ad-list"><button data-a="wallet">${ic.wallet}Wallet</button><button data-a="stats">${ic.stats}Statistics</button><button data-a="vip">${ic.vip}VIP levels &amp; rewards</button><button data-a="switch">${ic.vip}Switch player</button><div class="ad-sep"></div><button data-a="reset" class="danger">${ic.reset}Reset balance</button></div>`;
   dd.onclick = e => {
     e.stopPropagation();
     if (e.target.closest("#adClaim")) { $("vipClaim").click(); return; }
     const b = e.target.closest("[data-a]"); if (!b) return; closeDrops();
     const a = b.dataset.a;
-    if (a === "wallet") openWallet(); if (a === "stats") go("stats"); if (a === "reset") askReset(); if (a === "vip") vipOpen();
+    if (a === "wallet") openWallet(); if (a === "stats") go("stats"); if (a === "reset") askReset(); if (a === "vip") vipOpen(); if (a === "switch") window.LL_logout && window.LL_logout();
   };
   const vipUI0 = vipUI;
   vipUI = () => {
@@ -7911,6 +7994,264 @@ fvRender();
     };
     requestAnimationFrame(tick);
   };
+}
+
+// ---------- Sound + music (all synthesised with WebAudio: no audio files, nothing to download) ----------
+// Starts only after the first click/tap. Speaker button in the top bar opens volume / mute controls. Settings live in "ll_audio".
+{
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (AC) {
+    const KEY = "ll_audio";
+    let cfg = { on: true, music: 0.5, sfx: 0.8 };
+    try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+    const saveCfg = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} };
+    let ac = null, master, sfxG, musG, rvIn, noiseBuf, run = null, curTheme = "", started = false, timer = 0;
+    const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+
+    function init() {
+      if (ac) return true;
+      try { ac = new AC({ latencyHint: "interactive" }); } catch (e) { return false; }
+      const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = 0.005; comp.release.value = 0.2;
+      master = ac.createGain(); sfxG = ac.createGain(); musG = ac.createGain();
+      sfxG.connect(comp); musG.connect(comp); comp.connect(master); master.connect(ac.destination);
+      // small hall reverb from a generated impulse
+      const len = ac.sampleRate * 1.9, ir = ac.createBuffer(2, len, ac.sampleRate);
+      for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+      const cv = ac.createConvolver(); cv.buffer = ir; rvIn = ac.createGain(); rvIn.gain.value = 0.9;
+      const rvOut = ac.createGain(); rvOut.gain.value = 0.32; rvIn.connect(cv); cv.connect(rvOut); rvOut.connect(comp);
+      noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const nd = noiseBuf.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+      applyVol();
+      return true;
+    }
+    function applyVol() {
+      if (!ac) return; const t = ac.currentTime;
+      master.gain.setTargetAtTime(cfg.on ? 1 : 0, t, 0.05);
+      sfxG.gain.setTargetAtTime(cfg.sfx * 0.9, t, 0.05);
+      musG.gain.setTargetAtTime(cfg.music * 0.55, t, 0.08);
+    }
+
+    // ----- building blocks -----
+    const ramp = (g, t, a, d, v) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, v), t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
+    function osc(type, f, t, dur, vol, o = {}) {
+      const dest = o.dest || sfxG, os = ac.createOscillator(), g = ac.createGain(); os.type = type; os.frequency.setValueAtTime(f, t);
+      if (o.to) os.frequency.exponentialRampToValueAtTime(o.to, t + dur);
+      if (o.det) os.detune.value = o.det;
+      ramp(g, t, o.a || 0.004, dur, vol);
+      let n = os; if (o.lp) { const fl = ac.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.setValueAtTime(o.lp, t); if (o.lp2) fl.frequency.exponentialRampToValueAtTime(o.lp2, t + dur); os.connect(fl); n = fl; }
+      n.connect(g); g.connect(dest); if (o.rv) { const s = ac.createGain(); s.gain.value = o.rv; g.connect(s); s.connect(rvIn); }
+      os.start(t); os.stop(t + (o.a || 0.004) + dur + 0.05);
+    }
+    function noise(t, dur, vol, o = {}) {
+      const s = ac.createBufferSource(); s.buffer = noiseBuf; s.loop = true; const f = ac.createBiquadFilter(), g = ac.createGain();
+      f.type = o.type || "bandpass"; f.frequency.setValueAtTime(o.f || 2000, t); f.Q.value = o.q || 0.8; if (o.f2) f.frequency.exponentialRampToValueAtTime(o.f2, t + dur);
+      ramp(g, t, o.a || 0.003, dur, vol); s.connect(f); f.connect(g); g.connect(o.dest || sfxG); s.start(t, Math.random() * 0.5); s.stop(t + (o.a || 0.003) + dur + 0.05);
+    }
+    // FM bell: carrier + modulator whose depth dies away, gives a glassy coin/chime tone
+    function bell(f, t, vol = 0.12, dur = 0.9, o = {}) {
+      const dest = o.dest || sfxG, c = ac.createOscillator(), m = ac.createOscillator(), mg = ac.createGain(), g = ac.createGain();
+      c.frequency.value = f; m.frequency.value = f * (o.ratio || 3.5); mg.gain.setValueAtTime(f * (o.idx || 1.6), t); mg.gain.exponentialRampToValueAtTime(f * 0.02, t + dur * 0.7);
+      m.connect(mg); mg.connect(c.frequency); ramp(g, t, 0.003, dur, vol); c.connect(g); g.connect(dest);
+      const s = ac.createGain(); s.gain.value = o.rv ?? 0.5; g.connect(s); s.connect(rvIn);
+      c.start(t); m.start(t); c.stop(t + dur + 0.1); m.stop(t + dur + 0.1);
+    }
+
+    // ----- effects -----
+    const last = {};
+    const gate = (k, ms) => { const n = performance.now(); if (last[k] && n - last[k] < ms) return false; last[k] = n; return true; };
+    const SFX = {
+      click() { const t = ac.currentTime; osc("sine", 1250, t, 0.05, 0.07, { to: 820 }); noise(t, 0.02, 0.025, { type: "highpass", f: 5000 }); },
+      tile() { const t = ac.currentTime; osc("triangle", 520, t, 0.08, 0.09, { to: 380, lp: 2200 }); },
+      chip() { const t = ac.currentTime; noise(t, 0.03, 0.12, { f: 3400, q: 3 }); osc("triangle", 1900, t, 0.06, 0.08, { to: 1500 }); noise(t + 0.045, 0.03, 0.09, { f: 2800, q: 3 }); osc("triangle", 2300, t + 0.045, 0.05, 0.05); },
+      spin(long) {
+        const t = ac.currentTime, d = long ? 1.5 : 0.95;
+        noise(t, d, 0.1, { f: 400, f2: 3200, q: 1.2, a: 0.15 });
+        osc("sawtooth", 110, t, d, 0.03, { to: 330, lp: 700, lp2: 1800, a: 0.1 });
+        for (let i = 0; i < 12; i++) { const tt = t + 0.05 + i * (d * 0.9 / 12) * (1 + i * 0.05); osc("square", 900 + (i % 3) * 120, tt, 0.03, 0.025, { lp: 3000 }); }
+        // final reel clunk
+        osc("sine", 150, t + d, 0.14, 0.2, { to: 60 }); noise(t + d, 0.06, 0.08, { f: 900, q: 1 });
+      },
+      dice() { const t = ac.currentTime; for (let i = 0; i < 7; i++) { const tt = t + i * 0.06 + Math.random() * 0.02; noise(tt, 0.03, 0.12 - i * 0.01, { f: 1500 + Math.random() * 1500, q: 2 }); osc("triangle", 600 + Math.random() * 500, tt, 0.04, 0.05); } },
+      card() { const t = ac.currentTime; noise(t, 0.09, 0.14, { f: 3500, f2: 1400, q: 0.7, type: "bandpass" }); noise(t + 0.07, 0.03, 0.08, { f: 1200, q: 1.5 }); },
+      pop(i = 0) { const t = ac.currentTime; osc("sine", 700 + i * 90, t, 0.12, 0.09, { to: 1400 + i * 90 }); },
+      ping(i = 0) { const t = ac.currentTime, n = [0, 2, 4, 7, 9, 12, 14, 16][i % 8]; bell(mtof(84 + n), t, 0.06, 0.5); },
+      coin(t0) { const t = t0 ?? ac.currentTime; bell(mtof(88), t, 0.13, 0.5); bell(mtof(93), t + 0.07, 0.13, 0.9); },
+      win(mult = 1) {
+        const t = ac.currentTime, pent = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+        const n = Math.max(3, Math.min(11, 3 + Math.floor(Math.log2(Math.max(1, mult)) * 1.7)));
+        for (let i = 0; i < n; i++) bell(mtof(72 + pent[i]), t + i * (mult >= 5 ? 0.065 : 0.08), 0.12, 0.8);
+        if (mult >= 3) { [0, 4, 7, 12].forEach(k => bell(mtof(72 + pent[Math.min(n, 10)] - 12 + k), t + n * 0.07, 0.07, 1.4)); }
+        if (mult >= 5) { const b = t; [0, 4, 7].forEach(k => { osc("sawtooth", mtof(60 + k), b, 0.9, 0.04, { lp: 1200, lp2: 3200, a: 0.05, rv: 0.4 }); osc("sawtooth", mtof(67 + k), b + 0.18, 0.9, 0.035, { lp: 1200, lp2: 3200, a: 0.05, rv: 0.4 }); }); }
+        if (mult >= 10) { for (let i = 0; i < 24; i++) bell(mtof(88 + [0, 4, 7, 12, 16][i % 5]), t + 0.4 + i * 0.055 + Math.random() * 0.03, 0.05, 0.4); osc("sine", 70, t, 0.6, 0.25, { to: 40 }); }
+        if (mult >= 25) { [0, 7, 12, 16, 19].forEach((k, i) => osc("sawtooth", mtof(55 + k), t + 0.9, 1.6, 0.04, { lp: 900, lp2: 5000, a: 0.2, rv: 0.6 })); }
+      },
+      push() { const t = ac.currentTime; osc("triangle", 520, t, 0.14, 0.09, { rv: 0.3 }); osc("triangle", 520, t + 0.12, 0.2, 0.07, { rv: 0.3 }); },
+      lose() { const t = ac.currentTime; osc("sine", 330, t, 0.26, 0.12, { lp: 1200, rv: 0.2 }); osc("sine", 262, t + 0.14, 0.4, 0.12, { lp: 900, rv: 0.2 }); osc("sine", 196, t + 0.28, 0.5, 0.08, { lp: 700 }); },
+      boom() { const t = ac.currentTime; noise(t, 0.7, 0.35, { type: "lowpass", f: 3000, f2: 120, q: 0.6, a: 0.004 }); osc("sine", 120, t, 0.6, 0.45, { to: 32 }); noise(t, 0.05, 0.2, { type: "highpass", f: 3000 }); },
+      gem() { const t = ac.currentTime; bell(mtof(91), t, 0.12, 0.5); bell(mtof(98), t + 0.06, 0.1, 0.7); },
+      whoosh() { const t = ac.currentTime; noise(t, 0.5, 0.14, { f: 300, f2: 4000, q: 1, a: 0.2 }); },
+      level() { const t = ac.currentTime; [0, 4, 7, 12, 16].forEach((k, i) => bell(mtof(72 + k), t + i * 0.09, 0.1, 1)); },
+    };
+    const play = (name, ...a) => { if (!cfg.on || !ac || ac.state !== "running") return; try { SFX[name](...a); } catch (e) {} };
+    window.LL_sfx = play;
+
+    // ----- music: little generative band per area -----
+    const TH = {
+      lobby: { bpm: 90, root: 50, sw: 0.14, ch: [[0, 4, 7, 11, 14], [-3, 0, 4, 7, 10], [2, 5, 9, 12, 16], [-5, -1, 2, 5, 9]], arp: "rhodes", dens: 0.5, kick: 0, hat: 1, bass: "walk", pad: 0.035 },
+      slots: { bpm: 112, root: 60, sw: 0, ch: [[0, 4, 7, 12], [7, 11, 14, 19], [9, 12, 16, 21], [5, 9, 12, 17]], arp: "bell", dens: 0.7, kick: 1, hat: 2, bass: "root", pad: 0.03 },
+      table: { bpm: 74, root: 55, sw: 0.2, ch: [[0, 4, 7, 11, 14], [-3, 0, 4, 7, 11], [2, 5, 9, 12], [-5, -1, 2, 5, 8]], arp: "piano", dens: 0.42, kick: 0, hat: 1, bass: "walk", pad: 0.03 },
+      arcade: { bpm: 122, root: 57, sw: 0, ch: [[0, 3, 7, 12], [-4, 0, 3, 8], [-9, -5, -2, 3], [-2, 2, 5, 10]], arp: "pluck", dens: 0.75, kick: 1, hat: 2, bass: "sub", pad: 0.025 },
+    };
+    const TABLE = /^(blackjack|holdem|tcp|baccarat|roulette|vpoker|craps|sicbo|dragon|hilo)$/, SLOTID = /^(slots|pkslot|cosmic|heist|forge|clover|candy|salvage|pharaoh|wildwest|neon|feast|aztec|space|frozen|samurai|hoard|haunted)$/;
+    const themeFor = v => !v || v === "lobby" || v === "stats" ? "lobby" : (SLOTID.test(v) || (typeof SLOTGAMES !== "undefined" && SLOTGAMES[v])) ? "slots" : TABLE.test(v) ? "table" : "arcade";
+
+    function mkRun(name) {
+      const th = TH[name], g = ac.createGain(); g.gain.value = 0.0001; g.connect(musG);
+      const r = { name, th, g, step: 0, next: ac.currentTime + 0.15, dead: false };
+      g.gain.setTargetAtTime(1, ac.currentTime, 0.7); return r;
+    }
+    function note(r, kind, m, t, dur, vol) {
+      const f = mtof(m), d = r.g;
+      if (kind === "pad") { [-6, 6].forEach(c => osc("sawtooth", f, t, dur, vol, { dest: d, det: c, lp: 700, lp2: 1500, a: dur * 0.35, rv: 0.5 })); }
+      else if (kind === "bass") { osc("sine", f, t, dur, vol * 3, { dest: d, a: 0.01 }); osc("triangle", f * 2, t, dur * 0.5, vol * 0.9, { dest: d, lp: 700 }); }
+      else if (kind === "sub") { osc("sawtooth", f, t, dur, vol * 2.2, { dest: d, lp: 420, lp2: 160, a: 0.005 }); osc("sine", f, t, dur, vol * 3, { dest: d }); }
+      else if (kind === "rhodes") bell(f, t, vol * 2.4, 1.3, { dest: d, ratio: 1, idx: 0.9, rv: 0.55 });
+      else if (kind === "bell") bell(f, t, vol * 2.3, 0.8, { dest: d, ratio: 3.5, idx: 1.1, rv: 0.6 });
+      else if (kind === "piano") { osc("triangle", f, t, 1.1, vol * 3, { dest: d, lp: 3200, lp2: 600, a: 0.004, rv: 0.4 }); osc("sine", f * 2, t, 0.5, vol * 1.2, { dest: d, rv: 0.4 }); }
+      else if (kind === "pluck") { osc("sawtooth", f, t, 0.28, vol * 2.2, { dest: d, lp: 3500, lp2: 400, a: 0.003, rv: 0.25 }); }
+    }
+    function schedule(r) {
+      const th = r.th, spb = 60 / th.bpm / 4; // 16th
+      while (r.next < ac.currentTime + 0.35) {
+        const s = r.step % 64, bar = (s / 16) | 0, k = s % 16, ch = th.ch[bar], t = r.next + (k % 2 ? spb * th.sw * 2 : 0), root = th.root;
+        if (k === 0) ch.slice(0, 4).forEach(c => note(r, "pad", root + c + 12, t, spb * 15, th.pad));
+        // bass
+        if (th.bass === "walk") { if (k === 0 || k === 8) note(r, "bass", root + ch[0] - 12 + (k === 8 ? 7 : 0), t, spb * 7, 0.07); else if (k === 12) note(r, "bass", root + ch[2 % ch.length] - 12, t, spb * 3, 0.05); }
+        else if (th.bass === "root") { if (k % 4 === 0) note(r, "bass", root + ch[0] - 12, t, spb * 3, 0.06); }
+        else if (k % 2 === 0 || k === 15) note(r, "sub", root + ch[0] - 24, t, spb * 1.6, 0.06);
+        // drums
+        if (th.kick && k % 4 === 0) { osc("sine", 120, t, 0.2, 0.22, { dest: r.g, to: 40 }); }
+        if (th.hat === 1 && (k === 4 || k === 12)) noise(t, 0.09, 0.05, { dest: r.g, type: "highpass", f: 6500 });
+        if (th.hat === 2 && k % 4 === 2) noise(t, 0.04, 0.06, { dest: r.g, type: "highpass", f: 8000 });
+        if (th.kick && (k === 4 || k === 12) && th.hat === 2) noise(t, 0.12, 0.05, { dest: r.g, f: 1800, q: 0.7 });
+        // melody / arp
+        const on = th.arp === "pluck" || th.arp === "bell" ? true : k % 2 === 0;
+        if (on && Math.random() < th.dens * (th.arp === "pluck" || th.arp === "bell" ? 0.8 : 1)) {
+          const tones = ch.concat(ch.map(c => c + 12)), idx = th.arp === "pluck" || th.arp === "bell" ? ((k * 3 + bar * 2) % tones.length) : (Math.random() * tones.length) | 0;
+          note(r, th.arp, root + tones[idx] + (th.arp === "pluck" ? 12 : 24), t, spb * 2, 0.045);
+        }
+        r.next += spb; r.step++;
+      }
+    }
+    function setTheme(name) {
+      if (!ac || name === curTheme) return; curTheme = name;
+      if (run) { const o = run; o.g.gain.cancelScheduledValues(ac.currentTime); o.g.gain.setTargetAtTime(0.0001, ac.currentTime, 0.4); o.dead = true; setTimeout(() => { try { o.g.disconnect(); } catch (e) {} }, 2500); }
+      run = mkRun(name);
+    }
+    function startMusic() {
+      if (started) return; started = true;
+      timer = setInterval(() => { if (run && !run.dead && ac.state === "running") schedule(run); }, 100);
+    }
+    document.addEventListener("visibilitychange", () => { if (!ac) return; if (document.hidden) ac.suspend().catch(() => {}); else if (cfg.on) ac.resume().catch(() => {}); });
+
+    // ----- first gesture + click sounds -----
+    const SPINTXT = /spin|bet|deal|play|start|drop|roll|flip|launch|shoot|kick|draw|hit|stand|buy|reveal|cash|toss|pump|hop|go\b|throw|fish|drill|dive|jump/i;
+    let curGame = "lobby";
+    addEventListener("pointerdown", e => {
+      if (!init()) return;
+      if (ac.state !== "running") ac.resume().catch(() => {});
+      if (!started) { startMusic(); setTheme(themeFor(curGame)); }
+      const el = e.target.closest && e.target.closest("button,[data-go],.tile-g,.llchip,.tile,.cell,[data-i],a,.cardbtn,select,input[type=checkbox],input[type=range]");
+      if (!el || el.closest("#sndWrap")) return;
+      if (!gate("click", 40)) return;
+      const txt = (el.textContent || "").trim().slice(0, 24), isPlay = el.id === "play" || (el.tagName === "BUTTON" && SPINTXT.test(txt) && !/^(auto|manual|max|min|1\/2|2x|half|double)/i.test(txt));
+      setTimeout(() => {
+        if (!cfg.on || ac.state !== "running") return;
+        if (isPlay && !el.disabled) {
+          if (SLOTID.test(curGame) || (typeof SLOTGAMES !== "undefined" && SLOTGAMES[curGame])) { if (gate("spin", 400)) play("spin", /cosmic|aztec|space|frozen|samurai|hoard|haunted|feast|neon|pharaoh|wildwest/.test(curGame)); }
+          else if (curGame === "dice" || curGame === "craps" || curGame === "sicbo") play("dice");
+          else play("chip");
+        } else if (el.matches(".tile,.cell,[data-i]") || /^(mines|tower|chicken|ice|moles)/.test(curGame) && el.closest("#v-game")) play("tile");
+        else play("click");
+      }, 0);
+    }, true);
+
+    // wins / losses
+    const BOOM = /^(mines|crash|tower|ice|icefish|chicken|flyer|moles|frog)/;
+    { const s0 = settle; settle = function (bet, payout) {
+        const r = s0.apply(this, arguments);
+        try {
+          if (cfg.on && ac && ac.state === "running") {
+            const quiet = typeof auto !== "undefined" && auto, mult = bet > 0 ? payout / bet : 0;
+            if (!quiet || gate("autoW", 350)) {
+              if (payout > bet * 1.0001) setTimeout(() => play("win", mult), SLOTID.test(curGame) ? 0 : 60);
+              else if (payout > 0 && payout >= bet * 0.999) play("push");
+              else if (payout > 0) setTimeout(() => play("coin"), 0);
+              else setTimeout(() => play(BOOM.test(curGame) ? "boom" : "lose"), 40);
+            }
+          }
+        } catch (e) {}
+        return r;
+      }; }
+    // tumbling slot win tags + cards dealt
+    const vg = document.getElementById("v-game");
+    if (vg) {
+      let ping = 0;
+      new MutationObserver(ms => {
+        if (!cfg.on || !ac || ac.state !== "running") return;
+        for (const m of ms) for (const n of m.addedNodes) {
+          if (n.nodeType !== 1) continue;
+          const c = n.className && n.className.baseVal === undefined ? String(n.className) : "";
+          if (/pcard|\bcard\b|playcard/.test(c) || (n.querySelector && n.querySelector(".pcard") && !/slot|hx/.test(c))) { if (gate("card", 70)) play("card"); }
+          else if (/nstag/.test(c)) { if (gate("tag", 90)) play("ping", ping++ % 8); }
+        }
+      }).observe(vg, { childList: true, subtree: true });
+    }
+    // keep track of where we are and change the music with it
+    { const g0 = go; go = function (v) { const r = g0.apply(this, arguments); curGame = v || "lobby"; if (ac && started) setTheme(themeFor(curGame)); return r; }; }
+
+    // ----- speaker button + volume panel -----
+    const ICON = on => `<svg class="ic2" viewBox="0 0 24 24"><path d="M4 9.5v5h3.6l4.9 4V5.5l-4.9 4H4Z"/>${on ? '<path d="M15.5 8.6a4.6 4.6 0 0 1 0 6.8M17.8 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' : '<path d="m15.5 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'}</svg>`;
+    const css = document.createElement("style");
+    css.textContent = `#hdSound{color:#7f95a8}#hdSound:hover{color:#e6eef5}#hdSound .ic2{fill:currentColor}
+#sndWrap{position:relative;display:inline-block}
+#sndPop{position:absolute;right:-8px;top:46px;width:230px;padding:14px 14px 12px;border-radius:14px;background:linear-gradient(180deg,#1b2733,#141d27);border:1px solid #2a3a4a;box-shadow:0 18px 40px rgba(0,0,0,.5);z-index:300;color:#cfe0ee;font-size:13px}
+#sndPop.hidden{display:none}#sndPop b{display:block;font-size:12px;letter-spacing:.08em;color:#8fa6b8;margin-bottom:10px}
+#sndPop label{display:flex;justify-content:space-between;margin:10px 0 4px;color:#b8cad8}
+#sndPop input[type=range]{width:100%;accent-color:#2fbf71}
+#sndPop .sndmute{width:100%;padding:9px;border-radius:10px;border:0;cursor:pointer;font-weight:700;background:#2fbf71;color:#04210f}
+#sndPop .sndmute.off{background:#3a4a5a;color:#d8e4ee}`;
+    document.head.append(css);
+    const icons = document.querySelector(".hdicons") || document.querySelector(".hdright");
+    if (icons) {
+      const w = document.createElement("div"); w.id = "sndWrap";
+      w.innerHTML = `<button class="hdicon" id="hdSound" title="Sound">${ICON(cfg.on)}</button><div id="sndPop" class="hidden"><b>SOUND</b><button class="sndmute ${cfg.on ? "" : "off"}" id="sndTog">${cfg.on ? "Sound on" : "Sound off"}</button><label><span>Music</span><span id="sndMv">${Math.round(cfg.music * 100)}%</span></label><input type="range" id="sndM" min="0" max="100" value="${Math.round(cfg.music * 100)}"><label><span>Effects</span><span id="sndSv">${Math.round(cfg.sfx * 100)}%</span></label><input type="range" id="sndS" min="0" max="100" value="${Math.round(cfg.sfx * 100)}"></div>`;
+      icons.prepend(w);
+      const btn = w.querySelector("#hdSound"), pop = w.querySelector("#sndPop"), tog = w.querySelector("#sndTog");
+      const refresh = () => { btn.innerHTML = ICON(cfg.on); tog.textContent = cfg.on ? "Sound on" : "Sound off"; tog.classList.toggle("off", !cfg.on); };
+      btn.onclick = e => { e.stopPropagation(); pop.classList.toggle("hidden"); };
+      tog.onclick = () => { cfg.on = !cfg.on; saveCfg(); refresh(); if (init()) { applyVol(); if (cfg.on) ac.resume().catch(() => {}); if (!started) { startMusic(); setTheme(themeFor(curGame)); } } if (cfg.on) setTimeout(() => play("click"), 50); };
+      w.querySelector("#sndM").oninput = e => { cfg.music = e.target.value / 100; w.querySelector("#sndMv").textContent = e.target.value + "%"; saveCfg(); applyVol(); };
+      w.querySelector("#sndS").oninput = e => { cfg.sfx = e.target.value / 100; w.querySelector("#sndSv").textContent = e.target.value + "%"; saveCfg(); applyVol(); };
+      w.querySelector("#sndS").onchange = () => play("coin");
+      document.addEventListener("click", e => { if (!e.target.closest("#sndWrap")) pop.classList.add("hidden"); });
+    }
+  }
+}
+
+// ---------- Keep a slot's size steady while spinning ----------
+// A stray resize event (same window size, or one that fires mid-spin) used to refit the game against a half-animated layout,
+// which could zoom it in or flip it to the phone layout. Now: same-size resizes are ignored, real ones wait until the spin ends.
+{
+  let lw = innerWidth, lh = innerHeight, wait = 0;
+  addEventListener("resize", e => {
+    if (innerWidth === lw && innerHeight === lh) { e.stopImmediatePropagation(); return; }
+    if (typeof busy !== "undefined" && busy) {
+      e.stopImmediatePropagation(); clearInterval(wait);
+      wait = setInterval(() => { if (!busy) { clearInterval(wait); lw = innerWidth; lh = innerHeight; fitStage(); } }, 250);
+      return;
+    }
+    lw = innerWidth; lh = innerHeight;
+  }, true);
 }
 
 })();
