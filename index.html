@@ -5019,10 +5019,10 @@ aside.aside2 .logo { display:none; }
 .lpv { font:900 clamp(11px,2.6cqw,22px) Impact,"Arial Black",system-ui; color:#5a2a00; text-shadow:0 1px 0 #fff6c8; } .lpcoin.lpj .lpv { color:#fff; text-shadow:0 2px 0 #4a0a68; }
 .ngst[data-g="space"] .hx:has(.sxb)::after { background:radial-gradient(circle at 50% 55%, rgba(255,160,60,.5), transparent 65%); }
 @media (max-width:900px) { .nswrap.sxwrap { padding:10px 10px 12px; } .sxwrap .nsgrid { width:min(90vw,480px) !important; } .sxd { display:none; } }
-/* real art slots: sprite symbols */
-.ftsym.sxart { width:1.45em; height:1.45em; margin:auto; background-size:300% 300%; background-repeat:no-repeat; font-size:10.5cqw; }
-.sxwrap.sx5 .ftsym.sxart { font-size:13.5cqw; width:1.3em; height:1.3em; }
-@media (max-width:900px) { .sxwrap .ftsym.sxart { font-size:10cqw; } .sxwrap.sx5 .ftsym.sxart { font-size:13cqw; } }
+/* real art slots: sprite symbols. In-grid size uses the grid container's cqw; anything outside the grid (win tag) gets fixed px */
+.nsgrid .hx .ftsym.sxart { width:15cqw; height:15cqw; margin:auto; background-size:300% 300%; background-repeat:no-repeat; font-size:0; flex:none; }
+.sxwrap.sx5 .nsgrid .hx .ftsym.sxart { width:17.5cqw; height:17.5cqw; }
+.nstag .ftsym.sxart, .nstag .ftsym { display:inline-block; vertical-align:middle; width:26px !important; height:26px !important; font-size:20px !important; background-size:300% 300%; background-repeat:no-repeat; }
 
 </style>
 <script>
