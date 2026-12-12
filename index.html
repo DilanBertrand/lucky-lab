@@ -5168,10 +5168,58 @@ aside.aside2 .logo { display:none; }
 @media (max-width:1000px) { .sxchar { display:none; } }
 .nswrap.sxwrap:has(> .sxchar) { margin-right:clamp(60px,17%,200px); }
 .spanel[data-g="celest"] .sval, .spanel[data-g="titan"] .sval { font-size:15px; line-height:1.25; }
-/* Celestia's Heaven: wide (landscape) cells so the 6x5 board fills the stage like a desktop slot instead of a tall portrait board */
-.th-celest .hx { aspect-ratio:1.3 / 1; height:auto; }
-.th-celest .nsgrid .hx .ftsym.sxart { width:10.6cqw; height:10.6cqw; }
-.th-celest .nsgrid .hx .val.big { font-size:1.1em; }
+
+/* ===== Desktop-slot look for Celestia's Heaven and Underworld Titans: no tile boxes, big glossy symbols floating on the panel ===== */
+.th-celest .hx, .th-titan .hx { background:none !important; box-shadow:none !important; overflow:visible; border-radius:0; }
+.th-celest .hx::before, .th-celest .hx::after, .th-titan .hx::before, .th-titan .hx::after { display:none !important; }
+.th-celest .hx { aspect-ratio:1.28 / 1; height:auto; }
+.th-celest .nsgrid { gap:0 !important; padding:0 !important; border-radius:12px; box-shadow:inset 0 0 40px rgba(0,10,60,.7), 0 0 0 2px #e0b24a !important;
+  background:
+   repeating-linear-gradient(90deg, transparent 0, transparent calc(16.6667% - 2px), rgba(255,214,110,.55) calc(16.6667% - 2px), rgba(255,214,110,.55) 16.6667%),
+   linear-gradient(45deg, rgba(255,255,255,.06) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.06) 75%) 0 0/34px 34px,
+   linear-gradient(135deg, rgba(255,255,255,.06) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.06) 75%) 17px 17px/34px 34px,
+   linear-gradient(#1d43a8,#0a1d62) !important; }
+.th-celest .nsgrid .hx .ftsym.sxart { width:12.9cqw; height:12.9cqw; filter:drop-shadow(0 4px 5px rgba(0,0,50,.65)) drop-shadow(0 0 7px rgba(255,255,255,.14)); transition:filter .15s; }
+.th-celest .nsgrid .hx .ftsym.sxart.sxs { width:15cqw; height:15cqw; }
+.th-celest .nsgrid .hx .ftsym.sxart.sxb { width:14cqw; height:14cqw; animation:sxWob 1.1s ease-in-out infinite alternate; }
+@keyframes sxWob { from { transform:rotate(-6deg) translateY(1%); } to { transform:rotate(6deg) translateY(-3%); } }
+.th-celest .nsgrid .hx .val.big { position:absolute; right:8%; bottom:6%; font-size:1.05em; z-index:5; color:#fff; text-shadow:0 0 6px #e070ff,0 2px 2px #000; }
+/* falling */
+.nsgrid .hx.fallin { animation:sxFall .42s cubic-bezier(.3,.8,.4,1) var(--dl,0ms) both; }
+@keyframes sxFall { 0% { transform:translateY(calc(var(--fall,1) * -108%)); } 70% { transform:translateY(5%); } 85% { transform:translateY(-2%); } 100% { transform:translateY(0); } }
+/* wins glow, then burst */
+.th-celest .hx.win, .th-titan .hx.win { animation:none !important; z-index:4; }
+.th-celest .hx.win .ftsym, .th-titan .hx.win .ftsym { animation:sxGlow .45s ease-in-out infinite alternate !important; }
+@keyframes sxGlow { from { transform:scale(1); filter:drop-shadow(0 0 6px #fff6a8) brightness(1.05); } to { transform:scale(1.14); filter:drop-shadow(0 0 18px #fff6a8) drop-shadow(0 0 8px #ffd860) brightness(1.3); } }
+.th-celest .hx.pop .ftsym, .th-titan .hx.pop .ftsym { animation:sxBurst .3s ease-in forwards !important; }
+@keyframes sxBurst { 0% { transform:scale(1.14); opacity:1; } 60% { transform:scale(1.6); opacity:.9; filter:brightness(2.2); } 100% { transform:scale(.2); opacity:0; filter:brightness(3); } }
+.th-celest .hx.pop, .th-titan .hx.pop { animation:none !important; }
+.sxamt { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:6; font:900 clamp(11px,1.9cqw,22px)/1 Impact,"Arial Black",system-ui; color:#fff6c8; -webkit-text-stroke:1.5px #7a2a00; paint-order:stroke fill; text-shadow:0 2px 0 #7a2a00,0 0 10px #ffd860; padding:2px 7px; background:rgba(60,20,110,.75); border-radius:8px; border:2px solid #ffd860; white-space:nowrap; animation:sxAmt .35s cubic-bezier(.3,1.6,.5,1) both; pointer-events:none; }
+@keyframes sxAmt { from { transform:translate(-50%,-50%) scale(.2); opacity:0; } to { transform:translate(-50%,-50%) scale(1); opacity:1; } }
+.th-celest .hx.win:has(.sxs)::after, .th-celest .hx.tease:has(.sxs)::after { display:block !important; content:"SCATTER"; position:absolute; left:50%; bottom:-6%; transform:translateX(-50%); z-index:7; font:900 clamp(10px,1.7cqw,18px)/1 Impact,"Arial Black",system-ui; color:#fff; background:linear-gradient(#e070ff,#7a2aa8); padding:3px 10px; border-radius:8px; border:2px solid #ffd860; letter-spacing:.06em; inset:auto; }
+.sxfly { position:fixed; z-index:9999; pointer-events:none; font:900 22px Impact,"Arial Black",system-ui; color:#fff; padding:4px 12px; border-radius:999px; background:radial-gradient(#ff7ad0,#8a2aa8); box-shadow:0 0 18px #ff7ad0; border:2px solid #ffd860; }
+.quickopt input { accent-color:#ffd860; }
+/* gold ornate frame + banner */
+.th-celest.nswrap.sxwrap { background:linear-gradient(180deg,#1d43a8,#0a1d62); padding:14px 18px 18px; border-radius:20px; box-shadow:0 0 0 4px #ffd860, 0 0 0 8px #a8801a, 0 0 0 11px #ffe9a0, 0 20px 50px rgba(0,0,0,.55); }
+.th-celest.nswrap.sxwrap::before { border:0; inset:-14px; border-radius:26px; background:radial-gradient(circle,#ffe9a0 1.6px,transparent 2.4px) 0 0/22px 22px; -webkit-mask:linear-gradient(#000,#000) content-box exclude,linear-gradient(#000,#000); mask:linear-gradient(#000,#000) content-box exclude,linear-gradient(#000,#000); padding:3px; opacity:.9; animation:none; }
+/* Underworld Titans: stone and chains */
+.th-titan.nswrap.sxwrap { background:linear-gradient(180deg,#2a1210,#120606); border-radius:14px; padding:14px 16px 16px;
+  box-shadow:0 0 0 5px #55565c, 0 0 0 9px #2c2d32, 0 0 0 11px #8a8b92, 0 0 38px 8px rgba(255,90,20,.35), 0 20px 50px rgba(0,0,0,.6); }
+.th-titan.nswrap.sxwrap::before { inset:-14px; border-radius:20px; border:0; padding:5px; background:repeating-linear-gradient(90deg,#9a9ba4 0 12px,#3b3c42 12px 20px,#b8b9c2 20px 30px,#3b3c42 30px 36px); -webkit-mask:linear-gradient(#000,#000) content-box exclude,linear-gradient(#000,#000); mask:linear-gradient(#000,#000) content-box exclude,linear-gradient(#000,#000); opacity:.85; animation:none; }
+.th-titan .nsgrid { gap:0 !important; padding:4px !important; border-radius:8px; box-shadow:inset 0 0 40px #000, 0 0 0 2px #6a2a10 !important;
+  background:
+   repeating-linear-gradient(90deg, transparent 0, transparent calc(20% - 2px), rgba(190,150,90,.4) calc(20% - 2px), rgba(190,150,90,.4) 20%),
+   radial-gradient(ellipse at 50% 120%, rgba(255,90,20,.35), transparent 60%),
+   linear-gradient(#2a1612,#12090a) !important; }
+.th-titan .nsgrid .hx .ftsym.sxart { width:19cqw; height:19cqw; filter:drop-shadow(0 4px 5px rgba(0,0,0,.8)) drop-shadow(0 0 6px rgba(255,140,40,.25)); }
+.th-titan .nsgrid .hx .ftsym.sxart.sxw { width:21cqw; height:21cqw; }
+.th-titan .hx:has(.sxw) { background:linear-gradient(rgba(255,150,40,.32),rgba(255,70,0,.14)) !important; box-shadow:inset 3px 0 0 rgba(255,200,90,.7), inset -3px 0 0 rgba(255,200,90,.7) !important; }
+.th-titan .hx.xform .ftsym { animation:sxGlow .4s ease-in-out 2 alternate; }
+.th-titan .nsgrid .hx .val.big { position:absolute; right:12%; bottom:8%; z-index:5; color:#fff6c8; font-size:1.2em; text-shadow:0 0 8px #ff6a1a,0 2px 2px #000; }
+.th-titan .nsgrid { box-sizing:border-box; } .th-titan .nsgrid .hx .ftsym.sxart { width:17.6cqw; height:17.6cqw; } .th-titan .nsgrid .hx .ftsym.sxart.sxw { width:19cqw; height:19cqw; }
+.sxchar-r { left:100%; }
+.th-celest .hx.boom, .th-titan .hx.boom { animation:none !important; background:none !important; box-shadow:none !important; }
+.th-celest .hx.boom .ftsym { animation:sxGlow .35s ease-in-out infinite alternate !important; }
 
 </style>
 <script>
@@ -6043,7 +6091,7 @@ function nsCell(cfg, x) {
   let extra = "";
   if (x.s === "W" && x.m) extra = `<span class="val big">×${x.m}</span>`;
   if (x.s === "B") extra = `<span class="val big">×${x.m}</span>`;
-  return `<div class="hx${x.sticky ? " sticky" : ""}${x.fresh ? " fresh" : ""}">${cfg.icon(x.s)}${extra}</div>`;
+  return `<div class="hx${x.sticky ? " sticky" : ""}${x.fresh ? " fresh" : ""}${x.fall ? " fallin" : ""}"${x.fall ? ` style="--fall:${x.fall};--dl:${x.dl || 0}ms"` : ""}>${cfg.icon(x.s)}${extra}</div>`;
 }
 function nsRender(cfg, grid) { let h = ""; for (let r = 0; r < cfg.rows; r++) for (let c = 0; c < cfg.cols; c++) h += nsCell(cfg, grid[c][r]); $(cfg.k + "Grid").innerHTML = h; }
 async function nsBig(cfg, text, ms, size) { const b = $(cfg.k + "Big"); b.innerHTML = text; b.style.fontSize = size || ""; b.classList.remove("hidden"); anim(b, "pop"); await wait(ms); b.classList.add("hidden"); }
@@ -6080,15 +6128,19 @@ async function nsTumbleSpin(cfg, spin, bet, sp, acc0, meterText) {
   let acc = acc0;
   for (let i = 0; i < spin.steps.length; i++) {
     const s = spin.steps[i];
-    if (i > 0) { nsRender(cfg, s.grid); await wait(420 * sp); }
+    if (i > 0) {
+      if (cfg.fall) { const pv = spin.steps[i - 1], ws0 = new Set(pv.wins.map(w => w.s)); s.grid.forEach((col, c) => { const old = pv.grid[c], rem = old.map(x => ws0.has(x.s)), nrem = rem.filter(Boolean).length; let kept = 0; col.forEach((x, r) => { if (x.fresh) { x.fall = nrem; x.dl = c * 45 + (nrem - 1 - r) * 25; } else { let oi = -1, k = 0; for (let j = 0; j < old.length; j++) { if (!rem[j]) { if (k === kept) { oi = j; break; } k++; } } kept++; const drop = r - oi; if (drop > 0) { x.fall = drop; x.dl = c * 45; } } }); }); }
+      nsRender(cfg, s.grid); await wait((cfg.fall ? 560 : 420) * sp);
+    }
     if (!s.wins.length) break;
     if (s.label) { const l2 = $(cfg.k + "Info2"); if (l2) { l2.innerHTML = s.label; anim(l2, "pop"); } }
     const ws = new Set(s.wins.map(w => w.s));
     s.grid.forEach((col, c) => col.forEach((x, r) => { if (ws.has(x.s)) nsEl(cfg, c, r).classList.add("win"); }));
     acc += s.wins.reduce((a, w) => a + w.pay, 0); nsWinText(cfg, bet, acc);
-    const tag = document.createElement("div"); tag.className = "nstag"; tag.innerHTML = s.wins.map(w => `${w.n}× ${cfg.icon(w.s)} = ${(w.pay * slotBoostX).toFixed(2)}×`).join("<br>"); $(cfg.k + "Grid").parentElement.append(tag);
+    const tag = document.createElement("div"); tag.className = "nstag"; tag.innerHTML = s.wins.map(w => `${w.n}× ${cfg.icon(w.s)} = ${(w.pay * slotBoostX).toFixed(2)}×`).join("<br>");
+    if (cfg.symAmt) { s.wins.forEach(w => { const cells = []; s.grid.forEach((col, c) => col.forEach((x, r) => { if (x.s === w.s) cells.push([c, r]); })); const mid = cells[Math.floor(cells.length / 2)]; cells.forEach(([c, r]) => nsEl(cfg, c, r).classList.add("sxhit")); if (mid) nsEl(cfg, mid[0], mid[1]).insertAdjacentHTML("beforeend", `<span class="sxamt">${(w.pay * slotBoostX).toFixed(2)}×</span>`); }); } else $(cfg.k + "Grid").parentElement.append(tag);
     ngTone(500 + i * 120, 900 + i * 120, .2, "triangle", .05);
-    await wait(900 * sp); tag.remove();
+    await wait((cfg.symAmt ? 1000 : 900) * sp); tag.remove();
     s.grid.forEach((col, c) => col.forEach((x, r) => { if (ws.has(x.s)) { const e = nsEl(cfg, c, r); e.classList.remove("win"); e.classList.add("pop"); } }));
     await wait(260 * sp);
   }
@@ -6117,7 +6169,7 @@ async function nsBet(cfg, buy) {
     if (o.ante) { const ex = r2(bet * .25); S.bal = r2(S.bal - ex + 1e-9); st.wager += ex; cost = r2(bet + ex); save(); render(); }
   }
   cfg.busy = busy = true; $(cfg.k + "Buy").disabled = true; const b2 = $(cfg.k + "Buy2"); if (b2) b2.disabled = true;
-  const sp = auto ? 0.45 : 1; let R = cfg.round(rand, isBuy, o);
+  const sp = auto ? 0.45 : (cfg.quick && cfg.quick()) ? 0.5 : 1; let R = cfg.round(rand, isBuy, o);
   if (!isBuy && R.fs && cfg.choose) { R.base.grid.forEach((col, c) => col.forEach((x, r) => { if (x.s === "S") nsEl(cfg, c, r).classList.add("win"); })); await wait(500 * sp); o.mode = await cfg.choose(); R = cfg.round(rand, false, Object.assign({}, o, { base: R.base })); }
   $(cfg.k + "Win").textContent = ""; let acc = 0;
   if (R.base) { await cfg.spinAnim(R.base, bet, sp, acc); acc += R.base.win; }
@@ -7091,18 +7143,26 @@ sxGame({ id: "celest", k: "fx", title: "CELESTIA'S HEAVEN", name: "Celestia's He
   tile: ["#6ab6ff", "#2a5fc0", "#0b1f5c"], tileDeco: [["\u2601\uFE0F", 56, 90, 44, -10]], hero: "\u{1F47C}", navIcon: '<path d="M12 21s-7-4.5-9.3-9A5.2 5.2 0 0 1 12 6a5.2 5.2 0 0 1 9.3 6c-2.3 4.5-9.3 9-9.3 9z"/>',
   buyBg: "linear-gradient(135deg,#7a3ae0,#2a1070)", buyIcon: "\u{1F47C}", buyName: "Heavenly Free Spins", fsTitle: "THE HEAVENS OPEN!", fsInfo: (i, fs) => `Free spin <b>${i + 1}/${fs.length}</b> · every winged heart adds to the total multiplier <b>\u00D7${i > 0 ? fs[i - 1].meter || 0 : 0}</b>`, infoIdle: "Winged hearts add up to multiply every win",
   desc: "8+ of a symbol anywhere pays · wins tumble away · winged-heart orbs (\u00D72 up to \u00D7500) on the board multiply the whole tumble · 4+ goddess scatters = 15 free spins where every orb adds to a total multiplier that never resets · Double Chance: bet \u00D71.25 for twice the free-spin chance", spinAnim: foxAnim,
-  extra: { opts: () => ({ ante: !!($("fxAnte") && $("fxAnte").checked) }) } });
+  extra: { fall: true, symAmt: true, quick: () => !!($("fxQuick") && $("fxQuick").checked), opts: () => ({ ante: !!($("fxAnte") && $("fxAnte").checked) }),
+    finish: async (cfg, spin, bet, sp) => {
+      const last = spin.steps[spin.steps.length - 1].grid, orbs = []; last.forEach((col, c) => col.forEach((x, r) => { if (x.s === "B") orbs.push([c, r, x.m]); }));
+      if (!orbs.length) return;
+      orbs.forEach(([c, r]) => nsEl(cfg, c, r).classList.add("win", "boom")); ngTone(500, 1200, .3, "triangle", .05); await wait(500 * sp);
+      const T = $("fxTally"); if (T) { const tr = T.getBoundingClientRect(); orbs.forEach(([c, r, m], i) => { const e = nsEl(cfg, c, r), br = e.getBoundingClientRect(); const f = document.createElement("div"); f.className = "sxfly"; f.textContent = "\u00D7" + m; f.style.cssText = `left:${br.left + br.width / 2}px;top:${br.top + br.height / 2}px`; document.body.append(f); f.animate([{ transform: "translate(-50%,-50%) scale(1)", opacity: 1 }, { transform: `translate(calc(-50% + ${tr.left + 40 - br.left - br.width / 2}px), calc(-50% + ${tr.top + 30 - br.top - br.height / 2}px)) scale(.6)`, opacity: .95 }], { duration: 650 * sp + 100, delay: i * 90, easing: "cubic-bezier(.5,0,.3,1)", fill: "forwards" }).finished.then(() => f.remove()); }); await wait((700 + orbs.length * 90) * sp); }
+      if (spin.mult > 1 && spin.rawWin > 0) { anim($(cfg.k + "Wrap"), "shake"); ngNoise(.5, .06, 0, 600); await nsBig(cfg, `\u00D7${spin.mult}` + (spin.meter ? " <small>total</small>" : ""), 1000 * sp, "56px"); }
+    } } });
 { const bw = $("fxBuy").parentElement; const d = document.createElement("label"); d.className = "anteopt"; d.innerHTML = `<input type="checkbox" id="fxAnte"><span><b>DOUBLE CHANCE</b><small>Bet ×1.25 · twice the free-spin chance</small></span>`; bw.prepend(d);
+  const q = document.createElement("label"); q.className = "anteopt quickopt"; q.innerHTML = `<input type="checkbox" id="fxQuick"><span><b>QUICK SPIN</b><small>Faster drops and tumbles</small></span>`; d.after(q);
   const t = document.createElement("div"); t.id = "fxTally"; t.className = "fxtally"; t.innerHTML = `<b>MULTIPLIERS</b><div class="fxtl"><em>no orbs yet</em></div><div class="fxtt">TOTAL —</div>`; bw.prepend(t);
   const ban = document.createElement("div"); ban.id = "fxBan"; ban.className = "fxban"; ban.textContent = "SYMBOLS PAY ANYWHERE ON THE SCREEN"; $("fxWrap").querySelector(".hxgridwrap").before(ban);
-  new MutationObserver(() => { const tx = $("fxWin").textContent.trim(); ban.textContent = tx ? tx.replace(/^WIN/, "TUMBLE WIN") : "SYMBOLS PAY ANYWHERE ON THE SCREEN"; ban.classList.toggle("on", !!tx); }).observe($("fxWin"), { childList: true, characterData: true, subtree: true }); }
+  let tw = 0; new MutationObserver(() => { const tx = $("fxWin").textContent.trim(); ban.classList.toggle("on", !!tx); if (!tx) { ban.textContent = "SYMBOLS PAY ANYWHERE ON THE SCREEN"; tw = 0; return; } if (!/^WIN\s*\$?[\d.,]+$/.test(tx)) return; const m = tx.match(/([\d.,]+)\s*$/); const to = parseFloat(m[1].replace(/,/g, "")); const from = tw, t0 = performance.now(); tw = to; const cur = tx.replace(/[\d.,]+\s*$/, ""); const step = () => { const k = Math.min(1, (performance.now() - t0) / 450); ban.textContent = "TUMBLE WIN " + cur.replace(/^WIN\s*/, "") + (from + (to - from) * k).toFixed(2); if (k < 1) requestAnimationFrame(step); }; step(); }).observe($("fxWin"), { childList: true, characterData: true, subtree: true }); }
 sxGame({ id: "titan", k: "ph", title: "UNDERWORLD TITANS", name: "Underworld Titans", cols: 5, rows: 3, C: PHT, round: clashRoundF, E: ["\u{1F51F}", "J", "Q", "K", "A", "\u26D1\uFE0F", "\u{1F985}", "\u{1F415}", "\u{1F608}"], W: "\u{1F525}", S: "\u{1F300}", charSide: "r", width: "min(640px,46vw,calc((100vh - 300px) * 1.95))",
   pal: ["#d8b04a", "#d8b04a", "#d8b04a", "#d8b04a", "#d8b04a", "#c98a3a", "#e0a040", "#ff6a2a", "#ff3a1a"], vars: { "--f1": "#ffcf70", "--f2": "#8a2a0a", "--bg1": "#2a0c08", "--bg2": "#10040a", "--glow": "rgba(255,110,30,.55)", "--t1": "#fff0c0", "--t2": "#ff8a2a" },
   bg: "radial-gradient(ellipse at 50% 100%,#ff5a1a77,transparent 60%),linear-gradient(#1c0608,#0a0305)", bgc: "#0a0305", deco: [], pk: "rise", pn: 24, pe: ["\u{1F525}", "\u2728", "\u00B7"],
   tile: ["#ff7a2a", "#6a1208", "#0a0305"], tileDeco: [["\u{1F525}", 56, 90, 44, -10]], hero: "\u{1F608}", navIcon: '<path d="M12 2c2 3 6 5 6 10a6 6 0 0 1-12 0c0-3 2-4 3-7 1 2 2 2 3-3z"/>',
   buyBg: "linear-gradient(135deg,#ff8a2a,#5a1204)", buyIcon: "\u{1F525}", buyName: "Titan Free Spins", fsTitle: "THE TITANS CLASH!", fsInfo: (i, fs) => `Free spin <b>${i + 1}/${fs.length}</b> · ${fs[i].mode === "phoenix" ? "Sky Storm (high)" : fs[i].mode === "serpent" ? "Underworld Fire (very high)" : "Super Clash"}`, infoIdle: "Wilds expand across the whole reel with \u00D72 / \u00D73",
   desc: "20 lines · wilds on reels 2\u20134 expand to fill the reel and carry \u00D72 or \u00D73 · multipliers on a line multiply together · 3+ portals = 10 free spins, and you choose Sky Storm (high volatility) or Underworld Fire (very high, wilds up to \u00D750) · Super Buy is a guaranteed Super Clash · max win 5,000\u00D7", spinAnim: clashAnim,
-  extra: { LINES: LINES20, choose: () => phChoose() } });
+  extra: { LINES: LINES20, choose: () => phChoose(), quick: () => !!($("phQuick") && $("phQuick").checked) } });
 function phChoose() {
   if (auto) return Promise.resolve("phoenix");
   return new Promise(res => {
@@ -7111,7 +7171,7 @@ function phChoose() {
     d.onclick = e => { const b = e.target.closest("[data-m]"); if (!b) return; d.remove(); res(b.dataset.m); }; w.append(d);
   });
 }
-{ const b1 = $("phBuy"), bw = b1.parentElement; const b2 = document.createElement("button"); b2.className = "go buy"; b2.id = "phBuy2"; b2.style.background = "linear-gradient(#e8d29a,#b08a46)"; b2.style.color = "#3a1608"; bw.append(b2);
+{ const b1 = $("phBuy"), bw = b1.parentElement; const q2 = document.createElement("label"); q2.className = "anteopt quickopt"; q2.innerHTML = `<input type="checkbox" id="phQuick"><span><b>QUICK SPIN</b><small>Faster spins</small></span>`; bw.prepend(q2); const b2 = document.createElement("button"); b2.className = "go buy"; b2.id = "phBuy2"; b2.style.background = "linear-gradient(#e8d29a,#b08a46)"; b2.style.color = "#3a1608"; bw.append(b2);
   const upd = () => { const b = r2(parseFloat($("bet").value)) || 0; b2.innerHTML = `\u{1F300} SUPER BUY<br><small>Super Clash · ${fmt(b * PHT.BUY2)} (${PHT.BUY2}× bet)</small>`; }; upd();
   $("bet").addEventListener("input", upd); ["half", "dbl"].forEach(id => $(id) && $(id).addEventListener("click", () => setTimeout(upd)));
   b2.onclick = () => { if (!auto && !NS.titan.busy) nsBet(NS.titan, 2); }; }
