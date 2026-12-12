@@ -5045,6 +5045,19 @@ aside.aside2 .logo { display:none; }
 @media (max-width:760px) { .clcoin:nth-child(n+11), .clspk:nth-child(n+36) { display:none; } .clsweep { display:none; } }
 @media (prefers-reduced-motion:reduce) { .clpic, .clsweep, .clcoin, .clspk { animation:none; } }
 
+/* Lucky 7 pay table: aligned 4-column grid so nothing runs past the card */
+#slPay { box-sizing:border-box; }
+.cspay { display:grid; grid-template-columns:86px minmax(max-content,1fr) 60px minmax(max-content,1fr); align-items:center; column-gap:4px; padding:7px 14px 7px 8px; min-width:0; }
+.cspay .cs3, .cspay .cs2 { justify-content:center; align-items:center; padding:3px 0; border-radius:9px; background:rgba(255,255,255,.04); }
+.cspay img { width:23px; height:23px; margin-right:-5px; } .cspay .cs3 img:last-child, .cspay .cs2 img:last-child { margin-right:0; }
+.cspay .cs2 { margin-left:0; }
+.cspay b, .cspay em { margin-left:0; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:clip; }
+@media (max-width:760px) {
+  .cspay { grid-template-columns:62px minmax(max-content,1fr) 44px minmax(max-content,1fr); column-gap:3px; padding:6px 5px; }
+  .cspay img { width:17px; height:17px; margin-right:-4px; }
+  .cspay b { font-size:12px; } .cspay em { font-size:10.5px; }
+}
+
 </style>
 <script>
 (() => {
