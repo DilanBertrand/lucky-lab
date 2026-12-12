@@ -4749,6 +4749,19 @@ aside.aside2 .logo { display:none; }
   .viptiers { gap:7px; } .viptiers img { width:48px; height:48px; } .viptiers small { font-size:10px; } .vtag { font-size:7.5px; padding:2px 5px; top:5px; right:5px; }
 }
 .addoor.locked { filter:saturate(.85) brightness(.88); } .addoor.locked .adfront::before, .addoor.locked .adfront::after { opacity:.8; }
+/* ---- slimmer category headers ---- */
+.pghead { min-height:0; padding:12px 18px; gap:14px; margin-bottom:14px; border-radius:16px; box-shadow:0 8px 20px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.1); }
+.pgic { width:44px; height:44px; border-radius:13px; animation:none; } .pgic::before { display:none; } .pgic .ic2 { width:24px; height:24px; }
+.pgtx { flex-direction:row; flex-wrap:wrap; align-items:center; gap:0 10px; }
+.pghead h1 { flex:0 0 100%; font-size:22px; letter-spacing:-.02em; } .pghead small { font-size:12.5px; }
+.pgcnt { margin:0; padding:1px 9px; font-size:11px; }
+.pgwm { width:120px; height:120px; right:-14px; }
+.pgorb.o1 { width:140px; height:140px; top:-70px; } .pgorb.o2 { height:160px; width:160px; bottom:-120px; }
+.pgsearch { height:38px; border-radius:11px; width:min(300px,38%); } .pg-search .pgsearch { height:42px; }
+@media (max-width:760px) {
+  .pghead { padding:10px 12px; gap:10px; border-radius:14px; flex-wrap:wrap; } .pgic { width:38px; height:38px; border-radius:11px; } .pgic .ic2 { width:20px; height:20px; }
+  .pghead h1 { font-size:19px; } .pgsearch { height:36px; width:100%; margin-left:0; } .pgwm { width:80px; height:80px; }
+}
 
 </style>
 <script>
@@ -7092,7 +7105,8 @@ fvRender();
   }
   function curve(dead) {
     const P = S.pts, n = P.length; if (n < 2) return null;
-    const stepI = Math.max(1, Math.floor(n / 260)), xy = []; for (let i = 0; i < n; i += stepI) xy.push(toXY(P[i])); xy.push(toXY(P[n - 1]));
+    const sm = q => [q[0], Math.exp(0.12 * q[0])];   // the game floors the multiplier to 0.01, which draws stair-steps: plot the exact curve instead
+    const stepI = Math.max(1, Math.floor(n / 200)), xy = []; for (let i = 0; i < n - 1; i += stepI) xy.push(toXY(sm(P[i]))); xy.push(toXY(dead ? P[n - 1] : sm(P[n - 1])));
     const last = xy[xy.length - 1], first = xy[0], al = dead ? .55 : 1;
     const ag = g.createLinearGradient(0, last[1], 0, Y0 + 12); ag.addColorStop(0, dead ? "rgba(255,84,112,.30)" : "rgba(130,110,255,.38)"); ag.addColorStop(1, "rgba(130,110,255,0)");
     g.beginPath(); g.moveTo(first[0], Y0 + 12); xy.forEach(p => g.lineTo(p[0], p[1])); g.lineTo(last[0], Y0 + 12); g.closePath(); g.fillStyle = ag; g.fill();
@@ -7101,7 +7115,7 @@ fvRender();
     g.lineJoin = g.lineCap = "round"; g.globalAlpha = al;
     g.shadowColor = dead ? "#ff4466" : "#8a6bff"; g.shadowBlur = 22; g.strokeStyle = lg; g.lineWidth = 7; g.beginPath(); xy.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke();
     g.shadowBlur = 0; g.lineWidth = 2.4; g.strokeStyle = "rgba(255,255,255,.85)"; g.stroke(); g.globalAlpha = 1;
-    const a = xy[Math.max(0, xy.length - 7)];
+    const tl = P[n - 1][0], t2 = Math.max(P[0][0], tl - .5), a = toXY([t2, Math.exp(0.12 * t2)]);
     return { x: last[0], y: last[1], ang: Math.atan2(last[1] - a[1], last[0] - a[0]) };
   }
   function rocket(x, y, ang, sc, fl, idle) {
@@ -7177,7 +7191,7 @@ fvRender();
     if (flying && rp) { emit(rp.x, rp.y, rp.ang, Math.min(3, 1 + Math.floor(S.m / 3))); }
     if (!n) { const ix = 70, iy = Y0 - 6, ia = -Math.PI / 3.2; if (Math.random() < .5) emit(ix, iy, ia, 0); rocket(ix, iy + Math.sin(S.idleT * 2) * 2, ia, 1.35, .55, true); }
     drawParts(dt);
-    if (flying && rp) { const wob = Math.sin(S.idleT * 40) * .02; rocket(rp.x, rp.y, rp.ang + wob, 1.35, .9 + Math.min(1.2, Math.log(S.m + 1) * .3)); }
+    if (flying && rp) { rocket(rp.x, rp.y, rp.ang, 1.35, .9 + Math.min(1.2, Math.log(S.m + 1) * .3)); }
     marker();
     explosion(dt);
     if (S.dead && S.boom && S.boom.t > .25) { g.globalAlpha = Math.min(1, (S.boom.t - .25) * 3); g.font = "900 15px system-ui"; g.textAlign = "center"; g.fillStyle = "#ff7088"; g.fillText("C R A S H E D", W / 2, 26); g.globalAlpha = 1; }
@@ -7188,7 +7202,7 @@ fvRender();
   drawCrash = function (m, pts, dead) {
     if (pts !== S.pts) { S.pts = pts; S.cashed = null; if (pts.length && !dead) { S.boom = null; S.dead = false; parts = []; S.vm = 2; S.vt = 6; } }
     if (!pts.length) { S.boom = null; S.dead = false; S.cashed = null; }
-    S.m = m; if (dead) S.dead = true; ensure();
+    S.m = pts.length && !dead ? Math.exp(0.12 * pts[pts.length - 1][0]) : m; if (dead) S.dead = true; ensure();
   };
   { const c0 = cashCrash; cashCrash = function (m) { const was = !!crash && !crash.out, p = crash && crash.pts.length ? crash.pts[crash.pts.length - 1] : null; c0(m); if (was && p) S.cashed = { m, p: [p[0], p[1]] }; }; }
   { const g0 = go; go = function (v) { g0(v); if (v === "crash") { ensure(); } }; }
