@@ -17,10 +17,11 @@
   const name = get("luckyName"), pre = n => "acct:" + n.toLowerCase() + ":";
   const live = !!name, SAVE_KEYS = ["lucky", "luckyVip", "luckyFav", "luckyRecent", "luckyRace", "luckyAdvent", "luckyNotif", "ll_fiat", "ll_coin"];
   const rpc = (fn, body, ms = 4000) => { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); return fetch(SB + "/rest/v1/rpc/" + fn, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify(body), signal: c.signal, keepalive: true }).then(r => r.ok ? r.json() : null).catch(() => null).finally(() => clearTimeout(t)); };
+  const sig = t => { try { let o = JSON.parse(t); if (o && o.stats) { o = Object.assign({}, o, { stats: Object.assign({}, o.stats, { secs: 0 }) }); } return JSON.stringify(o); } catch (e) { return String(t); } };
   const stampOf = n => +get(pre(n) + "_stamp") || 0;
   const snapshot = n => { const o = {}, p = pre(n); for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (k.startsWith(p) && !k.endsWith(":_stamp")) o[k.slice(p.length)] = get(k); } return o; };
   const adopt = (n, remote) => { const p = pre(n); for (let i = ls.length - 1; i >= 0; i--) { const k = ls.key(i); if (k && k.startsWith(p)) del(k); } Object.entries(remote.data || {}).forEach(([k, v]) => set(p + k, v)); set(p + "_stamp", String(remote.stamp || 0)); };
-  let pushT = 0;
+  let pushT = 0, leaving = false;
   const push = () => { clearTimeout(pushT); if (!live) return; const st = stampOf(name); rpc("lucky_save", { p_name: name, p_data: snapshot(name), p_stamp: st }).then(r => { if (r && r.err === "newer") pull(true); }); };
   const queuePush = () => { clearTimeout(pushT); pushT = setTimeout(push, 2500); };
   // scratch store while nobody is signed in so the page never touches a saved game
@@ -28,9 +29,14 @@
   P.getItem = function (k) { if (this === ls && mine(k)) return live ? gi.call(this, pre(name) + k) : (k in scratch ? scratch[k] : null); return gi.call(this, k); };
   P.setItem = function (k, v) {
     if (this === ls && mine(k)) {
+      if (leaving) return;   // page is about to reload with a newer save: don't let its stale in-memory state overwrite it
       if (!live) { scratch[k] = String(v); return; }
       const key = pre(name) + k, old = gi.call(this, key), r = si.call(this, key, v);
-      if (String(v) !== old) { if (k === "lucky") si.call(this, pre(name) + "_stamp", String(Date.now())); queuePush(); }
+      if (String(v) !== old) {
+        // the save's "last changed" stamp moves only when the game itself changed (balance, bets...), not for the play-time counter, and never backwards
+        if (k === "lucky" && sig(String(v)) !== sig(old)) si.call(this, pre(name) + "_stamp", String(Math.max(Date.now(), stampOf(name) + 1)));
+        queuePush();
+      }
       return r;
     }
     return si.call(this, k, v);
@@ -61,7 +67,7 @@
       const mineStamp = stampOf(name);
       if (!r) return;
       if (!r.data) { if (!mineStamp) set(pre(name) + "_stamp", String(Date.now())); push(); return; }
-      if ((r.stamp || 0) > mineStamp) { if (!sessionStorage.getItem("llPulled") || force) { sessionStorage.setItem("llPulled", "1"); adopt(name, r); location.reload(); } }
+      if ((r.stamp || 0) > mineStamp) { if (!sessionStorage.getItem("llPulled") || force) { sessionStorage.setItem("llPulled", "1"); adopt(name, r); leaving = true; location.reload(); } }
       else if ((r.stamp || 0) < mineStamp) push();
     });
   }
@@ -3948,7 +3954,7 @@ const SVART = {"sym": ["data:image/webp;base64,UklGRqQxAABXRUJQVlA4WAoAAAAQAAAAo
 SvRound = slotFloor(SvRound, SLOT_TRIM.salvage);
 
 setInterval(() => { if (!document.hidden) st.secs += 5; render(); }, 5000);
-addEventListener("pagehide", () => { try { save(); } catch (e) {} });
+
 
 render();
 </script>
