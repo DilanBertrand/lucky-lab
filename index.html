@@ -5163,9 +5163,15 @@ aside.aside2 .logo { display:none; }
 @media (max-width:760px) { .sthero { grid-template-columns:1fr; } .stbig b { font-size:28px; } .stgrid { grid-template-columns:1fr 1fr; } }
 /* Celestia's Heaven + Underworld Titans: character beside the reels */
 .sxchar { position:absolute; bottom:-3%; height:104%; width:auto; max-width:none; pointer-events:none; z-index:4; filter:drop-shadow(0 10px 18px rgba(0,0,0,.5)); }
-.sxchar-r { left:99%; } .sxchar-l { right:99%; }
+.sxchar-r { left:98%; } .sxchar-l { right:95%; }
 .ngst:has(.nswrap.sxwrap) { overflow:visible; }
-@media (max-width:1500px) { .sxchar { display:none; } }
+@media (max-width:1000px) { .sxchar { display:none; } }
+.nswrap.sxwrap:has(> .sxchar) { margin-right:clamp(60px,17%,200px); }
+.spanel[data-g="celest"] .sval, .spanel[data-g="titan"] .sval { font-size:15px; line-height:1.25; }
+/* Celestia's Heaven: wide (landscape) cells so the 6x5 board fills the stage like a desktop slot instead of a tall portrait board */
+.th-celest .hx { aspect-ratio:1.3 / 1; height:auto; }
+.th-celest .nsgrid .hx .ftsym.sxart { width:10.6cqw; height:10.6cqw; }
+.th-celest .nsgrid .hx .val.big { font-size:1.1em; }
 
 </style>
 <script>
@@ -6913,7 +6919,7 @@ function sxGame(g) {
   const E = g.E, ART = (typeof SXART !== "undefined" && SXART[g.id]) || null;
   const sprCell = s => { const n = ART.n || 3, c = s === "W" ? (ART.cw ?? 6) : s === "S" ? (ART.cs ?? 7) : (s === "B" || s === "K") ? (ART.cb ?? 8) : s, d = (n - 1) || 1; return `<span class="ftsym sxart ${s === "W" ? "sxw" : s === "S" ? "sxs" : s === "B" ? "sxb" : s === "K" ? "sxk" : "sxi" + s}" style="background-image:url(${ART.spr});background-size:${n * 100}% ${n * 100}%;background-position:${(c % n) * 100 / d}% ${Math.floor(c / n) * 100 / d}%"></span>`; };
   const icon = ART ? sprCell : s => s === "W" ? `<span class="ftsym sxw">${g.W}</span>` : s === "S" ? `<span class="ftsym sxs">${g.S}</span>` : s === "B" ? `<span class="ftsym sxb">${g.B || ""}</span>` : s === "K" ? `<span class="ftsym sxk">${g.K}</span>` : `<span class="ftsym sxi${s}">${E[s]}</span>`;
-  const cfg = Object.assign({ id: g.id, k: g.k, title: g.title, cls: "sxwrap th-" + g.id + (g.cols === 5 ? " sx5" : ""), cols: g.cols, rows: g.rows, C: g.C, round: g.round, width: g.cols === 5 ? "min(500px,56vw,calc((100vh - 330px) * 1.6))" : "min(480px,54vw,calc((100vh - 300px) * 1.2))", icon,
+  const cfg = Object.assign({ id: g.id, k: g.k, title: g.title, cls: "sxwrap th-" + g.id + (g.cols === 5 ? " sx5" : ""), cols: g.cols, rows: g.rows, C: g.C, round: g.round, width: g.width || (g.cols === 5 ? "min(500px,56vw,calc((100vh - 330px) * 1.6))" : "min(480px,54vw,calc((100vh - 300px) * 1.2))"), icon,
     idle: g.cols === 6 ? () => Array.from({ length: 6 }, () => Array.from({ length: 5 }, () => tmCell(g.C, rand, false))) : () => Array.from({ length: 5 }, (_, c) => Array.from({ length: 3 }, () => lnCell(g.C, rand, c, false))),
     buyBg: g.buyBg, buyIcon: g.buyIcon, buyName: g.buyName, fsTitle: g.fsTitle, fsInfo: g.fsInfo, infoIdle: g.infoIdle, desc: g.desc, spinAnim: g.spinAnim }, g.extra || {});
   nsMake(cfg);
@@ -7079,7 +7085,7 @@ const foxAnim = async (sp_, bet, sp, acc, fs) => {
   last.forEach(x => fxChips.push(x.m)); fxTallyDraw(fs ? (sp_.meter || 0) : last.reduce((a, x) => a + x.m, 0)); return r;
 };
 const clashAnim = (sp_, bet, sp, acc) => nsLineSpin(NS.titan, sp_, bet, sp, acc + sp_.win);
-sxGame({ id: "celest", k: "fx", title: "CELESTIA'S HEAVEN", name: "Celestia's Heaven", cols: 6, rows: 5, C: FXT, round: foxRoundF, E: ["\u{1F48E}", "\u{1F48E}", "\u{1F48E}", "\u2764\uFE0F", "\u2600\uFE0F", "\u{1F319}"], W: "", S: "\u{1F47C}", B: "\u{1F495}", charSide: "r",
+sxGame({ id: "celest", k: "fx", title: "CELESTIA'S HEAVEN", name: "Celestia's Heaven", cols: 6, rows: 5, C: FXT, round: foxRoundF, E: ["\u{1F48E}", "\u{1F48E}", "\u{1F48E}", "\u2764\uFE0F", "\u2600\uFE0F", "\u{1F319}"], W: "", S: "\u{1F47C}", B: "\u{1F495}", charSide: "r", width: "min(800px,54vw,calc((100vh - 240px) * 1.6))",
   pal: ["#4a8cff", "#3fc46a", "#a064ff", "#ff4a6a", "#ffc233", "#c8d0ff"], vars: { "--f1": "#ffd860", "--f2": "#a8801a", "--bg1": "#1c3f94", "--bg2": "#0b1f5c", "--glow": "rgba(255,216,96,.5)", "--t1": "#fff6c8", "--t2": "#ffd860" },
   bg: "linear-gradient(#5aa6ff,#2a5fc0 70%,#17387a)", bgc: "#17387a", deco: [["\u2601\uFE0F", 8, 14, 120, .5, 0], ["\u2601\uFE0F", 86, 22, 150, .5, 0], ["\u2601\uFE0F", 50, 88, 170, .4, 0]], pk: "tw", pn: 14, pe: ["\u2726", "\u00B7"],
   tile: ["#6ab6ff", "#2a5fc0", "#0b1f5c"], tileDeco: [["\u2601\uFE0F", 56, 90, 44, -10]], hero: "\u{1F47C}", navIcon: '<path d="M12 21s-7-4.5-9.3-9A5.2 5.2 0 0 1 12 6a5.2 5.2 0 0 1 9.3 6c-2.3 4.5-9.3 9-9.3 9z"/>',
@@ -7090,7 +7096,7 @@ sxGame({ id: "celest", k: "fx", title: "CELESTIA'S HEAVEN", name: "Celestia's He
   const t = document.createElement("div"); t.id = "fxTally"; t.className = "fxtally"; t.innerHTML = `<b>MULTIPLIERS</b><div class="fxtl"><em>no orbs yet</em></div><div class="fxtt">TOTAL —</div>`; bw.prepend(t);
   const ban = document.createElement("div"); ban.id = "fxBan"; ban.className = "fxban"; ban.textContent = "SYMBOLS PAY ANYWHERE ON THE SCREEN"; $("fxWrap").querySelector(".hxgridwrap").before(ban);
   new MutationObserver(() => { const tx = $("fxWin").textContent.trim(); ban.textContent = tx ? tx.replace(/^WIN/, "TUMBLE WIN") : "SYMBOLS PAY ANYWHERE ON THE SCREEN"; ban.classList.toggle("on", !!tx); }).observe($("fxWin"), { childList: true, characterData: true, subtree: true }); }
-sxGame({ id: "titan", k: "ph", title: "UNDERWORLD TITANS", name: "Underworld Titans", cols: 5, rows: 3, C: PHT, round: clashRoundF, E: ["\u{1F51F}", "J", "Q", "K", "A", "\u26D1\uFE0F", "\u{1F985}", "\u{1F415}", "\u{1F608}"], W: "\u{1F525}", S: "\u{1F300}", charSide: "r",
+sxGame({ id: "titan", k: "ph", title: "UNDERWORLD TITANS", name: "Underworld Titans", cols: 5, rows: 3, C: PHT, round: clashRoundF, E: ["\u{1F51F}", "J", "Q", "K", "A", "\u26D1\uFE0F", "\u{1F985}", "\u{1F415}", "\u{1F608}"], W: "\u{1F525}", S: "\u{1F300}", charSide: "r", width: "min(640px,46vw,calc((100vh - 300px) * 1.95))",
   pal: ["#d8b04a", "#d8b04a", "#d8b04a", "#d8b04a", "#d8b04a", "#c98a3a", "#e0a040", "#ff6a2a", "#ff3a1a"], vars: { "--f1": "#ffcf70", "--f2": "#8a2a0a", "--bg1": "#2a0c08", "--bg2": "#10040a", "--glow": "rgba(255,110,30,.55)", "--t1": "#fff0c0", "--t2": "#ff8a2a" },
   bg: "radial-gradient(ellipse at 50% 100%,#ff5a1a77,transparent 60%),linear-gradient(#1c0608,#0a0305)", bgc: "#0a0305", deco: [], pk: "rise", pn: 24, pe: ["\u{1F525}", "\u2728", "\u00B7"],
   tile: ["#ff7a2a", "#6a1208", "#0a0305"], tileDeco: [["\u{1F525}", 56, 90, 44, -10]], hero: "\u{1F608}", navIcon: '<path d="M12 2c2 3 6 5 6 10a6 6 0 0 1-12 0c0-3 2-4 3-7 1 2 2 2 3-3z"/>',
@@ -7918,7 +7924,8 @@ fvRender();
 
 // ---------- Mobile: fit every game to the phone width, game above controls, touch tweaks ----------
 {
-  const MOB = () => innerWidth <= 760;
+  let MOBLOCK = null; // layout mode never flips while a spin is running
+  const MOB = () => { if (typeof busy !== "undefined" && busy) { if (MOBLOCK === null) MOBLOCK = innerWidth <= 760; return MOBLOCK; } MOBLOCK = null; return innerWidth <= 760; };
   const VW = { slots: 520, pkslot: 520, vpoker: 520, roulette: 480, holdem: 600, blackjack: 600, tcp: 600, dragon: 560, sicbo: 600, craps: 560, keno: 520, hilo: 560, limbo: 520, crates: 540, rps: 560, coin: 520, scratch: 540, gems: 520, baccarat: 520, darts: 520, wheel: 480, horse: 520, flyer: 560 };
   const fit0 = fitStage;
   fitStage = function () {
