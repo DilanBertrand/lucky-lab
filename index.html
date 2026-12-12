@@ -6140,10 +6140,10 @@ async function nsTumbleSpin(cfg, spin, bet, sp, acc0, meterText) {
   await dropSpin($(cfg.k + "Grid"), cfg.cols, () => nsRender(cfg, spin.steps[0].grid), sp);
   let acc = acc0;
   for (let i = 0; i < spin.steps.length; i++) {
-    const s = spin.steps[i];
+    const s = spin.steps[i]; const sq = sp * Math.max(.5, 1 - .12 * Math.max(0, i - 2)); /* long chains speed up */
     if (i > 0) {
       if (cfg.fall) { const pv = spin.steps[i - 1], ws0 = new Set(pv.wins.map(w => w.s)); s.grid.forEach((col, c) => { const old = pv.grid[c], rem = old.map(x => ws0.has(x.s)), nrem = rem.filter(Boolean).length; let kept = 0; col.forEach((x, r) => { if (x.fresh) { x.fall = nrem; x.dl = c * 45 + (nrem - 1 - r) * 25; } else { let oi = -1, k = 0; for (let j = 0; j < old.length; j++) { if (!rem[j]) { if (k === kept) { oi = j; break; } k++; } } kept++; const drop = r - oi; if (drop > 0) { x.fall = drop; x.dl = c * 45; } } }); }); }
-      nsRender(cfg, s.grid); await wait((cfg.fall ? 560 : 420) * sp);
+      nsRender(cfg, s.grid); await wait((cfg.fall ? 560 : 420) * sq);
     }
     if (!s.wins.length) break;
     if (s.label) { const l2 = $(cfg.k + "Info2"); if (l2) { l2.innerHTML = s.label; anim(l2, "pop"); } }
@@ -6153,9 +6153,9 @@ async function nsTumbleSpin(cfg, spin, bet, sp, acc0, meterText) {
     const tag = document.createElement("div"); tag.className = "nstag"; tag.innerHTML = s.wins.map(w => `${w.n}× ${cfg.icon(w.s)} = ${(w.pay * slotBoostX).toFixed(2)}×`).join("<br>");
     if (cfg.symAmt) { s.wins.forEach(w => { const cells = []; s.grid.forEach((col, c) => col.forEach((x, r) => { if (x.s === w.s) cells.push([c, r]); })); const mid = cells[Math.floor(cells.length / 2)]; cells.forEach(([c, r]) => nsEl(cfg, c, r).classList.add("sxhit")); if (mid) nsEl(cfg, mid[0], mid[1]).insertAdjacentHTML("beforeend", `<span class="sxamt">${(w.pay * slotBoostX).toFixed(2)}×</span>`); }); } else $(cfg.k + "Grid").parentElement.append(tag);
     ngTone(500 + i * 120, 900 + i * 120, .2, "triangle", .05);
-    await wait((cfg.symAmt ? 1000 : 900) * sp); tag.remove();
+    await wait((cfg.symAmt ? 1000 : 900) * sq); tag.remove();
     s.grid.forEach((col, c) => col.forEach((x, r) => { if (ws.has(x.s)) { const e = nsEl(cfg, c, r); e.classList.remove("win"); e.classList.add("pop"); } }));
-    await wait(260 * sp);
+    await wait(260 * sq);
   }
   if (cfg.finish) await cfg.finish(cfg, spin, bet, sp);
   else if (spin.mult > 1 && spin.rawWin > 0) {
