@@ -5220,6 +5220,12 @@ aside.aside2 .logo { display:none; }
 .sxchar-r { left:100%; }
 .th-celest .hx.boom, .th-titan .hx.boom { animation:none !important; background:none !important; box-shadow:none !important; }
 .th-celest .hx.boom .ftsym { animation:sxGlow .35s ease-in-out infinite alternate !important; }
+.dadibox { margin:12px 0; padding:12px; border-radius:12px; background:rgba(120,90,255,.12); border:1px solid rgba(160,130,255,.45); display:flex; flex-direction:column; gap:8px; }
+.dadibox b { font-size:13px; letter-spacing:.08em; text-transform:uppercase; }
+.dadirow { display:flex; gap:8px; align-items:center; } .dadirow span { font-weight:800; opacity:.8; }
+.dadirow input { flex:1; min-width:0; height:42px; border-radius:10px; border:1px solid rgba(255,255,255,.15); background:#0d1422; color:#fff; padding:0 12px; font:700 16px system-ui; }
+.dadirow .go { height:42px; padding:0 20px; width:auto; }
+.dadibox small { min-height:14px; opacity:.85; }
 
 </style>
 <script>
@@ -7692,6 +7698,31 @@ ngTile("flyer", "Iceberg Flyer", "linear-gradient(165deg,#7fd0ff,#0b2f5e)", "", 
   const sync = () => btn.classList.toggle("open", !dd.classList.contains("hidden"));
   new MutationObserver(sync).observe(dd, { attributes: true, attributeFilter: ["class"] });
 }
+
+// ---------- Dadigod only: "Add money" box in the Wallet dialog ----------
+// Shown ONLY while the logged-in player is exactly "dadigod" (case-insensitive). Not in the DOM for anyone else.
+(() => {
+  const isDadi = () => String(window.LL_NAME || "").trim().toLowerCase() === "dadigod";
+  const MAXADD = 1000000;
+  const clear = () => { const o = document.getElementById("dadiTop"); if (o) o.remove(); };
+  const o0 = openWallet;
+  openWallet = function () {
+    o0.apply(this, arguments); clear();
+    if (!isDadi()) return;
+    const anchor = $("wmReset"); if (!anchor || !anchor.parentElement) return;
+    const d = document.createElement("div"); d.id = "dadiTop"; d.className = "dadibox";
+    d.innerHTML = `<b>Add money</b><div class="dadirow"><span>$</span><input id="dadiAmt" type="number" min="0.01" step="0.01" max="${MAXADD}" placeholder="Amount" inputmode="decimal"><button id="dadiGo" class="go">Add</button></div><small id="dadiMsg"></small>`;
+    anchor.parentElement.insertBefore(d, anchor);
+    $("dadiGo").onclick = () => {
+      if (!isDadi()) { clear(); return; }
+      const msgEl = $("dadiMsg"), v = Math.round(parseFloat($("dadiAmt").value) * 100) / 100;
+      if (!isFinite(v) || v <= 0) { msgEl.textContent = "Type an amount above 0."; return; }
+      if (v > MAXADD) { msgEl.textContent = "The most you can add at once is $" + MAXADD.toLocaleString("en-US") + "."; return; }
+      S.bal = Math.round((S.bal + v) * 100) / 100; save(); render();
+      $("wmTotal").textContent = fmt(S.bal); $("dadiAmt").value = ""; msgEl.textContent = "Added " + fmt(v) + ". New balance " + fmt(S.bal) + ".";
+    };
+  };
+})();
 
 // ---- Favorites + Recently Played (lobby rows, saved in localStorage) ----
 const FV = { fav: [], rec: [] };
