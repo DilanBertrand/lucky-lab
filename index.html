@@ -4515,6 +4515,87 @@ aside.aside2 .logo { display:none; }
 .hechips i { margin-top:0; top:auto; }
 .hespots { margin:0 0 16px; }
 .he2 { min-height:570px; }
+/* ===== mobile ===== */
+@media (max-width:760px) {
+  html, body { overflow-x:hidden; }
+  main { padding:12px 10px 28px; }
+  header { height:56px; padding:0 8px; gap:6px; }
+  .hdleft { gap:4px; } .hdright { gap:2px; } .hdicons { gap:0; } .hdicon { width:36px; height:36px; }
+  .wallet .wcoin { padding:0 4px 0 10px; height:40px; gap:5px; font-size:13.5px; }
+  .wallet .wcoin .amt { min-width:0; max-width:96px; overflow:hidden; text-overflow:ellipsis; }
+  .wallet .wbtn { height:40px; padding:0 10px !important; font-size:13px; }
+  .acctchip.avonly, .acctchip.avonly .ac-av { width:36px; height:36px; }
+  .hdright .adrop { position:fixed; top:60px; right:8px; left:8px; width:auto; }
+  .ntdrop { position:fixed; top:60px; right:8px; left:8px; width:auto; }
+  /* game first, controls underneath */
+  .game { min-height:0; border-radius:14px; }
+  .game > .stage { order:-1; padding:10px 6px 14px; }
+  .game > .ctl { order:2; }
+  .game.slotmode .ctl { padding:10px 12px; gap:10px; }
+  #slotSide { width:100%; flex-direction:row; flex-wrap:wrap; justify-content:center; gap:8px; }
+  #slotSide .spanel { flex:1 1 140px; }
+  .fvgame { top:8px; left:8px; transform:scale(.9); transform-origin:left top; }
+  #history { max-width:55%; overflow:hidden; }
+  /* inputs: 16px stops iOS zooming in on focus */
+  input, select, textarea { font-size:16px !important; }
+  .ctl .go, #play { min-height:50px; font-size:17px; }
+  /* lobby + pages */
+  .banner.hero { padding:22px 18px; min-height:0; } .banner.hero h3 { font-size:27px; }
+  .tiles { gap:10px; }
+  .tile-g .nm { font-size:17px !important; margin-bottom:24px; }
+  .tile-g small { font-size:7.5px; bottom:8px; }
+  body.touch .favbtn { opacity:1; transform:none; }
+  .pghead { padding:14px; gap:10px; } .pghead h1 { font-size:20px; } .pgic { width:40px; height:40px; }
+  .rchero, .adhero, .prhero { padding:18px; gap:14px; } .rchero h1, .adhero h1, .prhero h1 { font-size:24px; }
+  .rctrophy, .adtree { width:60px; height:60px; border-radius:16px; } .rctrophy .ic2, .adtree .ic2 { width:34px; height:34px; }
+  .rcpool, .adtot { margin-left:0; align-items:flex-start; text-align:left; width:100%; }
+  .rcrow { grid-template-columns:38px 1fr 86px 66px; padding:0 10px; font-size:13px; }
+  .adgrid { grid-template-columns:repeat(4,1fr); gap:8px; } .adfront b { font-size:24px; } .adback b { font-size:16px; }
+  .prc2-art { width:110px; height:110px; } .prc2 h3 { font-size:19px; }
+  .statsbox.pstats { grid-template-columns:repeat(2,1fr); gap:8px; padding:10px; }
+  /* modals + pop-ups */
+  .overlay .box { width:calc(100vw - 24px) !important; max-width:none !important; max-height:calc(100vh - 40px); overflow-y:auto; box-sizing:border-box; padding:18px !important; }
+  .viptiers { grid-template-columns:repeat(2,1fr) !important; }
+  #winPop { transform:translate(-50%,-50%) scale(.82); }
+  .nvtoast { left:10px; right:10px; transform:none; top:64px; text-align:center; }
+  .nvtoast.out { transform:translateY(-10px); }
+}
+@media (max-width:380px) { .wallet .wcoin .amt { max-width:78px; } .hdleft .hdicon { width:32px; } }
+@media (max-width:760px) {
+  .bjtable { width:100%; min-height:0; padding:16px 8px 22px; border-width:8px; border-radius:90px 90px 28px 28px / 60px 60px 28px 28px; gap:6px; }
+  .bjtable .pcard, .hetable .hc { width:52px; height:74px; font-size:14px; padding:3px 5px; } .bjtable .pcard b, .hc .pcard b { font-size:22px; }
+  .hc { width:52px; height:74px; } .he2 .heboard { gap:6px; padding:8px 8px; }
+  .hehand { min-height:76px; gap:6px; } .bjhand { min-height:76px; } .bjhand .pcard { margin-left:-16px; }
+  .he2 { min-height:0; } .hespot { width:62px; height:62px; } .hespot small { font-size:9px; } .hechips { transform:scale(.8); }
+  .hedeck { right:14px; top:34px; width:40px; height:58px; }
+  .tcspot { width:70px; height:70px; }
+  .bjbtns { flex-wrap:wrap; justify-content:center; gap:6px; } .bjb { padding:10px 14px; font-size:14px; }
+  .bjbanner { font-size:20px !important; padding:8px 16px !important; }
+  .hepay { gap:4px; } .hepay span { font-size:11px; padding:4px 7px; }
+  .tgq { display:none; }
+  .dtfelt { gap:8px; padding:14px 8px; min-height:0; } .dtside { padding:10px 8px; } .dtname { font-size:16px; } .dtslot .pcard { transform:scale(1); margin:8px; width:60px; height:86px; }
+  .sbfelt, .crfelt { padding:16px 8px; min-height:0; } .sbbowl { width:210px; }
+  .tgopts button { min-width:0; padding:8px 12px; } .sbrow.tot button { min-width:46px; }
+  .hpick, .hdhorses { display:flex; flex-wrap:wrap; justify-content:center; }
+  .scwrap { flex-direction:column; }
+}
+@media (max-width:760px) {
+  .hdpicks { display:grid !important; grid-template-columns:repeat(3,1fr); gap:6px; } .hdpick { min-width:0 !important; padding:6px 4px !important; font-size:11px; }
+  .scrow { flex-direction:column; align-items:center; gap:10px; } .scside { width:100%; max-width:340px; }
+  .scside #scPrizes { display:grid; grid-template-columns:repeat(2,1fr); gap:4px; }
+}
+@media (max-width:760px) { .bjarc { display:none; } }
+/* ===== crash scene ===== */
+.crstage { position:relative; width:min(100%,800px); margin:0 auto; border-radius:18px; overflow:hidden; box-shadow:0 18px 40px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.08); background:#080b18; }
+.crcv { display:block; width:100%; height:auto; aspect-ratio:800/420; }
+.crstage #cMult { position:absolute !important; left:38%; top:30%; transform:translate(-50%,-50%); margin:0 !important; font-size:clamp(46px,9vw,88px) !important; line-height:1; color:#fff; text-shadow:0 0 28px rgba(150,120,255,.8), 0 4px 0 rgba(0,0,0,.35); pointer-events:none; letter-spacing:-.02em; transition:color .2s; }
+.crstage #cMult.lose { color:#ff5470; text-shadow:0 0 30px rgba(255,60,90,.85), 0 4px 0 rgba(0,0,0,.4); animation:crPulse .5s ease-out; }
+@keyframes crPulse { 0% { transform:translate(-50%,-50%) scale(1.25); } }
+.crhud { position:absolute; left:14px; top:12px; pointer-events:none; }
+.crhud span { padding:5px 11px; border-radius:999px; background:rgba(8,12,28,.6); border:1px solid rgba(255,255,255,.14); color:#b9c8ff; font:800 10.5px system-ui; letter-spacing:.14em; backdrop-filter:blur(4px); }
+@media (max-width:760px) { .crstage #cMult { left:50% !important; top:40% !important; font-size:clamp(40px,13vw,64px) !important; } .crhud { left:auto; right:10px; top:10px; } .crstage { border-radius:14px; } .crhud span { font-size:9px; padding:4px 8px; } }
+/* Starlight Salvage tile: the artwork already carries its own logo */
+.tile-g[data-go="salvage"] .nm { display:none; }
 
 </style>
 <script>
@@ -4813,10 +4894,14 @@ ONE.horse = hdBet; AUTO_OK.horse = 1;
 // ---------- Cup Shuffle ----------
 // The ball really is under the cup you see it go under: the shuffle is real, just fast. Pays 0.99 × number of cups.
 ngCtl("cups", `<label>Cups</label><select id="csN"><option value="3">3 cups (2.97×)</option><option value="4">4 cups (3.96×)</option><option value="5">5 cups (4.95×)</option></select>
-  <label>Shuffle speed</label><select id="csSpeed"><option value="1.5">Normal</option><option value="2.3" selected>Fast</option><option value="3.3">Insane</option></select>`);
+  <label>Shuffle speed</label><select id="csSpeed"><option value="1.5">Normal (pays 1×)</option><option value="2.3" selected>Fast (pays 1.3×)</option><option value="3.3">Insane (pays 1.7×)</option></select>`);
 ngStage("cups", `
   <div class="cswrap"><div class="cslamp"></div><div class="cstable" id="csTable"><div class="csball" id="csBall"></div></div><div class="cshint" id="csHint">Watch the ball, then pick its cup</div></div>
-  <div class="tag2">The ball starts under one cup, then the cups shuffle for real. Pick the right cup to win 0.99 × the number of cups.</div>`, "col");
+  <div class="tag2">The ball starts under one cup, then the cups shuffle for real. Pick the right cup to win 0.99 × the number of cups. Faster shuffles pay a bigger multiplier.</div>`, "col");
+const CS_PAY = { "1.5": 1, "2.3": 1.3, "3.3": 1.7 };   // faster shuffle = harder to follow = bigger payout
+const csMult = (n, sp) => ngFloor2(0.99 * n * (CS_PAY[String(sp)] || 1));
+function csLabels() { const sp = $("csSpeed").value; [...$("csN").options].forEach(o => { o.textContent = o.value + " cups (" + csMult(+o.value, sp).toFixed(2) + "×)"; }); }
+$("csSpeed").onchange = csLabels; csLabels();
 const CUP_SVG = `<img src="${NGI.cup}" alt="" draggable="false">`;
 ngBg(".cswrap", "table", "center 70%");
 let cs = null;
@@ -4886,7 +4971,7 @@ async function csBet() {
       if (won) { ngJingle(); confetti(50); $("csHint").textContent = "Found it!"; } else { ngTone(260, 110, .4, "sawtooth", .05); $("csHint").textContent = "Not that one…"; }
       await wait(650);
       if (!won) { csPlace(cups[ball], n, 100); cups[ball].el.classList.add("right"); await wait(700); }
-      ngResult(bet, won ? r2(bet * ngFloor2(0.99 * n)) : 0, won ? "✓" : "✕");
+      ngResult(bet, won ? r2(bet * csMult(n, sp)) : 0, won ? "✓" : "✕");
       await wait(500);
       cups.forEach(x => { csPlace(x, n, 0); x.el.classList.remove("right", "wrong"); }); await wait(380); B.style.opacity = 0;
       cups.forEach(x => x.el.style.transition = "");
@@ -6420,7 +6505,7 @@ ngTile("flyer", "Iceberg Flyer", "linear-gradient(165deg,#7fd0ff,#0b2f5e)", "", 
   // Crash: cashing out ends your round right away. The rocket keeps flying as a background replay
   // until it crashes, but Bet, the lobby and other games are unlocked immediately.
   const tick0 = tickCrash;
-  tickCrash = function (now) { if (!crash) return; return tick0(now); };
+  tickCrash = function (now) { if (!crash) return; try { return tick0(now); } catch (e) { if (crash) throw e; } };  // auto cash-out clears crash mid-tick
   const cash0 = cashCrash;
   cashCrash = function (m) {
     if (!crash || crash.out) return;
@@ -6777,6 +6862,182 @@ fvRender();
   { const v0 = vipUI; vipUI = () => { v0(); try { badges(); } catch (e) {} }; }
   raceRoll(); racePayout(); setActive("home"); badges();
   setInterval(badges, 60000);
+}
+
+// ---------- Mobile: fit every game to the phone width, game above controls, touch tweaks ----------
+{
+  const MOB = () => innerWidth <= 760;
+  const VW = { slots: 520, pkslot: 520, vpoker: 520, roulette: 480, holdem: 600, blackjack: 600, tcp: 600, dragon: 560, sicbo: 600, craps: 560, keno: 520, hilo: 560, limbo: 520, crates: 540, rps: 560, coin: 520, scratch: 540, gems: 520, baccarat: 520, darts: 520, wheel: 480, horse: 520, flyer: 560 };
+  const fit0 = fitStage;
+  fitStage = function () {
+    if (!MOB()) return fit0();
+    const st = document.querySelector("#v-game .stage"), f = $("stageFit");
+    if (!f || $("v-game").classList.contains("hidden")) return;
+    const cs = getComputedStyle(st), W = st.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    let v = Math.max(W, SLOTGAMES[game] || game === "vpoker" || game === "roulette" ? (VW[game] || 430) : 0);
+    f.style.zoom = 1; f.style.width = v + "px";
+    v = Math.max(v, f.scrollWidth); f.style.width = v + "px";
+    const z = Math.min(1, W / v); f.style.zoom = z; f.style.width = (W / z) + "px";
+  };
+  document.body.classList.add(("ontouchstart" in window || navigator.maxTouchPoints > 0) ? "touch" : "mouse");
+  // refit after anything that changes the game size
+  addEventListener("orientationchange", () => setTimeout(fitStage, 300));
+  { const g0 = go; go = function (v) { g0(v); if (MOB()) { setTimeout(fitStage, 60); setTimeout(fitStage, 400); } }; }
+}
+
+// ---------- Crash: premium space scene (canvas). Odds, timing and cash-out logic are untouched; only drawing changes. ----------
+{
+  const cv = $("cCanvas"), W = 800, H = 420;
+  cv.width = W * 2; cv.height = H * 2; cv.classList.add("crcv");
+  const g = cv.getContext("2d");
+  { // overlay the multiplier on the scene
+    const wrap = document.createElement("div"); wrap.className = "crstage"; cv.before(wrap); wrap.append(cv, $("cMult"));
+    $("cMult").classList.add("crmult");
+    const hud = document.createElement("div"); hud.className = "crhud"; hud.innerHTML = `<span id="crTag">READY FOR LAUNCH</span>`; wrap.append(hud);
+  }
+  const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+  const mix = (c1, c2, t) => c1.map((v, i) => Math.round(lerp(v, c2[i], t)));
+  const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+  const layers = [[46, .25, .6], [30, .55, 1], [18, 1, 1.7]].map(([n, sp, sz]) => ({ sp, stars: Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: rnd(.4, 1) * sz, tw: Math.random() * 6 })) }));
+  const nebulae = [[.2, .25, 210, "rgba(120,70,255,.20)"], [.78, .55, 260, "rgba(255,70,170,.12)"], [.5, .9, 230, "rgba(40,170,255,.12)"]];
+  const S = { m: 1, pts: [], dead: false, cashed: null, boom: null, vm: 2, vt: 6, a: 0, last: 0, spd: .15, run: false, idleT: 0 };
+  let parts = [];
+  const LEVELS = [1.2, 1.5, 2, 3, 4, 5, 7, 10, 15, 20, 30, 50, 75, 100, 200, 500, 1000];
+  const X0 = 44, X1 = W - 34, Y0 = H - 46, Y1 = 34;
+  const toXY = ([t, v]) => [X0 + t / S.vt * (X1 - X0), Y0 - (v - 1) / (S.vm - 1) * (Y0 - Y1)];
+
+  function bg(dt) {
+    const a = S.a, top = mix([23, 33, 70], [6, 7, 20], a), bot = mix([44, 62, 120], [14, 12, 40], a);
+    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, rgb(top)); gr.addColorStop(1, rgb(bot)); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    nebulae.forEach(([x, y, r, c], i) => { const gg = g.createRadialGradient(x * W + Math.sin(S.idleT * .1 + i) * 14, y * H, 0, x * W, y * H, r); gg.addColorStop(0, c); gg.addColorStop(1, "transparent"); g.fillStyle = gg; g.fillRect(0, 0, W, H); });
+    // planet sliding away as we climb
+    const py = H * 1.02 + S.a * H * 1.1, px = W * .8;
+    if (py < H + 200) {
+      const pr = 150, pg = g.createRadialGradient(px - 40, py - 60, 10, px, py, pr);
+      pg.addColorStop(0, "#5aa7ff"); pg.addColorStop(.55, "#2a4fa8"); pg.addColorStop(1, "#0d1a40"); g.fillStyle = pg; g.beginPath(); g.arc(px, py, pr, 0, 7); g.fill();
+      const ag = g.createRadialGradient(px, py, pr * .96, px, py, pr * 1.22); ag.addColorStop(0, "rgba(120,200,255,.55)"); ag.addColorStop(1, "transparent"); g.fillStyle = ag; g.beginPath(); g.arc(px, py, pr * 1.22, 0, 7); g.fill();
+    }
+    // horizon glow
+    const hg = g.createRadialGradient(W * .3, H + 40, 10, W * .3, H + 40, 420); hg.addColorStop(0, `rgba(255,150,90,${.38 * (1 - a)})`); hg.addColorStop(1, "transparent"); g.fillStyle = hg; g.fillRect(0, 0, W, H);
+    // parallax stars
+    layers.forEach(L => L.stars.forEach(s => {
+      s.x -= S.spd * L.sp * 60 * dt; s.y += S.spd * L.sp * 36 * dt; if (s.x < -4) s.x += W + 8; if (s.y > H + 4) s.y -= H + 8;
+      const tw = .55 + .45 * Math.sin(S.idleT * 3 + s.tw); g.globalAlpha = tw * (.5 + .5 * L.sp); g.fillStyle = "#fff"; g.beginPath(); g.arc(s.x, s.y, s.r, 0, 7); g.fill();
+      if (L.sp === 1 && s.r > 1.5 && S.spd > .6) { g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = s.r * .6; g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(s.x + S.spd * 14, s.y - S.spd * 8); g.stroke(); }
+    }));
+    g.globalAlpha = 1;
+  }
+  function grid() {
+    g.font = "700 11px system-ui"; g.textAlign = "left"; g.textBaseline = "middle";
+    LEVELS.forEach(l => { if (l >= S.vm) return; const y = toXY([0, l])[1]; if (y < Y1 - 6) return;
+      g.strokeStyle = "rgba(160,190,255,.10)"; g.lineWidth = 1; g.setLineDash([3, 7]); g.beginPath(); g.moveTo(X0 - 6, y); g.lineTo(W, y); g.stroke(); g.setLineDash([]);
+      g.fillStyle = "rgba(190,210,255,.45)"; g.fillText(l + "×", 6, y - 8); });
+    g.strokeStyle = "rgba(160,190,255,.22)"; g.beginPath(); g.moveTo(X0 - 6, Y0 + 12); g.lineTo(W, Y0 + 12); g.stroke();
+    g.fillStyle = "rgba(190,210,255,.4)"; g.textAlign = "center"; const step = S.vt > 40 ? 10 : S.vt > 16 ? 5 : 2;
+    for (let t = 0; t < S.vt; t += step) { const x = toXY([t, 1])[0]; g.fillText(t + "s", x, Y0 + 26); g.fillRect(x, Y0 + 8, 1, 6); }
+  }
+  function curve(dead) {
+    const P = S.pts, n = P.length; if (n < 2) return null;
+    const stepI = Math.max(1, Math.floor(n / 260)), xy = []; for (let i = 0; i < n; i += stepI) xy.push(toXY(P[i])); xy.push(toXY(P[n - 1]));
+    const last = xy[xy.length - 1], first = xy[0], al = dead ? .55 : 1;
+    const ag = g.createLinearGradient(0, last[1], 0, Y0 + 12); ag.addColorStop(0, dead ? "rgba(255,84,112,.30)" : "rgba(130,110,255,.38)"); ag.addColorStop(1, "rgba(130,110,255,0)");
+    g.beginPath(); g.moveTo(first[0], Y0 + 12); xy.forEach(p => g.lineTo(p[0], p[1])); g.lineTo(last[0], Y0 + 12); g.closePath(); g.fillStyle = ag; g.fill();
+    const lg = g.createLinearGradient(first[0], 0, last[0] + 1, 0);
+    if (dead) { lg.addColorStop(0, "rgba(255,140,90,.9)"); lg.addColorStop(1, "rgba(255,70,100,.95)"); } else { lg.addColorStop(0, "#38e1ff"); lg.addColorStop(.55, "#9d6bff"); lg.addColorStop(1, "#ff5fd2"); }
+    g.lineJoin = g.lineCap = "round"; g.globalAlpha = al;
+    g.shadowColor = dead ? "#ff4466" : "#8a6bff"; g.shadowBlur = 22; g.strokeStyle = lg; g.lineWidth = 7; g.beginPath(); xy.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke();
+    g.shadowBlur = 0; g.lineWidth = 2.4; g.strokeStyle = "rgba(255,255,255,.85)"; g.stroke(); g.globalAlpha = 1;
+    const a = xy[Math.max(0, xy.length - 7)];
+    return { x: last[0], y: last[1], ang: Math.atan2(last[1] - a[1], last[0] - a[0]) };
+  }
+  function rocket(x, y, ang, sc, fl, idle) {
+    g.save(); g.translate(x, y); g.rotate(ang); g.scale(sc, sc);
+    const fl2 = fl * (.8 + Math.random() * .45);
+    // flame
+    const fg = g.createLinearGradient(-16, 0, -16 - 34 * fl2, 0); fg.addColorStop(0, "rgba(255,255,230,.95)"); fg.addColorStop(.3, "rgba(255,200,70,.9)"); fg.addColorStop(.7, "rgba(255,90,40,.55)"); fg.addColorStop(1, "rgba(255,60,40,0)");
+    g.fillStyle = fg; g.shadowColor = "#ff9a3c"; g.shadowBlur = 24; g.beginPath(); g.moveTo(-15, -6.5); g.quadraticCurveTo(-16 - 34 * fl2, -2, -16 - 38 * fl2, 0); g.quadraticCurveTo(-16 - 34 * fl2, 2, -15, 6.5); g.closePath(); g.fill(); g.shadowBlur = 0;
+    // fins
+    g.fillStyle = "#e0314b"; [-1, 1].forEach(s => { g.beginPath(); g.moveTo(-6 , s * 8); g.lineTo(-20, s * 18); g.lineTo(-17, s * 7); g.closePath(); g.fill(); g.strokeStyle = "#8f1230"; g.lineWidth = 1; g.stroke(); });
+    // body
+    const bg2 = g.createLinearGradient(0, -9, 0, 9); bg2.addColorStop(0, "#ffffff"); bg2.addColorStop(.55, "#dce6f5"); bg2.addColorStop(1, "#8fa3c4");
+    g.fillStyle = bg2; g.beginPath(); g.moveTo(-17, -7); g.lineTo(6, -9); g.quadraticCurveTo(24, -7, 32, 0); g.quadraticCurveTo(24, 7, 6, 9); g.lineTo(-17, 7); g.closePath(); g.fill(); g.strokeStyle = "rgba(40,60,110,.6)"; g.lineWidth = 1; g.stroke();
+    // nose
+    g.save(); g.clip(); const ng = g.createLinearGradient(0, -9, 0, 9); ng.addColorStop(0, "#ff6b82"); ng.addColorStop(1, "#b81d3d"); g.fillStyle = ng; g.beginPath(); g.moveTo(16, -10); g.lineTo(40, -10); g.lineTo(40, 10); g.lineTo(16, 10); g.quadraticCurveTo(21, 0, 16, -10); g.fill(); g.restore();
+    g.fillStyle = "#c92a48"; g.fillRect(-17, -7, 4, 14); g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(-13, -7, 2, 14);
+    // window
+    const wg = g.createRadialGradient(-1, -2, 1, 0, 0, 6); wg.addColorStop(0, "#bff3ff"); wg.addColorStop(.6, "#2aa6e8"); wg.addColorStop(1, "#0b4b86"); g.fillStyle = wg; g.beginPath(); g.arc(1, 0, 5, 0, 7); g.fill(); g.strokeStyle = "#e8f0ff"; g.lineWidth = 1.6; g.stroke();
+    g.fillStyle = "rgba(255,255,255,.7)"; g.beginPath(); g.arc(-.5, -2, 1.5, 0, 7); g.fill();
+    g.restore();
+  }
+  function emit(x, y, ang, power) {
+    const bx = x - Math.cos(ang) * 30, by = y - Math.sin(ang) * 30;
+    for (let i = 0; i < 2 + power; i++) parts.push({ k: "smoke", x: bx + rnd(-3, 3), y: by + rnd(-3, 3), vx: -Math.cos(ang) * rnd(20, 60) + rnd(-12, 12), vy: -Math.sin(ang) * rnd(20, 60) + rnd(-12, 12), life: rnd(.5, 1), max: 1, r: rnd(3, 7) });
+    for (let i = 0; i < 1 + power; i++) parts.push({ k: "spark", x: bx, y: by, vx: -Math.cos(ang) * rnd(60, 190) + rnd(-50, 50), vy: -Math.sin(ang) * rnd(60, 190) + rnd(-50, 50), life: rnd(.25, .6), max: .6, r: rnd(.8, 1.8) });
+  }
+  function boom(x, y) {
+    S.boom = { x, y, t: 0 };
+    for (let i = 0; i < 90; i++) { const a = rnd(0, 6.283), s = rnd(40, 340) * (Math.random() < .2 ? 1.5 : 1); parts.push({ k: Math.random() < .55 ? "ember" : "spark", x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 30, life: rnd(.5, 1.6), max: 1.6, r: rnd(1, 3.4) }); }
+    for (let i = 0; i < 7; i++) { const a = rnd(0, 6.283), s = rnd(60, 200); parts.push({ k: "debris", x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, life: 1.6, max: 1.6, r: rnd(4, 8), rot: rnd(0, 6), vr: rnd(-9, 9) }); }
+    for (let i = 0; i < 26; i++) parts.push({ k: "smoke", x: x + rnd(-14, 14), y: y + rnd(-14, 14), vx: rnd(-60, 60), vy: rnd(-70, 20), life: rnd(.8, 1.7), max: 1.7, r: rnd(10, 22) });
+  }
+  function drawParts(dt) {
+    parts = parts.filter(p => (p.life -= dt) > 0);
+    parts.forEach(p => {
+      p.x += p.vx * dt; p.y += p.vy * dt; const f = p.life / p.max;
+      if (p.k === "smoke") { p.vx *= .985; p.vy *= .985; p.r += dt * 9; g.globalAlpha = f * .35; const c = f > .6 ? "255,170,90" : "170,175,200"; g.fillStyle = `rgba(${c},1)`; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill(); }
+      else if (p.k === "spark") { g.globalAlpha = f; g.fillStyle = f > .5 ? "#ffe9a0" : "#ff8a3c"; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill(); }
+      else if (p.k === "ember") { p.vy += 260 * dt; g.globalAlpha = f; g.shadowColor = "#ff6a2a"; g.shadowBlur = 10; g.fillStyle = f > .5 ? "#ffd070" : "#ff4a2a"; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill(); g.shadowBlur = 0; }
+      else if (p.k === "debris") { p.vy += 300 * dt; p.rot += p.vr * dt; g.globalAlpha = Math.min(1, f * 1.5); g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.fillStyle = "#e0314b"; g.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); g.fillStyle = "#dce6f5"; g.fillRect(-p.r, -p.r / 2, p.r, p.r / 2); g.restore(); }
+    });
+    g.globalAlpha = 1;
+  }
+  function explosion(dt) {
+    const b = S.boom; if (!b) return; b.t += dt; const t = b.t;
+    if (t < .9) {
+      const r1 = 20 + t * 150, a1 = Math.max(0, 1 - t / .9);
+      [["255,255,220", .5, 1], ["255,190,70", 1, .85], ["255,80,50", 1.5, .6]].forEach(([c, k, al]) => { const rr = r1 * k * (.8 + .2 * Math.sin(t * 40)), gg = g.createRadialGradient(b.x, b.y, 0, b.x, b.y, rr); gg.addColorStop(0, `rgba(${c},${.95 * a1 * al})`); gg.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gg; g.beginPath(); g.arc(b.x, b.y, rr, 0, 7); g.fill(); });
+    }
+    if (t < .7) { g.strokeStyle = `rgba(255,220,170,${.8 * (1 - t / .7)})`; g.lineWidth = 5 * (1 - t / .7) + 1; g.beginPath(); g.arc(b.x, b.y, 10 + t * 360, 0, 7); g.stroke(); }
+    if (t < .35) { g.fillStyle = `rgba(255,240,220,${.55 * (1 - t / .35)})`; g.fillRect(0, 0, W, H); }
+    if (t < .8) { const vg = g.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, W * .65); vg.addColorStop(0, "transparent"); vg.addColorStop(1, `rgba(255,40,70,${.38 * (1 - t / .8)})`); g.fillStyle = vg; g.fillRect(0, 0, W, H); }
+  }
+  function marker(m) {
+    if (!S.cashed) return; const [x, y] = toXY(S.cashed.p);
+    g.shadowColor = "#ffd36b"; g.shadowBlur = 16; g.fillStyle = "#ffd36b"; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); g.shadowBlur = 0; g.fillStyle = "#fff"; g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill();
+    const txt = `Cashed out ${S.cashed.m.toFixed(2)}×`; g.font = "800 13px system-ui"; const tw = g.measureText(txt).width + 22, bx = clamp(x - tw / 2, 6, W - tw - 6), by = Math.max(8, y - 44);
+    g.fillStyle = "rgba(20,26,40,.88)"; g.strokeStyle = "#ffd36b"; g.lineWidth = 1.5; g.beginPath(); g.roundRect(bx, by, tw, 26, 13); g.fill(); g.stroke(); g.fillStyle = "#ffd36b"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, bx + tw / 2, by + 13.5);
+  }
+  function frameDraw(now) {
+    if (game !== "crash") { S.run = false; return; }
+    const dt = Math.min(.05, (now - (S.last || now)) / 1000); S.last = now; S.idleT += dt;
+    // camera easing
+    const P = S.pts, n = P.length, tM = Math.max(2, S.m * 1.15), tT = Math.max(6, n ? P[n - 1][0] * 1.1 : 6);
+    const k = Math.min(1, dt * 9); S.vm = lerp(S.vm, tM, n ? k : 1); S.vt = lerp(S.vt, tT, n ? k : 1);
+    S.a = lerp(S.a, clamp(Math.log(Math.max(1, S.m)) / Math.log(25), 0, 1), Math.min(1, dt * 3));
+    const flying = n > 1 && !S.dead; S.spd = lerp(S.spd, flying ? .5 + Math.log(Math.max(1, S.m)) * .9 : S.dead ? .05 : .15, Math.min(1, dt * 3));
+    g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, W, H);
+    bg(dt); grid();
+    let rp = null;
+    if (n > 1) rp = curve(S.dead);
+    if (S.dead && !S.boom && rp) boom(rp.x, rp.y);
+    if (flying && rp) { emit(rp.x, rp.y, rp.ang, Math.min(3, 1 + Math.floor(S.m / 3))); }
+    if (!n) { const ix = 70, iy = Y0 - 6, ia = -Math.PI / 3.2; if (Math.random() < .5) emit(ix, iy, ia, 0); rocket(ix, iy + Math.sin(S.idleT * 2) * 2, ia, 1.35, .55, true); }
+    drawParts(dt);
+    if (flying && rp) { const wob = Math.sin(S.idleT * 40) * .02; rocket(rp.x, rp.y, rp.ang + wob, 1.35, .9 + Math.min(1.2, Math.log(S.m + 1) * .3)); }
+    marker();
+    explosion(dt);
+    if (S.dead && S.boom && S.boom.t > .25) { g.globalAlpha = Math.min(1, (S.boom.t - .25) * 3); g.font = "900 15px system-ui"; g.textAlign = "center"; g.fillStyle = "#ff7088"; g.fillText("C R A S H E D", W / 2, 26); g.globalAlpha = 1; }
+    const tag = $("crTag"); if (tag) tag.textContent = S.dead ? "CRASHED" : n > 1 ? (S.cashed ? "CASHED OUT · ROCKET STILL FLYING" : "IN FLIGHT") : "READY FOR LAUNCH";
+    requestAnimationFrame(frameDraw);
+  }
+  const ensure = () => { if (!S.run && game === "crash") { S.run = true; S.last = 0; requestAnimationFrame(frameDraw); } };
+  drawCrash = function (m, pts, dead) {
+    if (pts !== S.pts) { S.pts = pts; S.cashed = null; if (pts.length && !dead) { S.boom = null; S.dead = false; parts = []; S.vm = 2; S.vt = 6; } }
+    if (!pts.length) { S.boom = null; S.dead = false; S.cashed = null; }
+    S.m = m; if (dead) S.dead = true; ensure();
+  };
+  { const c0 = cashCrash; cashCrash = function (m) { const was = !!crash && !crash.out, p = crash && crash.pts.length ? crash.pts[crash.pts.length - 1] : null; c0(m); if (was && p) S.cashed = { m, p: [p[0], p[1]] }; }; }
+  { const g0 = go; go = function (v) { g0(v); if (v === "crash") { ensure(); } }; }
 }
 
 })();
