@@ -7703,6 +7703,7 @@ ngTile("flyer", "Iceberg Flyer", "linear-gradient(165deg,#7fd0ff,#0b2f5e)", "", 
 // Shown ONLY while the logged-in player is exactly "dadigod" (case-insensitive). Not in the DOM for anyone else.
 (() => {
   const isDadi = () => String(window.LL_NAME || "").trim().toLowerCase() === "dadigod";
+  const MAXADD = 100000000; // Dilan: max $100 million per add
   const MAXBAL = 1e13; // technical safety only: keeps cents exact
   const clear = () => { const o = document.getElementById("dadiTop"); if (o) o.remove(); };
   const o0 = openWallet;
@@ -7711,12 +7712,13 @@ ngTile("flyer", "Iceberg Flyer", "linear-gradient(165deg,#7fd0ff,#0b2f5e)", "", 
     if (!isDadi()) return;
     const anchor = $("wmReset"); if (!anchor || !anchor.parentElement) return;
     const d = document.createElement("div"); d.id = "dadiTop"; d.className = "dadibox";
-    d.innerHTML = `<b>Add money</b><div class="dadirow"><span>$</span><input id="dadiAmt" type="number" min="0.01" step="0.01" placeholder="Amount" inputmode="decimal"><button id="dadiGo" class="go">Add</button></div><small id="dadiMsg"></small>`;
+    d.innerHTML = `<b>Add money</b><div class="dadirow"><span>$</span><input id="dadiAmt" type="number" min="0.01" step="0.01" max="${MAXADD}" placeholder="Amount" inputmode="decimal"><button id="dadiGo" class="go">Add</button></div><small id="dadiMsg"></small>`;
     anchor.parentElement.insertBefore(d, anchor);
     $("dadiGo").onclick = () => {
       if (!isDadi()) { clear(); return; }
       const msgEl = $("dadiMsg"), v = Math.round(parseFloat($("dadiAmt").value) * 100) / 100;
       if (!isFinite(v) || v <= 0) { msgEl.textContent = "Type an amount above 0."; return; }
+      if (v > MAXADD) { msgEl.textContent = "The most you can add at once is $" + MAXADD.toLocaleString("en-US") + "."; return; }
       if (!isFinite(S.bal + v) || S.bal + v > MAXBAL) { msgEl.textContent = "That would pass the highest balance the game can store safely (" + fmt(MAXBAL) + ")."; return; }
       S.bal = Math.round((S.bal + v) * 100) / 100; save(); render();
       $("wmTotal").textContent = fmt(S.bal); $("dadiAmt").value = ""; msgEl.textContent = "Added " + fmt(v) + ". New balance " + fmt(S.bal) + ".";
