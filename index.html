@@ -8290,6 +8290,7 @@ fvRender();
     table: { t: "Table Games", sub: "Cards, wheels and tables", ids: secIds("Table"), c: "#4fd1ff" },
     fresh: { t: "New Games", sub: "The latest additions", ids: ["aztec", "space", "frozen", "samurai", "hoard", "haunted", "feast", "tcp", "dragon", "sicbo", "craps", "flyer", "scratch", "neon", "wildwest", "pharaoh", "holdem", "blackjack", "icefish", "frog", "penalty", "duck", "cups", "horse"], c: "#b18cff" },
   };
+  ["dadi"].forEach(g => { if (!CAT.slots.ids.includes(g)) CAT.slots.ids.unshift(g); }); CAT.fresh.ids.unshift("dadi");
   const catOf = id => ["originals", "slots", "table"].find(k => CAT[k].ids.includes(id));
   const masters = () => { const m = {}; document.querySelectorAll("#v-lobby .tiles:not(.fvrow) .tile-g[data-go]").forEach(t => { m[t.dataset.go] = t; }); return m; };
   // ----- sidebar -----
