@@ -5559,6 +5559,12 @@ aside.aside2 .logo { display:none; }
 .dgwrap .dgc { min-width:0; min-height:0; width:100%; aspect-ratio:1 !important; overflow:visible; }
 .dgwrap .dgc .dgsym, .dgwrap .dgc .dgspr { max-width:none; }
 .dgwrap .nsgrid { clip-path:inset(0 round 14px); }
+/* bigger stage */
+.dgwrap { width:min(1320px,100%) !important; min-height:0 !important; }
+.dgtools { width:min(780px,calc(100vw - 260px)) !important; }
+.dgwrap.dgtest::before { top:auto; bottom:6px; }
+@media (max-width:900px) { .dgwrap { width:100% !important; } .dgtools { width:min(94vw,480px) !important; } }
+#slotSide:has(.dgante) { padding-top:46px; box-sizing:border-box; }
 
 </style>
 <script>
@@ -8975,7 +8981,7 @@ function dgShowHist() {
 // ------- game registration -------
 const DG_BUY = 17, DG_TIERS = [[3, 17, "b3", "clover"], [4, 50, "b4", "coins"], [5, 175, "b5", "rainbow"]];
 nsMake({
-  id: "dadi", k: DGK, title: `<span id="dgTitle">DADI GAMBIT</span>`, cls: "dgwrap", cols: DG.COLS, rows: DG.ROWS, C: { BUY: DG_BUY }, width: "min(600px,66vw,calc((100vh - 330px) * 1.2))",
+  id: "dadi", k: DGK, title: `<span id="dgTitle">DADI GAMBIT</span>`, cls: "dgwrap", cols: DG.COLS, rows: DG.ROWS, C: { BUY: DG_BUY }, width: "min(780px,calc(100vw - 260px))",
   round: (rng, buy, o) => {
     const bet = r2(parseFloat($("bet").value)) || 0, ante = !!(o && o.ante) && !buy; DG.SCm = ante ? 1.28 : 1; let R; try { R = dgRound(rng, buy, { level: cfgDadi().tier || 3 }); } finally { DG.SCm = 1; } const extra = ante ? r2(bet * .25) : 0, startBal = S.bal + (buy ? r2(bet * cfgDadi().C.BUY) : bet + extra);
     try { dgRecord(R, bet, buy, startBal, extra); } catch (e) { }
@@ -9309,6 +9315,7 @@ dgSpinAnim = async function (spin, bet, sp0, acc0, fs) {
     if (x < 20) return; const n = x >= 500 ? 90 : x >= 100 ? 64 : x >= 50 ? 44 : 28; dgCoins(n); DGS.jingle(x >= 100 ? 2 : 1); setTimeout(() => dgCoins(Math.round(n * .6)), 1400); return bw(x, p);
   };
 }
+FIT_MAX.dadi = 2.4;
 
 // ---------- Mines Autobet: rounds, tiles per round (random or chosen), bet change on win/loss, stop on profit/loss ----------
 (() => {
