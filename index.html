@@ -5726,6 +5726,16 @@ aside.aside2 .logo { display:none; }
 .th-titan .nsgrid .hx .val.big { text-shadow:0 0 8px #ff8a2a; -webkit-text-stroke-color:rgba(40,8,0,.9); }
 .nswrap.sxwrap { margin-top:12px; }
 .game.slotmode:has(#dgWrap:not(.hidden)) { min-height:0 !important; }
+/* fullscreen button + modes */
+.llfsbtn { position:absolute; right:12px; bottom:12px; z-index:60; width:40px; height:40px; border-radius:12px; display:none; align-items:center; justify-content:center; cursor:pointer; color:#3a2300; background:linear-gradient(180deg,#ffe27a,#e0a526 55%,#b97a12); border:1.5px solid #fff1b0; box-shadow:0 0 0 1px #6b3d06, 0 4px 12px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.6); padding:0; transition:transform .12s; }
+.llfsbtn:hover { transform:scale(1.08); } .llfsbtn:active { transform:scale(.94); }
+.game.slotmode .llfsbtn { display:flex; }
+.game.llfs.slotmode .llfsbtn { bottom:12px; right:12px; }
+.game:fullscreen, .game:-webkit-full-screen { width:100vw !important; height:100vh !important; height:100dvh !important; max-width:none !important; min-height:0 !important; border-radius:0 !important; margin:0 !important; background:#0f1923; }
+.game.llfs.llfs-fake, body.llfs-on .game.llfs:not(:fullscreen) { position:fixed !important; inset:0 !important; z-index:9998 !important; width:100vw !important; height:100vh !important; height:100dvh !important; max-width:none !important; min-height:0 !important; border-radius:0 !important; margin:0 !important; background:#0f1923; }
+body.llfs-on { overflow:hidden; }
+.llfsclose { position:absolute; top:max(10px,env(safe-area-inset-top)); right:12px; z-index:9999; width:42px; height:42px; border-radius:50%; align-items:center; justify-content:center; font-size:20px; font-weight:900; color:#3a2300; background:linear-gradient(180deg,#ffe27a,#e0a526 55%,#b97a12); border:1.5px solid #fff1b0; box-shadow:0 0 0 1px #6b3d06, 0 4px 12px rgba(0,0,0,.6); cursor:pointer; padding:0; display:none; }
+.game.llfs .stage { flex:1; min-height:0; }
 
 </style>
 <script>
@@ -9560,6 +9570,55 @@ dgShake = function () { const w = $("dgWrap"); if (!w || DGFX.reduce || !w.anima
     document.head.insertAdjacentHTML("beforeend", `<style>.dgspr.A{background-image:url(${A})}.dgspr.B{background-image:url(${B})}.dgwrap{--dgbg:url(${BG})}</style>`);
     const ch = $("dgChar"); if (ch) ch.src = CH;
   } catch (e) { } }, 400);
+}
+
+// ---------- Fullscreen button for every slot (native Fullscreen API, CSS fallback for iPhone) ----------
+{
+  const gameEl = () => document.querySelector("#v-game .game");
+  const stageEl = () => document.querySelector("#v-game .stage");
+  const IC_IN = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  const IC_OUT = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+  let fake = false, savedMax = null;
+  const nativeEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const isFs = () => fake || !!nativeEl();
+  const refit = () => { [0, 120, 400, 900].forEach(t => setTimeout(() => { try { fitStage(); } catch (e) { } }, t)); };
+  function sync() {
+    const g = gameEl(), on = isFs(); if (!g) return;
+    g.classList.toggle("llfs", on);
+    document.body.classList.toggle("llfs-on", on);
+    const b = $("llFsBtn"); if (b) { b.innerHTML = on ? IC_OUT : IC_IN; b.title = on ? "Exit fullscreen (Esc)" : "Fullscreen"; b.setAttribute("aria-label", b.title); }
+    const x = $("llFsClose"); if (x) x.style.display = "none";
+    if (on && savedMax === null) { savedMax = FIT_MAX[game]; FIT_MAX[game] = 2.6; }
+    if (!on && savedMax !== null) { if (savedMax === undefined) delete FIT_MAX[game]; else FIT_MAX[game] = savedMax; savedMax = null; }
+    refit();
+  }
+  async function enter() {
+    const g = gameEl(); if (!g) return;
+    const rq = g.requestFullscreen || g.webkitRequestFullscreen;
+    if (rq) { try { const p = rq.call(g); if (p && p.then) await p; fake = false; sync(); return; } catch (e) { } }
+    fake = true; sync();
+  }
+  async function leave() {
+    if (fake) { fake = false; sync(); return; }
+    const ex = document.exitFullscreen || document.webkitExitFullscreen;
+    if (nativeEl() && ex) { try { await ex.call(document); } catch (e) { } }
+    sync();
+  }
+  const toggle = () => (isFs() ? leave() : enter());
+  function mount() {
+    const st = stageEl(); if (!st || $("llFsBtn")) return;
+    const b = document.createElement("button"); b.id = "llFsBtn"; b.type = "button"; b.className = "llfsbtn"; b.innerHTML = IC_IN; b.title = "Fullscreen"; b.setAttribute("aria-label", "Fullscreen");
+    b.addEventListener("click", e => { e.stopPropagation(); toggle(); });
+    st.appendChild(b);
+    const x = document.createElement("button"); x.id = "llFsClose"; x.type = "button"; x.className = "llfsclose"; x.innerHTML = "✕"; x.setAttribute("aria-label", "Close fullscreen"); x.style.display = "none";
+    x.addEventListener("click", e => { e.stopPropagation(); leave(); });
+    gameEl().appendChild(x);
+  }
+  mount();
+  ["fullscreenchange", "webkitfullscreenchange"].forEach(ev => document.addEventListener(ev, () => { if (!nativeEl()) fake = false; sync(); }));
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && fake) leave(); });
+  addEventListener("orientationchange", () => { if (isFs()) refit(); });
+  const go0 = go; go = function (v) { if (isFs()) { fake = false; const ex = document.exitFullscreen || document.webkitExitFullscreen; if (nativeEl() && ex) { try { ex.call(document); } catch (e) { } } sync(); } return go0.apply(this, arguments); };
 }
 
 // ---------- Mines Autobet: rounds, tiles per round (random or chosen), bet change on win/loss, stop on profit/loss ----------
