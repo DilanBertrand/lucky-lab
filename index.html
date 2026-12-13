@@ -8368,9 +8368,8 @@ fvRender();
 (() => {
   const host = document.querySelector('#v-game [data-g="mines"]:not(#mGrid)');
   if (!host || document.getElementById("mAuto")) return;
-  const box = document.createElement("details"); box.id = "mAuto"; box.className = "mauto";
-  box.innerHTML = `<summary>Autobet</summary>
-    <div class="mabody">
+  const box = document.createElement("div"); box.id = "mAuto"; box.className = "mauto hidden";
+  box.innerHTML = `<div class="mabody">
       <label>Rounds (0 = until stopped)</label><input id="maRounds" type="number" min="0" step="1" value="10">
       <label>Tiles per round</label><input id="maTiles" type="number" min="1" max="24" step="1" value="3">
       <label>Which tiles</label><select id="maPat"><option value="random">Random tiles</option><option value="chosen">Tiles I choose</option></select>
@@ -8379,7 +8378,6 @@ fvRender();
       <label>After a loss</label><div class="marow"><select id="maLoss"><option value="reset">Base bet</option><option value="up">Raise by %</option></select><input id="maLossPct" type="number" min="0" step="1" value="100"></div>
       <label>Stop when profit reaches $ (0 = off)</label><input id="maProfit" type="number" min="0" step="1" value="0">
       <label>Stop when loss reaches $ (0 = off)</label><input id="maLoss$" type="number" min="0" step="1" value="0">
-      <button class="go" id="maGo" type="button">Start Autobet</button>
       <div class="mastat" id="maStat"></div>
     </div>`;
   host.append(box);
@@ -8388,7 +8386,7 @@ fvRender();
   for (let i = 0; i < 25; i++) { const t = document.createElement("button"); t.type = "button"; t.textContent = ""; t.onclick = () => { if (run) return; chosen.has(i) ? chosen.delete(i) : chosen.add(i); t.classList.toggle("on", chosen.has(i)); }; pick.append(t); }
   $$("maPat").onchange = () => $$("maPickWrap").classList.toggle("hidden", $$("maPat").value !== "chosen");
   let run = null;
-  const lockUI = on => { box.querySelectorAll("input,select").forEach(e => e.disabled = on); const p = $$("play"); if (p) p.style.visibility = on ? "hidden" : ""; $$("maGo").textContent = on ? "Stop Autobet" : "Start Autobet"; $$("maGo").classList.toggle("stop", on); };
+  const lockUI = on => { box.querySelectorAll("input,select").forEach(e => e.disabled = on); const p = $$("play"); p.textContent = on ? "Stop Autobet" : (mode === "auto" ? "Start Autobet" : "Bet"); p.classList.toggle("stop", on); $$("mCount").disabled = on; };
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const stat = t => { $$("maStat").textContent = t; };
   async function loop() {
@@ -8408,6 +8406,7 @@ fvRender();
         $$("bet").value = String(bet);
         const before = S.bal;
         if (minesStart() === false || !mines) { why = "Could not place the bet."; break; }
+        $$("play").classList.remove("hidden"); $$("cashout").classList.add("hidden"); // keep the Stop button on screen
         let tiles;
         if (byPick) tiles = [...chosen].slice(0, want);
         else { const all = [...Array(25).keys()]; for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; } tiles = all.slice(0, want); }
@@ -8428,11 +8427,16 @@ fvRender();
       }
     } catch (e) { why = "Autobet stopped (error)."; console.error(e); }
     const net = S.bal - startBal;
-    $$("bet").value = String(base); auto = null; run = null; lockUI(false);
+    $$("bet").value = String(base); auto = null; run = null; lockUI(false); $$("play").classList.remove("hidden"); $$("cashout").classList.add("hidden");
     stat((why || "Stopped.") + ` Result ${net >= 0 ? "+" : "-"}${fmt(Math.abs(net)).replace("-", "")}.`);
   }
-  $$("maGo").onclick = () => { if (run) { run.stop = true; $$("maGo").textContent = "Stopping…"; } else loop(); };
-  const g0 = go; go = function (v) { if (run && v !== "mines") run.stop = true; return g0.apply(this, arguments); };
+  // Manual | Auto pill (the site's own #modes toggle) now drives this: Auto shows these settings, Bet becomes Start/Stop
+  AUTO_OK.mines = 1;
+  const show = () => { const on = game === "mines" && mode === "auto"; box.classList.toggle("hidden", !on); if (game === "mines") $$("modes").classList.remove("hidden"); if (on) $$("autoOpts").classList.add("hidden"); };
+  const sm0 = setMode; setMode = function () { const r = sm0.apply(this, arguments); show(); if (game === "mines" && !run) $$("play").textContent = mode === "auto" ? "Start Autobet" : "Bet"; return r; };
+  const pl0 = $$("play").onclick;
+  $$("play").onclick = function () { if (game === "mines" && mode === "auto") { if (run) { run.stop = true; $$("play").textContent = "Stopping…"; } else loop(); return; } return pl0.apply(this, arguments); };
+  const g0 = go; go = function (v) { if (run && v !== "mines") run.stop = true; const r = g0.apply(this, arguments); setTimeout(show, 30); return r; };
 })();
 
 // ---------- Roulette: several chips on different spots in one spin ----------
