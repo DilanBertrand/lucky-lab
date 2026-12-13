@@ -5305,6 +5305,17 @@ aside.aside2 .logo { display:none; }
 .bjsbinfo { width:100%; font-size:11.5px; opacity:.85; text-align:center; } .bjsbinfo summary { cursor:pointer; } .bjsbinfo div { margin-top:4px; }
 .bjsbmsg { width:100%; text-align:center; font-size:12.5px; min-height:0; } .bjsbmsg .w { color:#7dffb0; font-weight:700; } .bjsbmsg .l { opacity:.75; }
 
+/* Roulette multi-bet */
+.rmulti { margin-top:10px; padding:10px 12px; border-radius:12px; background:rgba(120,90,255,.1); border:1px solid rgba(160,130,255,.4); display:flex; flex-direction:column; gap:6px; }
+.rmhead { display:flex; justify-content:space-between; align-items:center; } .rmhead b { font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:#d9ccff; } .rmhead span { font-weight:800; }
+.rmhint { font-size:11.5px; opacity:.7; line-height:1.3; }
+.rmbtns { display:flex; gap:8px; } .rmbtns button { flex:1; height:34px; border-radius:10px; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.07); color:#fff; font-weight:700; cursor:pointer; } .rmbtns button:disabled { opacity:.4; cursor:default; }
+.rmlist { display:flex; flex-wrap:wrap; gap:4px; } .rmlist span { font-size:11.5px; padding:2px 8px; border-radius:999px; background:rgba(255,255,255,.1); }
+.rtable > div { position:relative; }
+.rtable > div.hasc::after { content:attr(data-chip); position:absolute; right:2px; top:2px; min-width:18px; height:18px; padding:0 4px; border-radius:999px; background:radial-gradient(circle at 35% 30%,#fff3a8,#e0a41a); color:#3a2500; font:800 10px/18px system-ui; text-align:center; box-shadow:0 1px 3px rgba(0,0,0,.6),0 0 0 2px #7a4f00; z-index:3; pointer-events:none; }
+.rtable > div.won { box-shadow:0 0 0 3px #ffd84d, 0 0 16px 3px rgba(255,216,77,.9); z-index:2; }
+.rtable.multi .chip:not(.hasc)::after { display:none; }
+
 </style>
 <script>
 (() => {
@@ -8422,6 +8433,62 @@ fvRender();
   }
   $$("maGo").onclick = () => { if (run) { run.stop = true; $$("maGo").textContent = "Stopping…"; } else loop(); };
   const g0 = go; go = function (v) { if (run && v !== "mines") run.stop = true; return g0.apply(this, arguments); };
+})();
+
+// ---------- Roulette: several chips on different spots in one spin ----------
+(() => {
+  const ctl = document.querySelector('#v-game .controls [data-g="roulette"]') || document.querySelector('[data-g="roulette"]:not(.col)');
+  if (!ctl || document.getElementById("rMulti")) return;
+  const chips = new Map(); // "type:n" -> amount ; history for undo
+  const hist = [];
+  const key = d => d.dataset.t === "num" ? "num:" + d.dataset.n : d.dataset.t;
+  const spotEl = k => [...$("rTable").children].find(d => key(d) === k);
+  const total = () => r2([...chips.values()].reduce((a, b) => a + b, 0));
+  const panel = document.createElement("div"); panel.id = "rMulti"; panel.className = "rmulti";
+  panel.innerHTML = `<div class="rmhead"><b>Chips on the table</b><span id="rmTotal">$0.00</span></div>
+    <div class="rmhint">Tap any spot on the table to drop a chip worth your bet amount. Tap again to stack more. With no chips placed, the bet above works as before.</div>
+    <div class="rmbtns"><button type="button" id="rmUndo">Undo</button><button type="button" id="rmClear">Clear all</button></div>
+    <div class="rmlist" id="rmList"></div>`;
+  ctl.append(panel);
+  const label = k => { if (k.startsWith("num:")) return "Number " + k.slice(4); return ({ red: "Red", black: "Black", odd: "Odd", even: "Even", low: "1–18", high: "19–36", d1: "1st 12", d2: "2nd 12", d3: "3rd 12" })[k] || k; };
+  function paint() {
+    [...$("rTable").children].forEach(d => { const a = chips.get(key(d)); d.classList.toggle("hasc", !!a); if (a) d.dataset.chip = a >= 1000 ? (a / 1000).toFixed(a % 1000 ? 1 : 0) + "k" : String(a % 1 ? a.toFixed(2) : a); else delete d.dataset.chip; });
+    $("rTable").classList.toggle("multi", chips.size > 0); $("rmTotal").textContent = fmt(total());
+    $("rmList").innerHTML = [...chips].map(([k, a]) => `<span>${label(k)} ${fmt(a)}</span>`).join("");
+    $("rmUndo").disabled = $("rmClear").disabled = rSpin || !hist.length;
+  }
+  function add(d) {
+    if (rSpin) return;
+    const a = r2(parseFloat($("bet").value)); if (!(a > 0)) { msg("Enter a bet amount.", "lose"); return; }
+    if (r2(total() + a) > S.bal + 1e-9) { msg("Not enough fake money for another chip.", "lose"); return; }
+    const k = key(d); chips.set(k, r2((chips.get(k) || 0) + a)); hist.push([k, a]); paint();
+    $("rBall").className = "rball"; $("rBall").textContent = "";
+    [...$("rTable").children].forEach(x => x.classList.remove("on", "won"));
+  }
+  const bind = () => [...$("rTable").children].forEach(d => { d.onclick = () => add(d); d.oncontextmenu = e => { e.preventDefault(); if (rSpin) return; const k = key(d); if (chips.has(k)) { hist.splice(0, hist.length, ...hist.filter(h => h[0] !== k)); chips.delete(k); paint(); } }; });
+  $("rmUndo").onclick = () => { if (rSpin || !hist.length) return; const [k, a] = hist.pop(); const v = r2((chips.get(k) || 0) - a); v > 0.004 ? chips.set(k, v) : chips.delete(k); paint(); };
+  $("rmClear").onclick = () => { if (rSpin) return; chips.clear(); hist.length = 0; paint(); };
+  const s0 = SETUP.roulette; SETUP.roulette = function () { s0.apply(this, arguments); bind(); paint(); };
+  const spin0 = ONE.roulette;
+  ONE.roulette = async function () {
+    if (!chips.size) return spin0();
+    if (rSpin) return false;
+    const stake = total();
+    if (stake > S.bal + 1e-9) { msg("Not enough fake money for these chips.", "lose"); return false; }
+    S.bal = r2(S.bal - stake + 1e-9); st.bets++; st.wager += stake; save(); render();
+    rSpin = true; paint();
+    const n = Math.floor(rand() * 37), ball = $("rBall");
+    [...$("rTable").children].forEach(d => d.classList.remove("on", "won"));
+    ball.textContent = ""; ball.className = "rball";
+    await rouletteSpin(RORDER.indexOf(n));
+    ball.textContent = n; ball.className = "rball show " + rColor(n); anim(ball, "pop");
+    $("rTable").querySelector(`[data-n="${n}"]`).classList.add("on");
+    let pay = 0;
+    chips.forEach((a, k) => { const num = k.startsWith("num:"), mult = rouletteWins(num ? "num" : k, n, num ? +k.slice(4) : 0); if (mult > 0) { pay += a * mult; const e = spotEl(k); if (e) e.classList.add("won"); } });
+    result(stake, r2(pay), String(n));
+    rSpin = false; paint();
+  };
+  const g0 = go; go = function (v) { const r = g0.apply(this, arguments); if (v === "roulette") setTimeout(() => { bind(); paint(); }, 50); return r; };
 })();
 
 // ---------- Settle: hide the game stage until its size fit is stable, then fade it in (no small -> big jump) ----------
