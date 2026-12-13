@@ -5424,6 +5424,24 @@ aside.aside2 .logo { display:none; }
 .dgwrap.bonus { background:#120826 var(--dgbg) center/cover no-repeat !important; box-shadow:0 0 0 3px #ffe27a, 0 0 0 6px #b4370f, 0 0 50px rgba(255,200,60,.7), 0 14px 44px rgba(0,0,0,.6) !important; }
 .dgwrap.bonus .nsgrid { box-shadow:inset 0 0 0 2px #7a4a10, 0 0 0 4px #ffe27a, 0 0 0 7px #b4370f, 0 0 30px rgba(255,200,60,.8) !important; }
 .dgdadi { transform:scale(1.28); transform-origin:50% 60%; }
+.dgbuys { display:flex; flex-direction:column; gap:8px; }
+.dgbuy { display:flex !important; align-items:center; gap:9px; text-align:left; padding:8px 10px !important; border-radius:12px; border:2px solid rgba(255,255,255,.55); }
+.dgbuy .ic { font-size:24px; } .dgbuy .tx { display:flex; flex-direction:column; line-height:1.15; } .dgbuy b { font-size:12px; letter-spacing:.03em; } .dgbuy small { font-size:11px; opacity:.95; } .dgbuy u { text-decoration:none; font-weight:900; }
+.dgbuy.t3 { background:linear-gradient(135deg,#46c46a,#14703a); } .dgbuy.t4 { background:linear-gradient(135deg,#f5c542,#a86a06); } .dgbuy.t5 { background:linear-gradient(135deg,#ff4de1,#6a1fd0); }
+.dgbuy:disabled { filter:grayscale(.7) brightness(.7); }
+.dgbw { position:fixed; inset:0; z-index:99999; display:flex; flex-direction:column; align-items:center; justify-content:center; background:radial-gradient(circle at 50% 45%,rgba(40,10,80,.55),rgba(5,2,15,.92)); cursor:pointer; animation:dgBwIn .35s ease-out; }
+.dgbw.out { opacity:0; transition:opacity .3s; }
+@keyframes dgBwIn { from { opacity:0; } }
+.dgbwr { position:absolute; width:min(120vh,120vw); aspect-ratio:1; background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--c) 35%,transparent) 0 8deg,transparent 8deg 16deg); border-radius:50%; animation:dgSpin 14s linear infinite; mask-image:radial-gradient(circle,#000 10%,transparent 62%); -webkit-mask-image:radial-gradient(circle,#000 10%,transparent 62%); }
+@keyframes dgSpin { to { transform:rotate(360deg); } }
+.dgbwc { position:absolute; left:6%; bottom:0; height:62vh; max-width:42vw; object-fit:contain; filter:drop-shadow(0 10px 20px #000); animation:dgJump .6s ease-out infinite; }
+.dgbwt { position:relative; font-size:clamp(46px,9vw,120px); font-weight:900; color:#fffbe6; -webkit-text-stroke:8px var(--c); paint-order:stroke fill; filter:drop-shadow(0 8px 0 rgba(0,0,0,.45)) drop-shadow(0 0 30px var(--c)); letter-spacing:.04em; animation:dgPopT .7s cubic-bezier(.2,1.8,.4,1) both; }
+@keyframes dgPopT { from { transform:scale(.2) rotate(-8deg); opacity:0; } }
+.dgbwn { position:relative; font-size:clamp(44px,8vw,110px); font-weight:900; color:#fff; -webkit-text-stroke:6px #1d7f78; paint-order:stroke fill; text-shadow:0 0 30px rgba(255,230,120,.9); margin-top:6px; }
+.dgbwn.done { animation:dgBoost .6s ease-out; }
+.dgbwx { position:relative; font-size:clamp(16px,2vw,26px); font-weight:800; color:#ffe27a; margin-top:6px; }
+@media (max-width:900px) { .dgbwc { display:none; } }
+[data-dgold] { display:none !important; }
 
 </style>
 <script>
@@ -8568,9 +8586,9 @@ const DG = {
 const dgPick = (rng, l) => { let t = 0; for (const x of l) t += x[1]; let v = rng() * t; for (const [a, w] of l) { v -= w; if (v < 0) return a; } return l[0][0]; };
 const dgTier = n => n >= 17 ? 5 : n >= 13 ? 4 : n >= 10 ? 3 : n >= 8 ? 2 : n >= 6 ? 1 : 0;
 function dgCell(rng, fs) {
-  const tot = DG.W.reduce((a, b) => a + b, 0) + DG.SC + (fs ? DG.RBF : DG.RB); let x = rng() * tot;
+  const SCe = DG.SC * (DG.SCm || 1), tot = DG.W.reduce((a, b) => a + b, 0) + SCe + (fs ? DG.RBF : DG.RB); let x = rng() * tot;
   for (let i = 0; i < DG.W.length; i++) { x -= DG.W[i]; if (x < 0) return { s: i }; }
-  x -= DG.SC; return x < 0 ? { s: "S" } : { s: "R" };
+  x -= SCe; return x < 0 ? { s: "S" } : { s: "R" };
 }
 function dgClusters(grid) {
   const seen = grid.map(c => c.map(() => false)), out = [];
@@ -8828,17 +8846,17 @@ function dgShowHist() {
   dgModal(`<h2>${L.hist}</h2>${h.length ? `<div class="dgtw"><table class="dgtab"><thead><tr><th>${L.round}</th><th>${L.time}</th><th>${L.bet}</th><th>${L.startb}</th><th>${L.base}</th><th>Rainbow</th><th>${L.bonus}</th><th>${L.total}</th><th>${L.net}</th><th>${L.endb}</th><th>${L.casc}</th><th>${L.sq}</th><th>${L.rbs}</th><th>${L.bonus}#</th><th>${L.mw}</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p>${L.none}</p>`}`, "wide");
 }
 // ------- game registration -------
-const DG_BUY = 16;
+const DG_BUY = 17, DG_TIERS = [[3, 17, "b3", "🍀"], [4, 50, "b4", "💰"], [5, 175, "b5", "🌈"]];
 nsMake({
   id: "dadi", k: DGK, title: `<span id="dgTitle">DADI GAMBIT</span>`, cls: "dgwrap", cols: DG.COLS, rows: DG.ROWS, C: { BUY: DG_BUY }, width: "min(600px,66vw,calc((100vh - 330px) * 1.2))",
   round: (rng, buy) => {
-    const bet = r2(parseFloat($("bet").value)) || 0, R = dgRound(rng, buy, { level: 3 }); const startBal = S.bal + (buy ? r2(bet * DG_BUY) : bet);
+    const bet = r2(parseFloat($("bet").value)) || 0, R = dgRound(rng, buy, { level: cfgDadi().tier || 3 }); const startBal = S.bal + (buy ? r2(bet * cfgDadi().C.BUY) : bet);
     try { dgRecord(R, bet, buy, startBal); } catch (e) { }
     cfgDadi().lvl = R.bonus; return R;
   },
   icon: s => dgSym(s), cell: x => dgCellHtml(x, false), idle: () => Array.from({ length: DG.COLS }, () => Array.from({ length: DG.ROWS }, () => dgCell(rand, false))),
   spinAnim: (sp_, bet, sp, acc, fs) => dgSpinAnim(sp_, bet, sp, acc, fs), buyBg: "linear-gradient(135deg,#f5c542,#7a2a9c)", buyIcon: "👵", buyName: "Luck of the Dadı",
-  get fsTitle() { const l = cfgDadi().lvl || 3; return dgt()["b" + l]; }, fsInfo: (i, fs) => dgt().fsi(i + 1, fs.length, dgGoldCount(fs[i].steps[0].gold)), infoIdle: "Super Cascades · golden squares · rainbows",
+  get fsTitle() { const l = cfgDadi().lvl || 3; return dgt()["b" + l] + `<br><small>${DG.BONUS[l].spins} ${DGL.lang === "tr" ? "BEDAVA ÇEVİRME" : "FREE SPINS"}</small>`; }, fsInfo: (i, fs) => dgt().fsi(i + 1, fs.length, dgGoldCount(fs[i].steps[0].gold)), infoIdle: "Super Cascades · golden squares · rainbows",
   desc: "6×5 cluster pays (5+, up, down, left, right) · Super Cascades · golden squares · rainbow coins, clovers and pots · 3/4/5 scatters = 3 free-spin bonuses · max win 10,000×",
 });
 {
@@ -8858,6 +8876,37 @@ nsMake({
   ngNav("dadi", "Dadı Gambit", '<path d="M12 2l3 6 6 1-4.5 4.5L18 20l-6-3-6 3 1.5-6.5L3 9l6-1z"/>', "slots");
   ngTile("dadi", "Dadı Gambit", "linear-gradient(165deg,#3a1670,#b24a8c)", "", "slots");
 }
+
+// ------- bonus buy tiers -------
+{
+  const cfg = NS.dadi, def = $("dgBuy"), box = def.parentElement; box.classList.add("hidden"); box.dataset.dgold = 1;
+  const host = document.createElement("div"); host.dataset.g = "dadi"; host.className = "hidden dgbuys"; box.after(host);
+  host.innerHTML = DG_TIERS.map(t => `<button class="go buy dgbuy t${t[0]}" data-t="${t[0]}"></button>`).join("");
+  const lab = () => { const b = r2(parseFloat($("bet").value)) || 0, L = dgt(); host.querySelectorAll(".dgbuy").forEach(el => { const t = DG_TIERS.find(x => x[0] == el.dataset.t); el.innerHTML = `<span class="ic">${t[3]}</span><span class="tx"><b>${L[t[2]]}</b><small>${DG.BONUS[t[0]].spins} ${DGL.lang === "tr" ? "çevirme" : "spins"} · ${t[1]}× · <u>${fmt(b * t[1])}</u></small></span>`; }); };
+  host.onclick = e => { const el = e.target.closest(".dgbuy"); if (!el || cfg.busy || auto) return; const t = DG_TIERS.find(x => x[0] == el.dataset.t); cfg.C.BUY = t[1]; cfg.tier = t[0]; nsBet(cfg, true); };
+  $("bet").addEventListener("input", lab); ["half", "dbl"].forEach(id => $(id) && $(id).addEventListener("click", () => setTimeout(lab)));
+  const setup0 = SETUP.dadi; SETUP.dadi = () => { setup0(); lab(); };
+  window.__dgLab = lab; lab();
+  // keep tier buttons locked while a round runs
+  setInterval(() => host.querySelectorAll(".dgbuy").forEach(b => { b.disabled = !!cfg.busy; }), 200);
+}
+// ------- big win ladder -------
+const DG_LADDER = [[500, "EPIC WIN", "#ff4de1"], [100, "SUPER WIN", "#ff9f1c"], [50, "MEGA WIN", "#38d6ff"], [20, "BIG WIN", "#ffe14d"]];
+async function dgBigWin(x, payout) {
+  const tier = DG_LADDER.find(t => x >= t[0]) || DG_LADDER[3], st = document.querySelector("#v-game .stage") || document.body;
+  const ov = document.createElement("div"); ov.className = "dgbw"; ov.style.setProperty("--c", tier[2]);
+  ov.innerHTML = `<div class="dgbwr"></div><img class="dgbwc" src="${DGART.ch}" alt=""><div class="dgbwt">${tier[1]}</div><div class="dgbwn" id="dgBwN">0</div><div class="dgbwx">${x >= 100 ? x.toFixed(0) : x.toFixed(1)}× ${DGL.lang === "tr" ? "bahis" : "bet"}</div>`;
+  document.body.append(ov); dgMood("rainbow");
+  let done = false, skip = false; ov.onclick = () => { skip = true; };
+  const dur = Math.min(4200, 1600 + x * 14), t0 = performance.now(), num = $("dgBwN");
+  try { ngJingle(); confetti(80); } catch (e) { }
+  let lastC = 0;
+  await new Promise(res => { const f = t => { const k = skip ? 1 : Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); num.textContent = fmt(r2(payout * e)); if (t - lastC > 420 && k < 1) { lastC = t; try { confetti(18); ngTone(500 + 500 * k, 900 + 600 * k, .08, "triangle", .04); } catch (e) { } } if (k < 1) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });
+  num.classList.add("done"); try { confetti(120); } catch (e) { }
+  await new Promise(r => { const tm = setTimeout(r, 1800); ov.onclick = () => { clearTimeout(tm); r(); }; });
+  ov.classList.add("out"); await wait(300); ov.remove(); dgMood("idle");
+}
+{ const bw0 = bigWinShow; bigWinShow = (x, p) => (game === "dadi" ? dgBigWin(x, p) : bw0(x, p)); }
 
 // ---------- Mines Autobet: rounds, tiles per round (random or chosen), bet change on win/loss, stop on profit/loss ----------
 (() => {
