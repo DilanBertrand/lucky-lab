@@ -5804,6 +5804,9 @@ body.llfs-on { overflow:hidden; }
 .dgprize.set:not(.pulse):not(.boost){animation:none !important}
 .dgc.newgold { animation:dgStamp .34s cubic-bezier(.2,1.5,.4,1) both, dgGlowSoft 2.2s ease-in-out .34s infinite alternate !important; }
 .dgflash { animation-duration:.34s !important; }
+.dgprize { animation-duration:.5s !important; }
+.dgprize.boost { animation-duration:.7s !important; }
+.dgprize.pulse { animation-duration:.3s !important; }
 
 </style>
 <script>
@@ -9549,22 +9552,22 @@ dgSpinAnim = async function (spin, bet, sp0, acc0, fs) {
       for (const p of roll.cells) {
         const e = dgEl(p.c, p.r); e.classList.add("rev");
         const lab = p.t === "clover" ? `×${p.v}` : p.t === "pot" ? `POT` : dgCoinM(bet, p.v);
-        e.insertAdjacentHTML("beforeend", `<span class="dgprize t-${p.t}">${dgSpr(ICO[p.t])}<b>${lab}</b></span>`); chips.push([p, e.lastElementChild.querySelector("b")]); { const pe = e.lastElementChild; setTimeout(() => pe.classList.add("set"), 420 * sp); }
+        e.insertAdjacentHTML("beforeend", `<span class="dgprize t-${p.t}">${dgSpr(ICO[p.t])}<b>${lab}</b></span>`); chips.push([p, e.lastElementChild.querySelector("b")]); { const pe = e.lastElementChild; setTimeout(() => pe.classList.add("set"), 560 * sp); }
         dgTone(700 + Math.random() * 400, 1200, .08, "triangle", .035); if (p.t === "gold" || p.t === "pot") DGS.stamp();
-        await w(p.t === "gold" || p.t === "pot" ? 150 : 38);
+        await w(p.t === "gold" || p.t === "pot" || p.t === "clover" ? 420 : p.t === "silver" ? 230 : 160);
       }
-      await w(500);
-      for (const [p, ch] of chips) if (p.t !== "clover" && p.mult > 1 && p.t !== "pot") { ch.textContent = dgCoinM(bet, p.final); ch.parentElement.classList.add("boost"); dgTone(900, 1500, .1, "triangle", .04); }
+      await w(800);
+      for (const [p, ch] of chips) if (p.t !== "clover" && p.mult > 1 && p.t !== "pot") { ch.textContent = dgCoinM(bet, p.final); ch.parentElement.classList.add("boost"); dgTone(900, 1500, .1, "triangle", .04); await w(260); }
       const pots = chips.filter(([p]) => p.t === "pot"), newCoins = chips.filter(([p]) => p.t !== "pot" && p.t !== "clover");
-      if (chips.some(([p]) => p.t === "clover")) await w(450);
+      if (chips.some(([p]) => p.t === "clover")) await w(900);
       for (const [p, ch] of pots) {
         let tal = 0; ch.parentElement.classList.add("tally");
-        for (const [q, cq] of board.concat(newCoins)) { tal += q.final; cq.parentElement.classList.add("pulse"); ch.textContent = dgCoinM(bet, tal); dgTone(600 + Math.min(900, tal * 15), 900, .06, "triangle", .04); setTimeout(() => cq.parentElement.classList.remove("pulse"), 260 * sp); await w(60); }
-        await w(260);
-        ch.textContent = dgCoinM(bet, p.final); ch.parentElement.classList.add("boost"); DGS.stamp(); await w(650);
+        for (const [q, cq] of board.concat(newCoins)) { tal += q.final; cq.parentElement.classList.add("pulse"); ch.textContent = dgCoinM(bet, tal); dgTone(600 + Math.min(900, tal * 15), 900, .06, "triangle", .04); setTimeout(() => cq.parentElement.classList.remove("pulse"), 300 * sp); await w(190); }
+        await w(500);
+        ch.textContent = dgCoinM(bet, p.final); ch.parentElement.classList.add("boost"); DGS.stamp(); await w(1100);
       }
       acc += roll.total; dgWinText(bet, acc); dgMood("win", 1400); DGS.jingle(1);
-      await w(700);
+      await w(1100);
       // clovers are spent, a paying pot sweeps the board clean, coins otherwise stay for the next Rainbow
       chips.forEach(([p, ch]) => { if (p.t === "clover" || p.t === "pot") ch.parentElement.remove(); });
       if (pots.length) { board.forEach(([q, cq]) => cq.parentElement.remove()); newCoins.forEach(([q, cq]) => cq.parentElement.remove()); board = []; } else board = board.concat(newCoins);
