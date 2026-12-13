@@ -5333,6 +5333,65 @@ aside.aside2 .logo { display:none; }
 
 .pnlaxis .z { position:absolute; left:0; transform:translateY(-120%); }
 
+/* ===== Dadı Gambit ===== */
+.dgwrap { position:relative; background:radial-gradient(120% 90% at 50% 0%, #4a1f86 0%, #2a1059 45%, #12072c 100%); border-radius:18px; padding:12px 14px 14px; box-shadow:0 0 0 2px #c58a12, 0 12px 40px rgba(0,0,0,.5); overflow:hidden; }
+.dgwrap::before { content:""; position:absolute; inset:0; pointer-events:none; opacity:.55; background:
+  url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120' preserveAspectRatio='xMidYMax slice'%3E%3Cg fill='%231b0a3a'%3E%3Cpath d='M200 6 l5 70 h-10z M190 76 h20 l10 44 h-40z'/%3E%3Crect x='0' y='96' width='400' height='24'/%3E%3Crect x='20' y='74' width='40' height='30'/%3E%3Crect x='70' y='64' width='30' height='40'/%3E%3Crect x='300' y='70' width='50' height='34'/%3E%3Crect x='355' y='60' width='30' height='44'/%3E%3C/g%3E%3C/svg%3E") center bottom/100% auto no-repeat; }
+.dgwrap > * { position:relative; }
+.dgwrap .hxtitle { text-align:center; font-weight:900; letter-spacing:.14em; font-size:clamp(18px,2.4vw,28px); background:linear-gradient(180deg,#fff2a8,#f4b82e 60%,#a86a06); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 2px 0 #3a1670); }
+.dgwrap .hxbar { text-align:center; font-size:12px; color:#d9c8ff; min-height:16px; }
+.dgtools { display:flex; align-items:center; gap:6px; margin:6px auto 8px; width:min(600px,66vw); flex-wrap:wrap; }
+.dgtools .dgsp { flex:1; }
+.dgtools button { background:rgba(255,255,255,.1); color:#fff; border:1px solid rgba(255,255,255,.25); border-radius:8px; padding:4px 9px; font-size:12px; font-weight:700; cursor:pointer; }
+.dgtools button:hover { background:rgba(255,255,255,.2); }
+.dgmeter { background:linear-gradient(135deg,#ffe27a,#c58a12); color:#3a2300; border-radius:999px; padding:3px 12px; font-size:13px; font-weight:800; }
+.dgmeter small { font-weight:700; opacity:.75; }
+.dgwrap .nsgrid { container-type:inline-size; display:grid; gap:3px; padding:6px; background:rgba(8,3,24,.75); border-radius:14px; box-shadow:inset 0 3px 14px #000, 0 0 0 2px #c58a12; margin:0 auto; position:relative; }
+.dgc { position:relative; aspect-ratio:1; border-radius:8px; background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.03)); display:flex; align-items:center; justify-content:center; transition:background .25s, box-shadow .25s; }
+.dgc.gold { background:linear-gradient(135deg,#ffe27a 0%,#e0a10f 55%,#9a5f05 100%); box-shadow:inset 0 0 0 2px #fff3b0, inset 0 0 14px rgba(255,255,255,.55), 0 0 12px rgba(255,200,60,.55); }
+.dgc.gold::after { content:""; position:absolute; inset:0; border-radius:8px; background:repeating-linear-gradient(45deg,rgba(255,255,255,.12) 0 6px,transparent 6px 12px); pointer-events:none; }
+.dgc.newgold { animation:dgNewGold .6s ease-out; }
+@keyframes dgNewGold { 0% { filter:brightness(2.5); transform:scale(.8); } 60% { transform:scale(1.08); } 100% { filter:none; transform:none; } }
+.dgsym { width:86%; height:86%; display:flex; align-items:center; justify-content:center; filter:drop-shadow(0 3px 3px rgba(0,0,0,.55)); z-index:1; }
+.dgsym svg, .dgfaceSym, .dgfaceSym svg { width:100%; height:100%; }
+.dgc.win { z-index:3; box-shadow:inset 0 0 0 3px #fff6c8, 0 0 0 2px #ffd84d, 0 0 20px #ffd84d; }
+.dgc.win .dgsym { animation:dgWinS .38s ease-in-out infinite alternate; }
+@keyframes dgWinS { to { transform:scale(1.12) rotate(-3deg); filter:drop-shadow(0 0 10px #fff3a0) brightness(1.2); } }
+.dgc.pop .dgsym { animation:dgPop .3s ease-in forwards; }
+@keyframes dgPop { to { transform:scale(1.6); opacity:0; filter:brightness(3); } }
+.dgc.fallin .dgsym { animation:dgFall .45s cubic-bezier(.3,.9,.4,1) var(--dl,0ms) both; }
+@keyframes dgFall { from { transform:translateY(calc(var(--fall,1) * -110%)); opacity:.2; } to { transform:none; opacity:1; } }
+.dgc.rb .dgsym { animation:dgRb .5s ease-in-out infinite alternate; }
+@keyframes dgRb { to { transform:scale(1.2); filter:drop-shadow(0 0 12px #fff) hue-rotate(40deg); } }
+.dgamt { position:absolute; z-index:6; left:50%; top:50%; transform:translate(-50%,-50%); background:rgba(20,6,50,.92); color:#ffe27a; border:2px solid #ffd84d; border-radius:999px; padding:1px 9px; font-weight:900; font-size:clamp(11px,2.6cqw,17px); white-space:nowrap; animation:dgAmt .9s ease-out both; }
+@keyframes dgAmt { from { transform:translate(-50%,-30%) scale(.4); opacity:0; } 25% { opacity:1; transform:translate(-50%,-50%) scale(1.15); } to { transform:translate(-50%,-70%) scale(1); } }
+.dgprize { position:absolute; z-index:5; inset:12%; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:clamp(10px,2.3cqw,16px); animation:dgChip .35s cubic-bezier(.3,1.6,.5,1) both; box-shadow:0 3px 8px rgba(0,0,0,.5), inset 0 0 0 3px rgba(255,255,255,.35); text-shadow:0 1px 1px rgba(0,0,0,.5); }
+@keyframes dgChip { from { transform:scale(0) rotate(-180deg); } to { transform:none; } }
+.dgprize.t-bronze { background:radial-gradient(circle at 35% 30%,#ffc48a,#b4631f 70%,#6a3208); color:#fff; }
+.dgprize.t-silver { background:radial-gradient(circle at 35% 30%,#fff,#b9c2d0 65%,#6b7585); color:#1a2230; text-shadow:none; }
+.dgprize.t-gold { background:radial-gradient(circle at 35% 30%,#fffbc4,#ffc72e 60%,#a86a06); color:#3a2300; text-shadow:none; box-shadow:0 0 18px #ffd84d, inset 0 0 0 3px #fff; }
+.dgprize.t-clover { background:radial-gradient(circle at 35% 30%,#b5ffcf,#22b861 70%,#0a6a35); color:#fff; }
+.dgprize.t-pot { background:radial-gradient(circle at 35% 30%,#4a3a2a,#1a1208 80%); color:#ffe27a; border:2px solid #ffd84d; border-radius:30%; }
+.dgprize.boost { animation:dgBoost .5s ease-out; outline:3px solid #fff; }
+@keyframes dgBoost { 0% { transform:scale(1); } 40% { transform:scale(1.45); filter:brightness(1.6); } 100% { transform:scale(1); } }
+.dgchar { position:absolute; right:14px; top:2px; left:auto; width:42px; z-index:7; pointer-events:none; filter:drop-shadow(0 6px 6px rgba(0,0,0,.6)); animation:dgIdle 2.6s ease-in-out infinite; }
+.dgchar svg { width:100%; display:block; }
+.dgbag { position:absolute; right:-18%; bottom:-10%; font-size:clamp(20px,2.4vw,30px); transform:rotate(12deg); }
+@keyframes dgIdle { 50% { transform:translateY(-4px) rotate(-1.5deg); } }
+.dgwrap[data-mood="win"] .dgchar { animation:dgJump .5s ease-out 2; }
+.dgwrap[data-mood="spin"] .dgchar { animation:dgIdle .5s ease-in-out infinite; }
+.dgwrap[data-mood="bonus"] .dgchar, .dgwrap[data-mood="rainbow"] .dgchar { animation:dgJump .45s ease-out infinite; }
+@keyframes dgJump { 40% { transform:translateY(-18px) rotate(4deg) scale(1.06); } }
+.dgwrap.bonus { box-shadow:0 0 0 2px #ffd84d, 0 0 40px rgba(255,200,60,.55), 0 12px 40px rgba(0,0,0,.5); }
+.dgwrap .hxbig { z-index:20; }
+@media (max-width:900px) { .dgwrap .nsgrid { width:min(94vw,480px)!important; } .dgtools { width:min(94vw,480px); } .dgchar { display:none; } }
+.dgmodal { position:fixed; inset:0; z-index:100000; background:rgba(5,2,15,.8); display:flex; align-items:center; justify-content:center; padding:14px; }
+.dgbox { background:linear-gradient(180deg,#2a1059,#150838); color:#efe6ff; border:2px solid #c58a12; border-radius:16px; max-width:640px; width:100%; max-height:88vh; overflow:auto; padding:18px 22px 22px; position:relative; box-shadow:0 20px 60px #000; line-height:1.5; }
+.dgbox.wide { max-width:1100px; }
+.dgbox h2 { margin:0 0 8px; color:#ffe27a; letter-spacing:.06em; } .dgbox h3 { margin:14px 0 4px; color:#ffd84d; } .dgbox p { margin:4px 0; font-size:14px; }
+.dgx { position:absolute; top:10px; right:12px; background:#c58a12; color:#2a1400; border:0; border-radius:8px; padding:5px 12px; font-weight:800; cursor:pointer; }
+.dgtw { overflow:auto; } .dgtab { border-collapse:collapse; width:100%; font-size:12px; white-space:nowrap; } .dgtab th { text-align:left; color:#ffd84d; padding:4px 8px; position:sticky; top:0; background:#1a0a40; } .dgtab td { padding:3px 8px; border-top:1px solid rgba(255,255,255,.08); } .dgtab tr.up td:nth-child(9) { color:#6dff9e; } .dgtab tr.dn td:nth-child(9) { color:#ff8a8a; }
+
 </style>
 <script>
 (() => {
@@ -8452,6 +8511,308 @@ fvRender();
   const r0 = render; render = function () { const r = r0.apply(this, arguments); const v = $("v-stats"); if (v && !v.classList.contains("hidden")) mount(); else if ($("bigStats")) { const h = $("bigStats").querySelector("#pnlHost"); if (h) h.remove(); } return r; };
   const g0 = go; go = function (v) { const r = g0.apply(this, arguments); if (v === "stats") setTimeout(() => { try { render(); } catch (e) { console.error(e); } }, 60); return r; };
 })();
+
+// ---------- Dadi Gambit: maths engine (pure functions, no DOM) ----------
+// 6x5, cluster pays (min 5, orthogonal), Super Cascades, Golden Squares, Rainbow prizes, 3 free-spin levels, 10,000x cap.
+const DG = {
+  COLS: 6, ROWS: 5, MAXWIN: 10000, MIN: 5,
+  // symbol ids 0-4 low gems, 5-7 mid, 8-11 high; "S" scatter, "R" rainbow
+  W: [30, 30, 30, 30, 30, 4, 4, 4, 2, 2, 1.5, 1], SC: 2.7, RB: 0.4, RBF: 1.2,
+  PAY: [[.10, .25, .5, 1, 2.5, 6], [.11, .27, .55, 1.1, 2.7, 6.5], [.12, .29, .6, 1.2, 2.9, 7], [.13, .31, .65, 1.3, 3.1, 7.5], [.14, .33, .7, 1.4, 3.3, 8],
+    [.25, .6, 1.2, 2.5, 6, 15], [.3, .7, 1.4, 3, 7, 18], [.35, .8, 1.6, 3.5, 8, 20],
+    [.5, 1.2, 2.5, 5, 12, 30], [.6, 1.4, 3, 6, 15, 40], [.8, 2, 4, 8, 20, 50], [1, 2.5, 5, 10, 25, 75]],
+  K: 5.65,
+  // what a golden square turns into when a Rainbow fires
+  PR: [["none", 77], ["bronze", 13.5], ["silver", 3.8], ["gold", .75], ["clover", 3], ["pot", 1.95]],
+  BRONZE: [[.2, 30], [.4, 25], [.6, 15], [1, 12], [1.5, 8], [2, 6], [3, 3], [4, 1]],
+  SILVER: [[5, 35], [7, 25], [10, 20], [15, 12], [20, 8]],
+  GOLD: [[25, 35], [50, 30], [75, 15], [100, 10], [150, 5], [250, 3], [500, 2]],
+  CLOVER: [[2, 40], [3, 25], [4, 15], [5, 10], [7, 6], [10, 4]],
+  BONUS: { 3: { name: "Luck of the Dadı", spins: 8, perm: false, forceR: false }, 4: { name: "Dadı's Golden Treasure", spins: 12, perm: true, forceR: false }, 5: { name: "Dadı's Ultimate Rainbow", spins: 12, perm: true, forceR: true } },
+};
+const dgPick = (rng, l) => { let t = 0; for (const x of l) t += x[1]; let v = rng() * t; for (const [a, w] of l) { v -= w; if (v < 0) return a; } return l[0][0]; };
+const dgTier = n => n >= 17 ? 5 : n >= 13 ? 4 : n >= 10 ? 3 : n >= 8 ? 2 : n >= 6 ? 1 : 0;
+function dgCell(rng, fs) {
+  const tot = DG.W.reduce((a, b) => a + b, 0) + DG.SC + (fs ? DG.RBF : DG.RB); let x = rng() * tot;
+  for (let i = 0; i < DG.W.length; i++) { x -= DG.W[i]; if (x < 0) return { s: i }; }
+  x -= DG.SC; return x < 0 ? { s: "S" } : { s: "R" };
+}
+function dgClusters(grid) {
+  const seen = grid.map(c => c.map(() => false)), out = [];
+  for (let c = 0; c < DG.COLS; c++) for (let r = 0; r < DG.ROWS; r++) {
+    const s = grid[c][r].s; if (seen[c][r] || typeof s !== "number") continue;
+    const cells = [], q = [[c, r]]; seen[c][r] = true;
+    while (q.length) { const [a, b] = q.pop(); cells.push([a, b]); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const x = a + dx, y = b + dy; if (x >= 0 && x < DG.COLS && y >= 0 && y < DG.ROWS && !seen[x][y] && grid[x][y].s === s) { seen[x][y] = true; q.push([x, y]); } }); }
+    if (cells.length >= DG.MIN) out.push({ s, cells, pay: DG.PAY[s][dgTier(cells.length)] * DG.K });
+  }
+  return out;
+}
+const dgSnap = g => g.map(c => c.map(x => ({ s: x.s })));
+// one full spin: cascades + (optional) rainbow. gold = persistent matrix [col][row] booleans (mutated). Returns a record with every step for the animation.
+function dgSpin(rng, o) {
+  const fs = !!o.fs, gold = o.gold, forceR = !!o.forceR;
+  let grid = Array.from({ length: DG.COLS }, () => Array.from({ length: DG.ROWS }, () => dgCell(rng, fs)));
+  if (forceR && !grid.some(c => c.some(x => x.s === "R"))) { const c = Math.floor(rng() * DG.COLS), r = Math.floor(rng() * DG.ROWS); grid[c][r] = { s: "R" }; }
+  const steps = []; let win = 0, cap = o.capLeft ?? DG.MAXWIN;
+  steps.push({ type: "drop", grid: dgSnap(grid), gold: gold.map(c => c.slice()) });
+  for (let guard = 0; guard < 60; guard++) {
+    const cl = dgClusters(grid); if (!cl.length) break;
+    let pay = cl.reduce((a, b) => a + b.pay, 0), hit = false;
+    if (win + pay >= cap) { pay = cap - win; hit = true; }
+    win += pay;
+    const removeTypes = new Set(cl.map(x => x.s)), newGold = [];
+    cl.forEach(x => x.cells.forEach(([c, r]) => { if (!gold[c][r]) newGold.push([c, r]); gold[c][r] = true; }));
+    const before = dgSnap(grid);
+    steps.push({ type: "win", grid: before, clusters: cl.map(x => ({ s: x.s, cells: x.cells, pay: x.pay })), removeTypes: [...removeTypes], newGold, gold: gold.map(c => c.slice()), pay, hit });
+    if (hit) break;
+    // Super Cascades: every symbol of a winning type leaves the board, the rest fall, new symbols drop in at the top
+    grid = grid.map(col => { const keep = col.filter(x => !removeTypes.has(x.s)); const add = Array.from({ length: DG.ROWS - keep.length }, () => Object.assign(dgCell(rng, fs), { fresh: true })); return add.concat(keep); });
+    steps.push({ type: "fall", grid: dgSnap(grid), gold: gold.map(c => c.slice()) });
+  }
+  const capped = win >= cap;
+  const scat = grid.reduce((a, c) => a + c.filter(x => x.s === "S").length, 0), rbs = grid.reduce((a, c) => a + c.filter(x => x.s === "R").length, 0);
+  let rainbow = null, rwin = 0;
+  if (!capped && rbs > 0) {
+    rainbow = { n: rbs, rolls: [] };
+    for (let k = 0; k < rbs; k++) {
+      const cells = []; for (let c = 0; c < DG.COLS; c++) for (let r = 0; r < DG.ROWS; r++) if (gold[c][r]) {
+        const t = dgPick(rng, DG.PR); if (t === "none") continue;
+        const p = { c, r, t, v: 0 };
+        if (t === "bronze") p.v = dgPick(rng, DG.BRONZE); else if (t === "silver") p.v = dgPick(rng, DG.SILVER); else if (t === "gold") p.v = dgPick(rng, DG.GOLD); else if (t === "clover") p.v = dgPick(rng, DG.CLOVER);
+        cells.push(p);
+      }
+      // clovers add their value to every coin and pot in the 8 squares around them (stacking is additive: x2 + x3 = x5)
+      const clovers = cells.filter(p => p.t === "clover");
+      cells.forEach(p => { if (p.t === "clover") return; let add = 0; clovers.forEach(cv => { if (Math.abs(cv.c - p.c) <= 1 && Math.abs(cv.r - p.r) <= 1) add += cv.v; }); p.mult = add > 0 ? add : 1; if (p.t !== "pot") p.final = p.v * p.mult; });
+      const coinSum = cells.filter(p => p.t !== "pot" && p.t !== "clover").reduce((a, p) => a + p.final, 0);
+      cells.forEach(p => { if (p.t === "pot") p.final = coinSum * p.mult; });
+      const total = cells.reduce((a, p) => a + (p.final || 0), 0) * DG.K2;
+      rainbow.rolls.push({ cells, total, coinSum });
+      rwin += total;
+    }
+    if (win + rwin >= cap) { rwin = cap - win; rainbow.hit = true; }
+    win += rwin;
+  }
+  return { steps, grid: dgSnap(grid), win, cascWin: win - rwin, rwin, scat, rainbow, capped: win >= cap, goldAfter: gold.map(c => c.slice()) };
+}
+DG.K2 = 1;
+const dgGold = () => Array.from({ length: DG.COLS }, () => Array(DG.ROWS).fill(false));
+const dgGoldCount = g => g.reduce((a, c) => a + c.filter(Boolean).length, 0);
+// a whole round: base spin, then the bonus it triggers (if any). opt.level forces a bonus (3/4/5) for buys and tests.
+function dgRound(rng, buy, o) {
+  o = o || {}; let total = 0, base = null, fs = null, bonus = null;
+  if (buy) { base = null; bonus = o.level || 3; }
+  else {
+    base = dgSpin(rng, { gold: dgGold(), capLeft: DG.MAXWIN }); total = base.win;
+    if (!base.capped && base.scat >= 3) bonus = Math.min(5, base.scat);
+  }
+  if (bonus && total < DG.MAXWIN) {
+    const B = DG.BONUS[bonus]; fs = []; let gold = dgGold();
+    for (let i = 0; i < B.spins; i++) {
+      const sp = dgSpin(rng, { fs: true, gold, forceR: B.forceR, capLeft: DG.MAXWIN - total }); total += sp.win;
+      // Luck of the Dadi: squares stay until a Rainbow fires; the other two levels keep them to the end
+      if (!B.perm && sp.rainbow) gold = dgGold(); else gold = sp.goldAfter;
+      sp.goldKept = gold.map(c => c.slice()); sp.left = B.spins - i - 1; fs.push(sp);
+      if (total >= DG.MAXWIN) break;
+    }
+  }
+  total = Math.min(total, DG.MAXWIN);
+  return { base, fs, total, bonus, capped: total >= DG.MAXWIN };
+}
+
+// ---------- Dadı Gambit: screen, animation, rules, history (engine is zp0_dadi_engine.js) ----------
+// Dilan's own design. Original cartoon character "Dadı" (older woman, round glasses, tied-back bun, sly treasure thief). Play money only.
+const DGL = { lang: localStorage.getItem("luckyDadiLang") || "en", speed: +(localStorage.getItem("luckyDadiSpeed") || 1) };
+const DGT = {
+  en: { title: "DADI GAMBIT", rules: "Rules", hist: "History", speed: "Speed", gold: "Golden squares", idle: "Clusters of 5+ pay. Winning symbols vanish everywhere.", spin: "Spin", win: "WIN", rb: "RAINBOW!", maxwin: "MAX WIN 10,000×",
+    b3: "LUCK OF THE DADI", b4: "DADI'S GOLDEN TREASURE", b5: "DADI'S ULTIMATE RAINBOW", fsi: (i, n, g) => `Free spin <b>${i}/${n}</b> · golden squares <b>${g}</b>`, fsw: "FREE SPINS WIN", buy: "Luck of the Dadi",
+    close: "Close", bonus: "Bonus", base: "Base", total: "Total", net: "Net", bet: "Bet", time: "Time", round: "Round", startb: "Start bal.", endb: "End bal.", casc: "Cascades", sq: "Gold sq.", rbs: "Rainbows", mw: "Max win", none: "No rounds yet.",
+    rulesBody: `<h3>How to win</h3><p>The board is 6 reels × 5 rows. Matching symbols that touch <b>up and down or left and right</b> (no diagonals) form a cluster. 5 or more symbols in a cluster pay (win = pay × your bet). Bigger clusters pay more.</p>
+<h3>Super Cascades</h3><p>When a cluster pays, <b>every other symbol of that same kind also leaves the board</b>, even if it was not in the cluster (only clusters pay). The rest fall down, new symbols drop in, and it repeats until nothing wins.</p>
+<h3>Golden squares</h3><p>The squares under winning symbols turn gold. They stay where they are (they do not fall), build up through the cascades of one spin (up to 30) and are cleared when the spin ends. They pay nothing by themselves.</p>
+<h3>Rainbow</h3><p>When the cascades stop, each Rainbow on the board wakes every golden square once. A square can stay empty or become a bronze coin (0.2–4×), a silver coin (5–20×), a gold coin (25–500×), a four-leaf clover or a Pot of Gold.</p>
+<p><b>Clover:</b> adds its ×2 to ×10 to the coins and pots in the 8 squares touching it (diagonals count). Several clovers add together.<br><b>Pot of Gold:</b> pays the sum of all coin values on the board in that rainbow (after clovers). Pots do not collect pots. Coins keep their own win too.</p>
+<h3>Free spins</h3><p>3 scatters = <b>Luck of the Dadı</b>: 8 spins, golden squares stay until a Rainbow fires.<br>4 scatters = <b>Dadı's Golden Treasure</b>: 12 spins, golden squares stay for the whole bonus.<br>5 scatters = <b>Dadı's Ultimate Rainbow</b>: 12 spins, golden squares stay and a Rainbow comes every spin. Scatters count after the cascades finish. No retrigger.</p>
+<h3>Max win</h3><p>A round (base spin + its bonus) pays at most <b>10,000×</b> your bet. When it is reached the round ends.</p>
+<h3>Other</h3><p>Play money only. Buy the Luck of the Dadı bonus with the button under the board. Target payback 96.34%, medium volatility (real results vary; see the stats in the game history). Rules I chose where the design leaves it open: clovers add (not multiply) and work in all 8 directions; a pot pays all coins present in that rainbow; each Rainbow gives one separate wake-up; extra scatters during free spins do nothing; only winning clusters make golden squares.</p>` },
+  tr: { title: "DADI GAMBIT", rules: "Kurallar", hist: "Geçmiş", speed: "Hız", gold: "Altın kareler", idle: "5+ küme öder. Kazanan semboller her yerden kaybolur.", spin: "Çevir", win: "KAZANÇ", rb: "GÖKKUŞAĞI!", maxwin: "MAKS KAZANÇ 10.000×",
+    b3: "DADI'NIN ŞANSI", b4: "DADI'NIN ALTIN HAZİNESİ", b5: "DADI'NIN ULTİMATE GÖKKUŞAĞI", fsi: (i, n, g) => `Bedava çevirme <b>${i}/${n}</b> · altın kare <b>${g}</b>`, fsw: "BEDAVA ÇEVİRME KAZANCI", buy: "Dadı'nın Şansı",
+    close: "Kapat", bonus: "Bonus", base: "Ana", total: "Toplam", net: "Net", bet: "Bahis", time: "Zaman", round: "El", startb: "Başl. bak.", endb: "Son bak.", casc: "Kaskad", sq: "Altın kare", rbs: "Gökkuşağı", mw: "Maks kazanç", none: "Henüz el yok.",
+    rulesBody: `<h3>Nasıl kazanılır</h3><p>Tahta 6 makara × 5 satırdır. <b>Yukarı-aşağı veya sağ-sol</b> yan yana duran (çapraz yok) aynı semboller küme oluşturur. Kümede 5 veya daha fazla sembol öder (kazanç = ödeme × bahsiniz). Büyük kümeler daha çok öder.</p>
+<h3>Süper Kaskad</h3><p>Bir küme ödediğinde, <b>aynı türden diğer tüm semboller de</b> kümede olmasalar bile tahtadan kalkar (yalnızca kümeler öder). Kalanlar düşer, yenileri gelir; kazanç bitene kadar tekrarlanır.</p>
+<h3>Altın kareler</h3><p>Kazanan sembollerin altındaki kareler altın olur. Yerlerinde kalırlar (düşmezler), bir çevirmenin kaskadları boyunca birikir (en fazla 30) ve çevirme bitince temizlenir. Kendi başlarına ödeme yapmazlar.</p>
+<h3>Gökkuşağı</h3><p>Kaskadlar bitince tahtadaki her Gökkuşağı tüm altın kareleri bir kez uyandırır. Bir kare boş kalabilir ya da bronz jeton (0,2–4×), gümüş jeton (5–20×), altın jeton (25–500×), dört yapraklı yonca veya Altın Küp olur.</p>
+<p><b>Yonca:</b> ×2 ile ×10 arasındaki değerini çevresindeki 8 karedeki jeton ve küplere ekler (çapraz dahil). Birden çok yonca toplanır.<br><b>Altın Küp:</b> o gökkuşağındaki tüm jeton değerlerinin toplamını öder (yoncalar sonrası). Küpler küpleri toplamaz. Jetonlar kendi kazancını da öder.</p>
+<h3>Bedava çevirme</h3><p>3 scatter = <b>Dadı'nın Şansı</b>: 8 çevirme, altın kareler bir Gökkuşağı çalışana kadar kalır.<br>4 scatter = <b>Dadı'nın Altın Hazinesi</b>: 12 çevirme, altın kareler tüm bonus boyunca kalır.<br>5 scatter = <b>Dadı'nın Ultimate Gökkuşağı</b>: 12 çevirme, altın kareler kalır ve her çevirmede Gökkuşağı gelir. Scatterlar kaskadlar bitince sayılır. Yeniden tetikleme yok.</p>
+<h3>Maksimum kazanç</h3><p>Bir el (ana çevirme + bonusu) en çok bahsin <b>10.000 katı</b> öder. Ulaşılınca el biter.</p>
+<h3>Diğer</h3><p>Sadece oyun parası. Luck of the Dadı bonusunu tahtanın altındaki düğmeyle satın alabilirsiniz. Hedef geri ödeme %96,34, orta volatilite. Tasarımın açık bıraktığı yerlerde seçtiklerim: yoncalar çarpmaz toplar ve 8 yönde çalışır; küp o gökkuşağındaki tüm jetonları öder; her Gökkuşağı ayrı bir uyandırmadır; bedava çevirmede ek scatter bir şey yapmaz; yalnız kazanan kümeler altın kare yapar.</p>` },
+};
+const dgt = () => DGT[DGL.lang];
+const DGC = [["#ff6b86", "#a3102f", "#5a0014"], ["#6db6ff", "#1456c9", "#062a73"], ["#58e69a", "#0f8a47", "#04431f"], ["#c88cff", "#6a24b8", "#34105f"], ["#ffe066", "#d28a00", "#7a4a00"]];
+function dgGem(c) {
+  const [a, b, d] = DGC[c];
+  return `<svg viewBox="0 0 100 100"><defs><linearGradient id="dgg${c}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${d}"/></linearGradient></defs>
+<polygon points="28,14 72,14 94,40 50,92 6,40" fill="url(#dgg${c})" stroke="${d}" stroke-width="3" stroke-linejoin="round"/><polygon points="28,14 50,40 6,40" fill="#fff" opacity=".28"/><polygon points="72,14 94,40 50,40" fill="#fff" opacity=".12"/><polygon points="6,40 50,40 50,92" fill="#000" opacity=".16"/><polygon points="94,40 50,40 50,92" fill="#000" opacity=".3"/><polygon points="28,14 72,14 50,40" fill="#fff" opacity=".4"/><ellipse cx="34" cy="24" rx="7" ry="3.5" fill="#fff" opacity=".8" transform="rotate(-25 34 24)"/></svg>`;
+}
+const DGSYM = {
+  5: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="64" rx="27" ry="27" fill="none" stroke="#7a4a00" stroke-width="15"/><ellipse cx="50" cy="64" rx="27" ry="27" fill="none" stroke="url(#dgGold)" stroke-width="11"/><polygon points="36,20 64,20 76,34 50,56 24,34" fill="url(#dgg1)" stroke="#062a73" stroke-width="3" stroke-linejoin="round"/><polygon points="36,20 50,34 24,34" fill="#fff" opacity=".4"/><polygon points="64,20 76,34 50,34" fill="#fff" opacity=".15"/><path d="M34 44 q-8 6-4 14" stroke="#fff" stroke-width="3" fill="none" opacity=".6" stroke-linecap="round"/></svg>`,
+  6: `<svg viewBox="0 0 100 100"><path d="M10 22 Q50 98 90 22" fill="none" stroke="#caa56a" stroke-width="2"/>${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => { const t = i / 8, x = 10 + 80 * t, y = 22 + 4 * 0 + (-(4 * 70) * (t - .5) * (t - .5) + 70) * 1; return `<circle cx="${x.toFixed(1)}" cy="${(y * .86 + 6).toFixed(1)}" r="${i === 4 ? 11 : 9.2}" fill="url(#dgPearl)" stroke="#a89a8a" stroke-width=".8"/>`; }).join("")}<polygon points="50,76 58,86 50,98 42,86" fill="url(#dgg0)" stroke="#5a0014" stroke-width="2"/></svg>`,
+  7: `<svg viewBox="0 0 100 100"><path d="M50 8 q-6 0-6 6 v8 h12 v-8 q0-6-6-6z" fill="url(#dgGold)" stroke="#7a4a00" stroke-width="2"/><path d="M22 20 q-14 6-14 30" fill="none" stroke="#c99a1b" stroke-width="3" opacity=".0"/><circle cx="50" cy="58" r="36" fill="url(#dgGold)" stroke="#7a4a00" stroke-width="3"/><circle cx="50" cy="58" r="29" fill="#fffbe9" stroke="#b9852a" stroke-width="2"/>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(i => { const a = i * Math.PI / 6; return `<line x1="${(50 + 24 * Math.sin(a)).toFixed(1)}" y1="${(58 - 24 * Math.cos(a)).toFixed(1)}" x2="${(50 + (i % 3 ? 27 : 22) * Math.sin(a)).toFixed(1)}" y2="${(58 - (i % 3 ? 27 : 22) * Math.cos(a)).toFixed(1)}" stroke="#3a2a10" stroke-width="${i % 3 ? 1.5 : 2.6}"/>`; }).join("")}<line x1="50" y1="58" x2="50" y2="40" stroke="#3a2a10" stroke-width="3" stroke-linecap="round"/><line x1="50" y1="58" x2="64" y2="64" stroke="#a3102f" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="58" r="3.4" fill="#3a2a10"/><ellipse cx="36" cy="40" rx="10" ry="5" fill="#fff" opacity=".45" transform="rotate(-35 36 40)"/></svg>`,
+  8: `<svg viewBox="0 0 100 100"><defs><linearGradient id="dgDia" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#9fe8ff"/><stop offset="1" stop-color="#3a8fd0"/></linearGradient></defs><polygon points="26,16 74,16 96,40 50,94 4,40" fill="url(#dgDia)" stroke="#1d5f93" stroke-width="3" stroke-linejoin="round"/><polygon points="26,16 38,40 4,40" fill="#fff" opacity=".55"/><polygon points="74,16 96,40 62,40" fill="#fff" opacity=".2"/><polygon points="26,16 74,16 62,40 38,40" fill="#fff" opacity=".7"/><polygon points="4,40 38,40 50,94" fill="#4aa3dd" opacity=".35"/><polygon points="96,40 62,40 50,94" fill="#1d5f93" opacity=".35"/><polygon points="38,40 62,40 50,94" fill="#bfeeff" opacity=".4"/><path d="M80 6 l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#fff"/></svg>`,
+  9: `<svg viewBox="0 0 100 100"><path d="M30 18 q20-12 40 0 l-5 14 h-30z" fill="#7a2a9c" stroke="#34105f" stroke-width="3" stroke-linejoin="round"/><path d="M33 30 q-26 22-22 50 q4 14 39 14 t39-14 q4-28-22-50z" fill="url(#dgPouch)" stroke="#34105f" stroke-width="3" stroke-linejoin="round"/><path d="M33 30 q17 8 34 0" fill="none" stroke="url(#dgGold)" stroke-width="6" stroke-linecap="round"/><polygon points="40,54 60,54 68,64 50,84 32,64" fill="url(#dgg2)" stroke="#04431f" stroke-width="2.5" stroke-linejoin="round"/><polygon points="40,54 50,64 32,64" fill="#fff" opacity=".4"/><path d="M24 62 q-4 10 2 20" stroke="#fff" stroke-width="3" fill="none" opacity=".35" stroke-linecap="round"/></svg>`,
+  10: `<svg viewBox="0 0 100 100"><path d="M10 48 q0-30 40-30 t40 30z" fill="#7a3a12" stroke="#2e1405" stroke-width="3" stroke-linejoin="round"/><rect x="10" y="46" width="80" height="42" rx="5" fill="#8d4a1a" stroke="#2e1405" stroke-width="3"/><path d="M10 52 h80" stroke="#2e1405" stroke-width="3"/><rect x="26" y="20" width="9" height="68" fill="url(#dgGold)" stroke="#7a4a00" stroke-width="2" opacity=".0"/><rect x="22" y="46" width="10" height="42" fill="url(#dgGold)" stroke="#7a4a00" stroke-width="2"/><rect x="68" y="46" width="10" height="42" fill="url(#dgGold)" stroke="#7a4a00" stroke-width="2"/><path d="M22 30 q28-16 56 0" fill="none" stroke="url(#dgGold)" stroke-width="7"/><rect x="42" y="42" width="16" height="20" rx="4" fill="url(#dgGold)" stroke="#7a4a00" stroke-width="2.5"/><circle cx="50" cy="50" r="3" fill="#2e1405"/><rect x="48.5" y="51" width="3" height="7" fill="#2e1405"/><circle cx="30" cy="14" r="5" fill="url(#dgGold)" stroke="#7a4a00" stroke-width="1.5"/><circle cx="70" cy="16" r="4.5" fill="url(#dgGold)" stroke="#7a4a00" stroke-width="1.5"/></svg>`,
+  11: "",
+  S: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="url(#dgGold)" stroke="#7a4a00" stroke-width="4"/><circle cx="50" cy="50" r="35" fill="#0d6b3a" stroke="#ffe9a0" stroke-width="3"/><polygon points="50,18 58,40 82,40 63,54 70,78 50,64 30,78 37,54 18,40 42,40" fill="url(#dgGold)" stroke="#7a4a00" stroke-width="2" stroke-linejoin="round"/><ellipse cx="34" cy="26" rx="10" ry="5" fill="#fff" opacity=".5" transform="rotate(-35 34 26)"/></svg>`,
+  R: `<svg viewBox="0 0 100 100"><g fill="none" stroke-width="7" stroke-linecap="round">${["#ff3b3b", "#ff9f1c", "#ffe14d", "#3ddc6a", "#38a8ff", "#9b5cff"].map((c, i) => `<path d="M${8 + i * 4.5} 74 a${42 - i * 4.5} ${42 - i * 4.5} 0 0 1 ${2 * (42 - i * 4.5)} 0" stroke="${c}"/>`).join("")}</g><g fill="#fff" stroke="#b5c7e8" stroke-width="1.5"><ellipse cx="18" cy="78" rx="16" ry="9"/><ellipse cx="30" cy="74" rx="12" ry="8"/><ellipse cx="82" cy="78" rx="16" ry="9"/><ellipse cx="70" cy="74" rx="12" ry="8"/></g></svg>`,
+};
+// Dadı: original cartoon (older woman, round glasses, tied-back bun, sly smile)
+function dgDadiFace(big) {
+  return `<svg viewBox="0 0 100 100"><circle cx="50" cy="16" r="13" fill="#d9d9e6" stroke="#8d8da6" stroke-width="2"/><path d="M40 12 q10-6 20 0" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/><path d="M18 52 q-4-34 32-36 t32 36 q0 10-6 18 q-6 14-26 14 t-26-14 q-6-8-6-18z" fill="#e8b690" stroke="#7a4a2a" stroke-width="2.5"/><path d="M16 50 q2-30 34-32 t34 32 q-6-16-34-18 t-34 18z" fill="#cfcfe0" stroke="#8d8da6" stroke-width="2"/><circle cx="35" cy="52" r="13" fill="#fff" fill-opacity=".5" stroke="#c9961a" stroke-width="3.2"/><circle cx="65" cy="52" r="13" fill="#fff" fill-opacity=".5" stroke="#c9961a" stroke-width="3.2"/><path d="M48 51 q2-3 4 0" stroke="#c9961a" stroke-width="3" fill="none"/><circle cx="37" cy="53" r="4" fill="#3a2410"/><circle cx="67" cy="53" r="4" fill="#3a2410"/><circle cx="38.4" cy="51.6" r="1.4" fill="#fff"/><circle cx="68.4" cy="51.6" r="1.4" fill="#fff"/><path d="M24 40 q10-8 20-2" stroke="#8d8da6" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M56 36 q12-8 20 2" stroke="#8d8da6" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M50 56 q-3 8 2 9" stroke="#b9805a" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M38 72 q14 10 28-2" stroke="#7a2a2a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M63 69 q4 0 5-4" stroke="#7a2a2a" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="26" cy="66" r="5" fill="#ff8f8f" opacity=".35"/><circle cx="76" cy="66" r="5" fill="#ff8f8f" opacity=".35"/>${big ? "" : ""}</svg>`;
+}
+DGSYM[11] = `<div class="dgfaceSym">${dgDadiFace()}</div>`;
+function dgSym(s) {
+  if (typeof s === "number" && s < 5) return dgGem(s);
+  return DGSYM[s] || "";
+}
+// shared gradients for the symbol SVGs
+if (!document.getElementById("dgDefs")) document.body.insertAdjacentHTML("beforeend", `<svg id="dgDefs" width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="dgGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2a8"/><stop offset=".45" stop-color="#f4b82e"/><stop offset="1" stop-color="#a86a06"/></linearGradient>
+<radialGradient id="dgPearl" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#ece6dc"/><stop offset="1" stop-color="#b9b0a4"/></radialGradient>
+<linearGradient id="dgPouch" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4458f"/><stop offset="1" stop-color="#5a1650"/></linearGradient>
+${DGC.map((c, i) => `<linearGradient id="dgg${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".55" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient>`).join("")}
+</defs></svg>`);
+
+const DGK = "dg";
+let dgCtx = { gold: null, cfg: null };
+function dgCellHtml(x, gold, extra) {
+  return `<div class="dgc${gold ? " gold" : ""}${extra || ""}"><div class="dgsym s-${x.s}">${dgSym(x.s)}</div></div>`;
+}
+function dgRender(grid, gold, fall) {
+  const G = $(DGK + "Grid"); let h = "";
+  for (let r = 0; r < DG.ROWS; r++) for (let c = 0; c < DG.COLS; c++) {
+    const fl = fall && fall[c] > r;
+    h += dgCellHtml(grid[c][r], gold && gold[c][r], fl ? " fallin" : "");
+  }
+  G.innerHTML = h;
+  if (fall) [...G.children].forEach((e, i) => { const c = i % DG.COLS, r = Math.floor(i / DG.COLS); if (fall[c] > r) { e.style.setProperty("--fall", fall[c]); e.style.setProperty("--dl", (c * 40) + "ms"); } });
+  dgMeter(gold);
+}
+function dgMeter(gold) { const n = gold ? dgGoldCount(gold) : 0, e = $("dgMeter"); if (e) e.innerHTML = `<small>${dgt().gold}</small> <b>${n}</b>/30`; }
+const dgEl = (c, r) => $(DGK + "Grid").children[r * DG.COLS + c];
+const dgFmtX = v => (v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1).replace(/\.0$/, "") : v.toFixed(2).replace(/0$/, "").replace(/\.0$/, "")) + "×";
+function dgMood(m, ms) { const w = $("dgWrap"); if (!w) return; w.dataset.mood = m; clearTimeout(dgMood.t); if (ms) dgMood.t = setTimeout(() => { w.dataset.mood = "idle"; }, ms); }
+function dgWinText(bet, acc) { const e = $(DGK + "Win"); e.textContent = acc > 0 ? `${dgt().win} ${fmt(r2(bet * acc))}` : ""; if (acc > 0) anim(e, "pop"); }
+async function dgSpinAnim(spin, bet, sp0, acc0, fs) {
+  const cfg = NS.dadi, sp = sp0 * DGL.speed, w = (ms) => wait(ms * sp);
+  let gold = spin.steps[0].gold; let acc = acc0;
+  dgMood(fs ? "bonus" : "spin");
+  await dropSpin($(DGK + "Grid"), DG.COLS, () => dgRender(spin.steps[0].grid, gold), sp);
+  for (let i = 1; i < spin.steps.length; i++) {
+    const s = spin.steps[i];
+    if (s.type === "win") {
+      s.clusters.forEach(cl => cl.cells.forEach(([c, r]) => dgEl(c, r).classList.add("win")));
+      s.newGold.forEach(([c, r]) => dgEl(c, r).classList.add("gold", "newgold"));
+      acc += s.pay; dgWinText(bet, acc); dgMeter(s.gold); dgMood("win", 1400);
+      const cl0 = s.clusters.reduce((a, b) => (b.pay > a.pay ? b : a), s.clusters[0]);
+      const mid = cl0.cells[Math.floor(cl0.cells.length / 2)], el = dgEl(mid[0], mid[1]);
+      el.insertAdjacentHTML("beforeend", `<span class="dgamt">${dgFmtX(s.pay)}</span>`);
+      try { ngTone(520 + i * 90, 900 + i * 90, .18, "triangle", .05); } catch (e) {}
+      await w(820);
+      const rm = new Set(s.removeTypes);
+      s.grid.forEach((col, c) => col.forEach((x, r) => { if (rm.has(x.s)) { const e = dgEl(c, r); e.classList.remove("win"); e.classList.add("pop"); } }));
+      await w(300);
+    } else if (s.type === "fall") {
+      const prev = spin.steps[i - 1], rm = new Set(prev.removeTypes), fall = prev.grid.map(col => col.filter(x => rm.has(x.s)).length);
+      dgRender(s.grid, s.gold, fall); await w(520);
+    }
+  }
+  if (spin.rainbow) {
+    const rbn = spin.steps[spin.steps.length - 1].grid.flat().length ? spin.grid : spin.grid;
+    spin.grid.forEach((col, c) => col.forEach((x, r) => { if (x.s === "R") dgEl(c, r).classList.add("win", "rb"); }));
+    dgMood("rainbow"); try { ngTone(300, 1200, .5, "sine", .05); } catch (e) {}
+    await nsBig(cfg, dgt().rb, 900 * sp, "46px");
+    for (const roll of spin.rainbow.rolls) {
+      const chips = [];
+      for (const p of roll.cells) {
+        const e = dgEl(p.c, p.r); e.classList.add("rev");
+        const lab = p.t === "clover" ? `🍀 ×${p.v}` : p.t === "pot" ? `🍯` : dgFmtX(p.v);
+        e.insertAdjacentHTML("beforeend", `<span class="dgprize t-${p.t}">${lab}</span>`); chips.push([p, e.lastElementChild]);
+        try { ngTone(700 + Math.random() * 300, 1100, .08, "triangle", .035); } catch (e2) {}
+        await w(p.t === "gold" || p.t === "pot" ? 260 : 110);
+      }
+      await w(400);
+      for (const [p, ch] of chips) if (p.t !== "clover" && p.mult > 1 && p.t !== "pot") { ch.textContent = dgFmtX(p.final); ch.classList.add("boost"); }
+      const pots = chips.filter(([p]) => p.t === "pot");
+      if (chips.some(([p]) => p.t === "clover")) await w(450);
+      for (const [p, ch] of pots) { ch.textContent = "🍯 " + dgFmtX(p.final); ch.classList.add("boost"); await w(350); }
+      acc += roll.total; dgWinText(bet, acc); dgMood("win", 1400);
+      await w(700);
+      [...$(DGK + "Grid").querySelectorAll(".dgprize")].forEach(x => x.remove());
+      [...$(DGK + "Grid").children].forEach(e => e.classList.remove("rev"));
+    }
+    $(DGK + "Grid").querySelectorAll(".rb").forEach(e => e.classList.remove("win", "rb"));
+  }
+  // end of spin: golden squares are cleared (base) or kept (free spins, depending on the level)
+  dgMeter(fs ? spin.goldKept : null);
+  [...$(DGK + "Grid").children].forEach((e, i) => { const c = i % DG.COLS, r = Math.floor(i / DG.COLS); const keep = fs && spin.goldKept && spin.goldKept[c][r]; e.classList.toggle("gold", !!keep); e.classList.remove("newgold", "win"); });
+  dgWinText(bet, acc0 + spin.win);
+  if (spin.capped) { await nsBig(cfg, dgt().maxwin, 1500 * sp, "40px"); }
+  dgMood("idle");
+}
+// ------- history -------
+const dgHistLoad = () => { try { return JSON.parse(localStorage.getItem("luckyDadiHist") || "[]"); } catch (e) { return []; } };
+let dgRoundNo = +(localStorage.getItem("luckyDadiRound") || 0);
+function dgRecord(R, bet, buy, startBal) {
+  const stats = { casc: 0, sq: 0, rb: 0 };
+  [R.base].concat(R.fs || []).forEach(sp => { if (!sp) return; stats.casc += sp.steps.filter(s => s.type === "win").length; stats.sq += sp.steps.reduce((a, s) => a + (s.newGold ? s.newGold.length : 0), 0); stats.rb += sp.rainbow ? sp.rainbow.n : 0; });
+  const baseW = R.base ? R.base.cascWin : 0, rbW = (R.base ? R.base.rwin : 0), fsW = (R.fs || []).reduce((a, s) => a + s.win, 0);
+  const cost = buy ? r2(bet * cfgDadi().C.BUY) : bet, tot = r2(bet * R.total);
+  dgRoundNo++; localStorage.setItem("luckyDadiRound", dgRoundNo);
+  const h = dgHistLoad(); h.unshift({ n: dgRoundNo, t: Date.now(), bet, sb: r2(startBal), base: r2(bet * baseW), rb: r2(bet * rbW), bonus: r2(bet * fsW), tot, net: r2(tot - cost), eb: r2(startBal - cost + tot), casc: stats.casc, sq: stats.sq, rbs: stats.rb, lvl: R.bonus || 0, buy: !!buy, max: !!R.capped });
+  localStorage.setItem("luckyDadiHist", JSON.stringify(h.slice(0, 100)));
+}
+const cfgDadi = () => NS.dadi;
+function dgModal(html, cls) {
+  const m = document.createElement("div"); m.className = "dgmodal"; m.innerHTML = `<div class="dgbox ${cls || ""}"><button class="dgx">${dgt().close}</button>${html}</div>`;
+  m.onclick = e => { if (e.target === m || e.target.classList.contains("dgx")) m.remove(); }; document.body.append(m);
+}
+function dgShowRules() { dgModal(`<h2>${dgt().title} · ${dgt().rules}</h2>${dgt().rulesBody}`); }
+function dgShowHist() {
+  const h = dgHistLoad(), L = dgt();
+  const rows = h.map(x => `<tr class="${x.net >= 0 ? "up" : "dn"}"><td>${x.n}</td><td>${new Date(x.t).toLocaleTimeString()}</td><td>${fmt(x.bet)}</td><td>${fmt(x.sb)}</td><td>${fmt(x.base)}</td><td>${fmt(x.rb)}</td><td>${fmt(x.bonus)}</td><td><b>${fmt(x.tot)}</b></td><td>${x.net >= 0 ? "+" : ""}${fmt(x.net)}</td><td>${fmt(x.eb)}</td><td>${x.casc}</td><td>${x.sq}</td><td>${x.rbs}</td><td>${x.lvl ? (x.buy ? "★" : "") + x.lvl : "–"}</td><td>${x.max ? "✔" : ""}</td></tr>`).join("");
+  dgModal(`<h2>${L.hist}</h2>${h.length ? `<div class="dgtw"><table class="dgtab"><thead><tr><th>${L.round}</th><th>${L.time}</th><th>${L.bet}</th><th>${L.startb}</th><th>${L.base}</th><th>Rainbow</th><th>${L.bonus}</th><th>${L.total}</th><th>${L.net}</th><th>${L.endb}</th><th>${L.casc}</th><th>${L.sq}</th><th>${L.rbs}</th><th>${L.bonus}#</th><th>${L.mw}</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p>${L.none}</p>`}`, "wide");
+}
+// ------- game registration -------
+const DG_BUY = 16;
+nsMake({
+  id: "dadi", k: DGK, title: `<span id="dgTitle">DADI GAMBIT</span>`, cls: "dgwrap", cols: DG.COLS, rows: DG.ROWS, C: { BUY: DG_BUY }, width: "min(600px,66vw,calc((100vh - 330px) * 1.2))",
+  round: (rng, buy) => {
+    const bet = r2(parseFloat($("bet").value)) || 0, R = dgRound(rng, buy, { level: 3 }); const startBal = S.bal + (buy ? r2(bet * DG_BUY) : bet);
+    try { dgRecord(R, bet, buy, startBal); } catch (e) { }
+    cfgDadi().lvl = R.bonus; return R;
+  },
+  icon: s => dgSym(s), cell: x => dgCellHtml(x, false), idle: () => Array.from({ length: DG.COLS }, () => Array.from({ length: DG.ROWS }, () => dgCell(rand, false))),
+  spinAnim: (sp_, bet, sp, acc, fs) => dgSpinAnim(sp_, bet, sp, acc, fs), buyBg: "linear-gradient(135deg,#f5c542,#7a2a9c)", buyIcon: "👵", buyName: "Luck of the Dadı",
+  get fsTitle() { const l = cfgDadi().lvl || 3; return dgt()["b" + l]; }, fsInfo: (i, fs) => dgt().fsi(i + 1, fs.length, dgGoldCount(fs[i].steps[0].gold)), infoIdle: "Super Cascades · golden squares · rainbows",
+  desc: "6×5 cluster pays (5+, up, down, left, right) · Super Cascades · golden squares · rainbow coins, clovers and pots · 3/4/5 scatters = 3 free-spin bonuses · max win 10,000×",
+});
+{
+  const wrap = $("dgWrap"), bar = wrap.querySelector(".hxbar");
+  const grid = wrap.querySelector(".hxgridwrap");
+  grid.insertAdjacentHTML("beforebegin", `<div class="dgtools"><span class="dgmeter" id="dgMeter"></span><span class="dgsp"></span><button id="dgBRules"></button><button id="dgBHist"></button><button id="dgBSpeed"></button><button id="dgBLang"></button></div>`);
+  wrap.insertAdjacentHTML("afterbegin", `<div class="dgchar" id="dgChar">${dgDadiFace()}<div class="dgbag">💰</div></div>`);
+  const upd = () => { $("dgBRules").textContent = "📖 " + dgt().rules; $("dgBHist").textContent = "🕘 " + dgt().hist; $("dgBSpeed").textContent = "⏩ " + ["", "1×", "2×", "", "4×"][Math.round(1 / DGL.speed)] || "1×"; $("dgBLang").textContent = DGL.lang === "en" ? "🇬🇧 EN" : "🇹🇷 TR"; $("dgBSpeed").textContent = "⏩ " + (1 / DGL.speed) + "×"; bar.firstElementChild.innerHTML = dgt().idle; dgMeter(null); };
+  $("dgBRules").onclick = dgShowRules; $("dgBHist").onclick = dgShowHist;
+  $("dgBSpeed").onclick = () => { DGL.speed = DGL.speed === 1 ? .5 : DGL.speed === .5 ? .25 : 1; localStorage.setItem("luckyDadiSpeed", DGL.speed); upd(); };
+  $("dgBLang").onclick = () => { DGL.lang = DGL.lang === "en" ? "tr" : "en"; localStorage.setItem("luckyDadiLang", DGL.lang); upd(); };
+  upd(); wrap.dataset.mood = "idle";
+}
+{ // lobby tile + nav
+  const tile = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1670"/><stop offset=".6" stop-color="#b24a8c"/><stop offset="1" stop-color="#ffb066"/></linearGradient><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2a8"/><stop offset=".5" stop-color="#f4b82e"/><stop offset="1" stop-color="#a86a06"/></linearGradient></defs><rect width="300" height="400" fill="url(#a)"/><g fill="#1b0a3a" opacity=".85"><path d="M150 120 l8 120 h-16z M138 240 h24 l14 90 h-52z"/><rect x="0" y="330" width="300" height="70"/></g>${[[40, 90], [250, 70], [90, 40], [220, 140], [60, 170]].map(p => `<path d="M${p[0]} ${p[1]} l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#fff" opacity=".8"/>`).join("")}<g transform="translate(60 120) scale(1.8)"><circle cx="50" cy="16" r="13" fill="#d9d9e6" stroke="#8d8da6" stroke-width="2"/><path d="M18 52 q-4-34 32-36 t32 36 q0 10-6 18 q-6 14-26 14 t-26-14 q-6-8-6-18z" fill="#e8b690" stroke="#7a4a2a" stroke-width="2.5"/><path d="M16 50 q2-30 34-32 t34 32 q-6-16-34-18 t-34 18z" fill="#cfcfe0" stroke="#8d8da6" stroke-width="2"/><circle cx="35" cy="52" r="13" fill="#fff" fill-opacity=".5" stroke="#c9961a" stroke-width="3.2"/><circle cx="65" cy="52" r="13" fill="#fff" fill-opacity=".5" stroke="#c9961a" stroke-width="3.2"/><circle cx="37" cy="53" r="4" fill="#3a2410"/><circle cx="67" cy="53" r="4" fill="#3a2410"/><path d="M24 40 q10-8 20-2 M56 36 q12-8 20 2" stroke="#8d8da6" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M38 72 q14 10 28-2" stroke="#7a2a2a" stroke-width="3" fill="none" stroke-linecap="round"/></g><g transform="translate(40 300)"><polygon points="28,14 72,14 94,40 50,92 6,40" fill="#6db6ff" stroke="#062a73" stroke-width="3" transform="scale(.5)"/><polygon points="28,14 72,14 94,40 50,92 6,40" fill="#ff6b86" stroke="#5a0014" stroke-width="3" transform="translate(70 0) scale(.5)"/><polygon points="28,14 72,14 94,40 50,92 6,40" fill="#ffe066" stroke="#7a4a00" stroke-width="3" transform="translate(140 0) scale(.5)"/></g></svg>`;
+  NGI.t_dadi = "data:image/svg+xml;utf8," + encodeURIComponent(tile);
+  ngNav("dadi", "Dadı Gambit", '<path d="M12 2l3 6 6 1-4.5 4.5L18 20l-6-3-6 3 1.5-6.5L3 9l6-1z"/>', "slots");
+  ngTile("dadi", "Dadı Gambit", "linear-gradient(165deg,#3a1670,#b24a8c)", "", "slots");
+}
 
 // ---------- Mines Autobet: rounds, tiles per round (random or chosen), bet change on win/loss, stop on profit/loss ----------
 (() => {
