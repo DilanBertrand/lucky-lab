@@ -5609,6 +5609,69 @@ aside.aside2 .logo { display:none; }
 @media (max-width:900px) { .dgrail, .dgrail .dgbuys { gap:14px; } .dgrail { transform:none; } }
 @media (max-width:900px) { .dgrail { gap:10px; padding:8px 4px 52px; } .dgrail .dgbuys { gap:10px; } .dgrail .dgbuy, .dgrail .dgsw { width:62px; height:62px; } .dgrail .dgbuy .ic svg { width:30px; height:30px; } .dgrail .dgsw .dgat b::after { font-size:16px; }
   .dgrail .dgbuy .tx, .dgrail .dgsw .dgat small { width:78px; font-size:9px; } .dgrail .dgbuy .tx b { display:none; } }
+/* ===== Medallions v2: ornate metal bezels, sprite icons, plaques ===== */
+.dgrail { width:120px; }
+.dgrail .dgbuy, .dgrail .dgsw { width:88px; height:88px;
+  background:conic-gradient(from 20deg,#fff6bf,#c58a12 12%,#ffe27a 24%,#7a4a0c 38%,#fff0a0 50%,#b57a12 62%,#ffe58a 76%,#7a4a0c 88%,#fff6bf) !important;
+  box-shadow:0 0 0 2px #3a1c04, 0 8px 16px rgba(0,0,0,.7), 0 0 18px var(--g,rgba(255,200,60,.5)) !important; animation:dgMedGlow 3s ease-in-out infinite; }
+@keyframes dgMedGlow { 50% { box-shadow:0 0 0 2px #3a1c04, 0 8px 16px rgba(0,0,0,.7), 0 0 30px 4px var(--g,rgba(255,200,60,.8)); } }
+/* face */
+.dgrail .dgbuy::before, .dgrail .dgsw::before { content:""; position:absolute; inset:9px; height:auto; border-radius:50%; background:var(--face); z-index:0;
+  box-shadow:inset 0 0 0 2px rgba(60,25,0,.8), inset 0 -12px 20px rgba(0,0,0,.45), inset 0 10px 16px rgba(255,255,255,.35), inset 0 0 26px var(--g); }
+/* rotating shine over bezel */
+.dgrail .dgbuy::after, .dgrail .dgsw::after { content:""; position:absolute; inset:0; border-radius:50%; box-shadow:none; opacity:1; animation:dgMedSpin 4.5s linear infinite; pointer-events:none; z-index:3;
+  background:conic-gradient(from 0deg,transparent 0 70%,rgba(255,255,255,.95) 76%,transparent 82% 100%);
+  -webkit-mask:radial-gradient(circle,transparent 0 56%,#000 58% 100%); mask:radial-gradient(circle,transparent 0 56%,#000 58% 100%); }
+@keyframes dgMedSpin { to { transform:rotate(360deg); } }
+.dgrail .dgbuy.t3 { --g:rgba(70,240,130,.75); --face:radial-gradient(circle at 50% 28%,#9bffb8,#25b25f 50%,#0a5a2c 100%); }
+.dgrail .dgbuy.t4 { --g:rgba(255,200,60,.85); --face:radial-gradient(circle at 50% 28%,#fff0a0,#f0b520 50%,#8a5205 100%); }
+.dgrail .dgbuy.t5 { --g:rgba(255,100,240,.8); --face:radial-gradient(circle at 50% 28%,#ffb0f5,#c42ad6 50%,#46107f 100%); }
+.dgrail .dgbuy.t3, .dgrail .dgbuy.t4, .dgrail .dgbuy.t5 { background:conic-gradient(from 20deg,#fff6bf,#c58a12 12%,#ffe27a 24%,#7a4a0c 38%,#fff0a0 50%,#b57a12 62%,#ffe58a 76%,#7a4a0c 88%,#fff6bf) !important; }
+/* sprite icon */
+.dgrail .dgbuy .ic { position:relative; z-index:2; width:62px; height:62px; filter:drop-shadow(0 3px 3px rgba(0,0,0,.6)) drop-shadow(0 0 8px var(--g)) !important; transition:transform .25s cubic-bezier(.3,1.6,.5,1); animation:dgIcBob 3s ease-in-out infinite; }
+@keyframes dgIcBob { 50% { transform:translateY(-2px) scale(1.04); } }
+.dgrail .dgbuy .ic .dgspr { width:100%; height:100%; }
+.dgrail .dgbuy:hover .ic { transform:scale(1.18) rotate(-6deg); }
+/* gem studs */
+.dgrail .dgg { position:absolute; z-index:4; width:11px; height:11px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff,#ff4a6a 40%,#7a0a22); box-shadow:0 0 0 1.5px #5a310a, 0 0 6px rgba(255,80,110,.9); pointer-events:none; }
+.dgrail .dgg.t { left:50%; top:-3px; margin-left:-5.5px; width:14px; height:14px; margin-left:-7px; border-radius:30% 30% 50% 50%; transform:rotate(45deg) scale(.9); background:radial-gradient(circle at 35% 30%,#fff,#6ad8ff 40%,#0a4a8a); box-shadow:0 0 0 1.5px #5a310a, 0 0 8px rgba(100,220,255,.9); }
+.dgrail .dgg.l { left:5px; top:50%; margin-top:-5px; } .dgrail .dgg.r { right:5px; top:50%; margin-top:-5px; }
+/* hover / press */
+.dgrail .dgbuy:hover, .dgrail .dgsw:hover { transform:translateY(-5px) scale(1.14); filter:brightness(1.18) saturate(1.15); }
+.dgrail .dgbuy:active, .dgrail .dgsw:active { transform:translateY(2px) scale(.9); filter:brightness(.9); transition-duration:.06s; }
+/* plaque */
+.dgrail .dgbuy .tx { top:calc(100% + 9px); width:128px; padding:0; border:0; background:none; box-shadow:none; gap:0; z-index:5; }
+.dgrail .dgbuy .tx b { display:block !important; position:relative; width:100%; padding:3px 8px; font-size:10.5px; letter-spacing:.04em; color:#3a1c00; text-shadow:0 1px 0 rgba(255,255,255,.55); background:linear-gradient(180deg,#fff0a8,#e0a42a 55%,#a8700f);
+  clip-path:polygon(0 0,100% 0,calc(100% - 7px) 50%,100% 100%,0 100%,7px 50%); border-radius:2px; box-shadow:0 2px 4px rgba(0,0,0,.5); }
+.dgrail .dgbuy .tx small { display:flex; align-items:center; justify-content:center; gap:4px; flex-wrap:wrap; margin-top:3px; padding:3px 6px; font-size:10px; font-weight:800; color:#fff; background:rgba(20,5,44,.92); border:1px solid #d9a02a; border-radius:8px; }
+.dgrail .dgbuy .tx u { padding:1px 7px; border-radius:99px; color:#3a1c00; background:linear-gradient(180deg,#fff4b0,#f0b520); box-shadow:0 1px 3px rgba(0,0,0,.5), inset 0 1px 0 #fff; font-weight:900; font-size:11px; }
+/* bet more toggle */
+.dgrail .dgsw { --g:rgba(150,110,255,.55); --face:radial-gradient(circle at 50% 28%,#7a5aa8,#35185f 55%,#14052e 100%);
+  background:conic-gradient(from 20deg,#f0eaff,#8f7ab8 12%,#e6dcff 24%,#4a3a70 38%,#f0eaff 50%,#8f7ab8 62%,#e6dcff 76%,#4a3a70 88%,#f0eaff) !important; filter:saturate(.8); }
+.dgrail .dgsw .dgat b::after { z-index:2; font-size:22px; color:#cfc4ec; text-shadow:0 2px 0 #1a0838; } .dgrail .dgsw .dgat b { z-index:2; }
+.dgrail .dgsw .dgat small { top:calc(100% + 9px); width:128px; border:1px solid #9a86c8; background:rgba(20,5,44,.92); }
+.dgrail .dgsw .dgat small::before { content:"OFF · "; font-weight:900; color:#b9a8e6; }
+.dgrail .dgsw .dgrays { position:absolute; inset:9px; border-radius:50%; z-index:1; opacity:0; background:repeating-conic-gradient(rgba(255,255,255,.55) 0 8deg,transparent 8deg 24deg); -webkit-mask:radial-gradient(circle,#000 20%,transparent 75%); mask:radial-gradient(circle,#000 20%,transparent 75%); animation:dgMedSpin 6s linear infinite; pointer-events:none; }
+.dgrail .dgsw:has(input:checked) { --g:rgba(60,255,150,.95); --face:radial-gradient(circle at 50% 28%,#b0ffc8,#22b85f 52%,#07522a 100%); filter:saturate(1.2);
+  background:conic-gradient(from 20deg,#fff6bf,#c58a12 12%,#ffe27a 24%,#7a4a0c 38%,#fff0a0 50%,#b57a12 62%,#ffe58a 76%,#7a4a0c 88%,#fff6bf) !important; }
+.dgrail .dgsw:has(input:checked) .dgrays { opacity:.75; } .dgrail .dgsw:has(input:checked) .dgat b::after { color:#fff; text-shadow:0 2px 0 #06431f, 0 0 12px #aaffd0; }
+.dgrail .dgsw:has(input:checked) .dgat small { border-color:#ffd84d; } .dgrail .dgsw:has(input:checked) .dgat small::before { content:"ON · "; color:#5dff9a; }
+.dgrail, .dgrail .dgbuys { gap:70px; } .dgrail { transform:translateY(-50%); }
+@media (max-width:1250px) and (min-width:901px) { .dgrail { width:80px; } .dgrail, .dgrail .dgbuys { gap:62px; } .dgrail .dgbuy, .dgrail .dgsw { width:66px; height:66px; } .dgrail .dgbuy::before, .dgrail .dgsw::before { inset:7px; } .dgrail .dgbuy .ic { width:44px; height:44px; } .dgrail .dgsw .dgat b::after { font-size:16px; } .dgrail .dgbuy .tx, .dgrail .dgsw .dgat small { width:92px; } .dgrail .dgbuy .tx b { font-size:9px; padding:2px 5px; } .dgrail .dgbuy .tx small, .dgrail .dgsw .dgat small { font-size:9px; } .dgrail .dgg { transform:scale(.8); } }
+@media (max-width:900px) { .dgrail { width:auto; transform:none; } .dgrail, .dgrail .dgbuys { gap:12px; } .dgrail .dgbuy, .dgrail .dgsw { width:64px; height:64px; } .dgrail .dgbuy::before, .dgrail .dgsw::before { inset:6px; } .dgrail .dgbuy .ic { width:42px; height:42px; } .dgrail .dgsw .dgat b::after { font-size:15px; }
+  .dgrail .dgbuy .tx, .dgrail .dgsw .dgat small { width:80px; } .dgrail .dgbuy .tx b { display:none !important; } .dgrail .dgbuy .tx small, .dgrail .dgsw .dgat small { font-size:9px; } }
+@media (prefers-reduced-motion:reduce) { .dgrail * , .dgrail *::after, .dgrail .dgbuy, .dgrail .dgsw { animation:none !important; } }
+.dgrail .dgbuy, .dgrail .dgsw { width:80px; height:80px; }
+.dgrail, .dgrail .dgbuys { gap:74px; }
+.dgrail .dgsw .dgat b::after { font-size:18px; }
+.dgrail .dgg.l { left:3px; } .dgrail .dgg.r { right:3px; } .dgrail .dgg { width:9px; height:9px; margin-top:-4.5px; }
+@media (max-width:1250px) and (min-width:901px) { .dgrail, .dgrail .dgbuys { gap:62px; } .dgrail .dgbuy, .dgrail .dgsw { width:62px; height:62px; } }
+@media (max-width:900px) { .dgrail, .dgrail .dgbuys { gap:12px; } .dgrail .dgbuy, .dgrail .dgsw { width:64px; height:64px; } }
+.dgrail .dgbuy, .dgrail .dgsw { background-image:repeating-conic-gradient(rgba(60,25,0,.5) 0 1.4deg,transparent 1.4deg 7.5deg), conic-gradient(from 20deg,#fff6bf,#c58a12 12%,#ffe27a 24%,#7a4a0c 38%,#fff0a0 50%,#b57a12 62%,#ffe58a 76%,#7a4a0c 88%,#fff6bf) !important; }
+.dgrail .dgsw:not(:has(input:checked)) { background-image:repeating-conic-gradient(rgba(30,10,70,.5) 0 1.4deg,transparent 1.4deg 7.5deg), conic-gradient(from 20deg,#f0eaff,#8f7ab8 12%,#e6dcff 24%,#4a3a70 38%,#f0eaff 50%,#8f7ab8 62%,#e6dcff 76%,#4a3a70 88%,#f0eaff) !important; }
+.dgrail .dgbuy .ic { width:70px; height:70px; }
+@media (max-width:1250px) and (min-width:901px) { .dgrail .dgbuy .ic { width:50px; height:50px; } }
+@media (max-width:900px) { .dgrail .dgbuy .ic { width:48px; height:48px; } }
 
 </style>
 <script>
@@ -9380,6 +9443,19 @@ FIT_MAX.dadi = 2.4;
     for (let i = 0; i < 4; i++) { f.style.zoom = z; f.style.width = (W / z) + "px"; z = Math.max(.6, Math.min(2.4, (H / f.getBoundingClientRect().height) * z)); }
     f.style.zoom = z; f.style.width = (W / z) + "px";
   };
+}
+// medallion icons: illustrated sprites + gem studs
+{
+  const ICON = { 3: "B7", 4: "B6", 5: "B3" };
+  const dress = () => {
+    document.querySelectorAll(".dgrail .dgbuy").forEach(el => {
+      const sm = el.querySelector(".tx small"); if (sm && sm.firstChild && sm.firstChild.nodeType === 3 && / · $/.test(sm.firstChild.nodeValue)) sm.firstChild.nodeValue = sm.firstChild.nodeValue.replace(/ · $/, ""); const ic = el.querySelector(".ic"); if (ic && !ic.querySelector(".dgspr")) ic.innerHTML = dgSpr(ICON[el.dataset.t]);
+      if (!el.querySelector(".dgg")) el.insertAdjacentHTML("afterbegin", '<i class="dgg t"></i><i class="dgg l"></i><i class="dgg r"></i>');
+    });
+    const sw = document.querySelector(".dgrail .dgsw"); if (sw && !sw.querySelector(".dgg")) sw.insertAdjacentHTML("afterbegin", '<i class="dgg t"></i><i class="dgg l"></i><i class="dgg r"></i><i class="dgrays"></i>');
+  };
+  const rail = document.querySelector(".dgrail");
+  if (rail) { dress(); new MutationObserver(dress).observe(rail, { childList: true, subtree: true }); }
 }
 
 // ---------- Mines Autobet: rounds, tiles per round (random or chosen), bet change on win/loss, stop on profit/loss ----------
