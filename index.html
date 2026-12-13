@@ -5695,6 +5695,32 @@ aside.aside2 .logo { display:none; }
 .dgmulti[data-lv="2"] { box-shadow:0 6px 14px rgba(0,0,0,.6), 0 0 26px rgba(255,120,40,.9); } .dgmulti[data-lv="3"] { background:linear-gradient(180deg,#ffd0f4,#d02ad8 55%,#6a1090); box-shadow:0 6px 14px rgba(0,0,0,.6), 0 0 30px rgba(255,90,240,.95); } .dgmulti[data-lv="3"] b, .dgmulti[data-lv="3"] small { color:#fff; text-shadow:0 2px 0 #3a0a50; }
 @media (max-width:900px) { .dgmulti { top:auto; bottom:6%; right:3%; transform:scale(.8); } }
 #dgMeter .dgbar { width:72px !important; }
+/* perf pass 2: no per-gem filters, glow via cheap box-shadow, fewer layers */
+.dgsym, .dgsym.s-0, .dgsym.s-1, .dgsym.s-2, .dgsym.s-3, .dgsym.s-4, .dgsym.s-5, .dgsym.s-6, .dgsym.s-7, .dgsym.s-8, .dgsym.s-9, .dgsym.s-10, .dgsym.s-11, .dgsym.s-S, .dgsym.s-R { filter:none !important; will-change:auto !important; backface-visibility:visible !important; }
+.dgsym.s-0 { box-shadow:0 0 16px 3px rgba(255,70,100,.35); } .dgsym.s-1 { box-shadow:0 0 16px 3px rgba(70,150,255,.4); } .dgsym.s-2 { box-shadow:0 0 16px 3px rgba(60,230,130,.35); }
+.dgsym.s-3 { box-shadow:0 0 16px 3px rgba(190,110,255,.4); } .dgsym.s-4 { box-shadow:0 0 16px 3px rgba(255,210,60,.4); } .dgsym.s-8, .dgsym.s-S, .dgsym.s-R { box-shadow:0 0 18px 4px rgba(255,235,150,.4); }
+.dgsym.s-0, .dgsym.s-1, .dgsym.s-2, .dgsym.s-3, .dgsym.s-4, .dgsym.s-8, .dgsym.s-S, .dgsym.s-R { border-radius:42%; }
+#dgWrap .hxgridwrap { contain:layout paint; }
+.dgprize, .dgprize *, .dgc { filter:none; }
+/* perf pass 3 */
+.dgchar, .dgchar svg, .dgchar img { filter:none !important; }
+.dgrail .dgbuy::after, .dgrail .dgsw::after { animation:none !important; opacity:.0; transform:none; transition:opacity .2s; }
+.dgrail .dgbuy:hover::after, .dgrail .dgsw:hover::after { opacity:1; animation:dgMedSpin 1.6s linear infinite !important; }
+.dgrail .dgsw .dgrays { animation:none !important; } .dgrail .dgsw:has(input:checked) .dgrays { animation:dgMedSpin 8s linear infinite !important; }
+.dgamb i:nth-child(n+7) { display:none; }
+/* ===== Fast mode (default): cheap effects only ===== */
+#dgWrap.dgperf .dgamb, #dgWrap.dgperf .dgsweep, #dgWrap.dgperf .hxgridwrap::before, #dgWrap.dgperf .hxgridwrap::after, #dgWrap.dgperf .dgsym::after { display:none !important; }
+#dgWrap.dgperf .dgsym { box-shadow:none !important; filter:none !important; }
+#dgWrap.dgperf .dgchar { animation:none !important; }
+#dgWrap.dgperf .dgrail .dgbuy, #dgWrap.dgperf .dgrail .dgsw { box-shadow:0 0 0 2px #3a1c04, 0 5px 8px rgba(0,0,0,.6) !important; animation:none !important; }
+#dgWrap.dgperf .dgrail .dgbuy::after, #dgWrap.dgperf .dgrail .dgsw::after, #dgWrap.dgperf .dgrail .dgrays { display:none !important; }
+#dgWrap.dgperf .dgcrays { animation:none !important; }
+#dgWrap.dgperf .nsgrid { clip-path:none; overflow:hidden; border-radius:14px; }
+#dgWrap.dgperf .dgmulti, #dgWrap.dgperf .dgprize, #dgWrap.dgperf .dgct { box-shadow:none !important; filter:none !important; }
+#dgWrap.dgperf .dgc.win .dgsym { animation-duration:.5s; }
+#dgWrap.dgperf .dgshard, #dgWrap.dgperf .dgcoin { box-shadow:none !important; filter:none !important; }
+#dgWrap.dgpaused *, #dgWrap.dgpaused *::before, #dgWrap.dgpaused *::after { animation-play-state:paused !important; }
+#dgBPerf { font-size:11px; }
 
 </style>
 <script>
@@ -8829,7 +8855,7 @@ const DG = {
     [.15, .4, 1.2, 3, 10, 30], [.18, .45, 1.4, 3.5, 12, 35], [.2, .5, 1.6, 4, 14, 40],
     [.3, .9, 3, 8, 25, 70], [.35, 1.1, 3.5, 9, 30, 80], [.45, 1.4, 4.5, 12, 40, 110], [.6, 1.8, 6, 16, 55, 160]],
   CM: [1, 2, 3, 4, 5, 6, 8, 10], MCAP: 100, RMIN: 4, RNONE: 160, GOLDPUSH: .03,
-  K: 8.3,
+  K: 8.85,
   // what a golden square turns into when a Rainbow fires
   PR: [["bronze", 24], ["silver", 8], ["gold", 1.6], ["clover", 8], ["pot", 4]],
   BRONZE: [[.2, 30], [.4, 25], [.6, 15], [1, 12], [1.5, 8], [2, 6], [3, 3], [4, 1]],
@@ -9301,6 +9327,7 @@ function dgShake() { const w = $("dgWrap"); if (!w) return; w.classList.remove("
 }
 
 // ---------- Dadı Gambit premium slot-area pass: motion, particles, sound, bonus transition (visuals/sound only, no maths) ----------
+const DGP = { on: localStorage.getItem("luckyDadiPerf") !== "0" };
 const DGFX = { reduce: !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches), mute: localStorage.getItem("luckyDadiMute") === "1" };
 if (DGFX.reduce) $("dgWrap").classList.add("dgreduce");
 // ---- sound (all synthesised, own mute switch) ----
@@ -9336,7 +9363,7 @@ if (!DGFX.reduce) setInterval(() => {
 }, 420);
 // ---- particles: coloured shards when a cluster shatters ----
 dgBurst = function (el, sym) {
-  if (DGFX.reduce) return; const col = DG_PCOL[sym] || "#ffe27a", n = 9;
+  if (DGFX.reduce) return; const col = DG_PCOL[sym] || "#ffe27a", n = DGP.on ? 3 : 9;
   for (let i = 0; i < n; i++) {
     const p = document.createElement("i"); p.className = "dgshard"; const a = (i / n) * 6.283 + Math.random() * .6, d = 30 + Math.random() * 44;
     p.style.cssText = `--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d + 18}px;--c:${col};--s:${7 + Math.random() * 8}px;--r:${(Math.random() * 540 - 270) | 0}deg;--cl:${i % 3}`; el.append(p); setTimeout(() => p.remove(), 760);
@@ -9344,7 +9371,7 @@ dgBurst = function (el, sym) {
 };
 // ---- coin shower (scaled to the win) ----
 function dgCoins(n) {
-  if (DGFX.reduce) n = Math.min(n, 8); const host = document.body, W = innerWidth;
+  if (DGFX.reduce) n = Math.min(n, 8); if (DGP.on) n = Math.min(n, 10); const host = document.body, W = innerWidth;
   for (let i = 0; i < n; i++) {
     const c = document.createElement("i"); c.className = "dgcoin dgspr B"; c.style.backgroundPosition = "0% 100%"; const sz = 22 + Math.random() * 26;
     c.style.cssText += `;left:${Math.random() * W}px;width:${sz}px;height:${sz}px;--dur:${1.6 + Math.random() * 1.6}s;--dl:${Math.random() * 1.1}s;--rot:${(Math.random() * 720 - 360) | 0}deg;--sw:${(Math.random() * 120 - 60) | 0}px`;
@@ -9515,6 +9542,21 @@ FIT_MAX.dadi = 2.4;
 document.addEventListener("pointerdown", () => { try { ngTone(30, 30, .01, "sine", 0); } catch (e) { } }, { once: true, capture: true });
 dgShake = function () { const w = $("dgWrap"); if (!w || DGFX.reduce || !w.animate) return; w.animate([{ transform: "none" }, { transform: "translate(-5px,2px)" }, { transform: "translate(5px,-3px)" }, { transform: "translate(-3px,1px)" }, { transform: "none" }], { duration: 420, easing: "ease-out" }); };
 { const c0 = confetti; confetti = function (n, ...a) { return c0(game === "dadi" ? Math.min(n || 40, 22) : n, ...a); }; }
+// ---- Performance mode (default ON) + High quality toggle ----
+{
+  const w = $("dgWrap"), apply = () => { w.classList.toggle("dgperf", DGP.on); const b = $("dgBPerf"); if (b) { b.textContent = DGP.on ? "Fast mode" : "High quality"; b.title = DGP.on ? "Fast mode is on (fewer effects, smoother). Click for High quality." : "High quality effects on. Click for Fast mode."; } };
+  const bl = $("dgBLang"); if (bl) { bl.insertAdjacentHTML("afterend", `<button id="dgBPerf" type="button"></button>`); $("dgBPerf").onclick = () => { DGP.on = !DGP.on; localStorage.setItem("luckyDadiPerf", DGP.on ? "1" : "0"); apply(); }; }
+  apply();
+  // pause every animation while the tab is hidden
+  document.addEventListener("visibilitychange", () => w.classList.toggle("dgpaused", document.hidden));
+  // decode the big art once: switch inlined base64 to blob URLs (no repeated parsing of huge strings)
+  const blob = u => { try { const m = /^data:([^;]+);base64,(.*)$/.exec(u); if (!m) return u; const bin = atob(m[2]), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return URL.createObjectURL(new Blob([a], { type: m[1] })); } catch (e) { return u; } };
+  setTimeout(() => { try {
+    const A = blob(DGART.sA), B = blob(DGART.sB), BG = blob(DGART.bg), CH = blob(DGART.ch);
+    document.head.insertAdjacentHTML("beforeend", `<style>.dgspr.A{background-image:url(${A})}.dgspr.B{background-image:url(${B})}.dgwrap{--dgbg:url(${BG})}</style>`);
+    const ch = $("dgChar"); if (ch) ch.src = CH;
+  } catch (e) { } }, 400);
+}
 
 // ---------- Mines Autobet: rounds, tiles per round (random or chosen), bet change on win/loss, stop on profit/loss ----------
 (() => {
