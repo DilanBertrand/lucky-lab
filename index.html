@@ -5802,6 +5802,8 @@ body.llfs-on { overflow:hidden; }
 .dgc.rb::after { display:none !important; }
 .dgprize b { font-size:clamp(9px,2cqw,15px); }
 .dgprize.set:not(.pulse):not(.boost){animation:none !important}
+.dgc.newgold { animation:dgStamp .34s cubic-bezier(.2,1.5,.4,1) both, dgGlowSoft 2.2s ease-in-out .34s infinite alternate !important; }
+.dgflash { animation-duration:.34s !important; }
 
 </style>
 <script>
@@ -9515,13 +9517,13 @@ dgSpinAnim = async function (spin, bet, sp0, acc0, fs) {
     const s = spin.steps[i];
     if (s.type === "win") {
       chain++; s.clusters.forEach(cl => cl.cells.forEach(([c, r]) => dgEl(c, r).classList.add("win")));
-      s.newGold.forEach(([c, r], k) => { const e = dgEl(c, r); setTimeout(() => { e.classList.add("gold", "newgold"); e.insertAdjacentHTML("beforeend", `<i class="dgflash"></i>`); setTimeout(() => e.querySelector(".dgflash") && e.querySelector(".dgflash").remove(), 600); if (k < 6) DGS.stamp(); }, (200 + k * 60) * sp); });
+      s.newGold.forEach(([c, r], k) => { const e = dgEl(c, r); setTimeout(() => { e.classList.add("gold", "newgold"); e.insertAdjacentHTML("beforeend", `<i class="dgflash"></i>`); setTimeout(() => e.querySelector(".dgflash") && e.querySelector(".dgflash").remove(), 600); if (k < 6) DGS.stamp(); }, (120 + k * 22) * sp); });
       acc += s.pay; dgWinText(bet, acc); dgMultChip(s.mult); dgMood("win", 1400); setTimeout(() => dgMeter(s.gold), 260 * sp);
       const cl0 = s.clusters.reduce((a, b) => (b.pay > a.pay ? b : a), s.clusters[0]);
       const mid = cl0.cells[Math.floor(cl0.cells.length / 2)], el = dgEl(mid[0], mid[1]);
       if (s.pay >= 1) { dgFloat(el, "+" + fmt(r2(bet * s.pay))); el.insertAdjacentHTML("beforeend", `<span class="dgamt">${dgFmtX(s.pay)}</span>`); }
       else el.insertAdjacentHTML("beforeend", `<span class="dgamt small">${dgFmtX(s.pay)}</span>`);
-      DGS.cascade(chain); await w(Math.max(560, 200 + s.newGold.length * 60 + 600));
+      DGS.cascade(chain); await w(Math.max(450, 120 + s.newGold.length * 22 + 380));
       const rm = new Set(s.removeTypes); let k = 0;
       s.grid.forEach((col, c) => col.forEach((x, r) => { if (rm.has(x.s)) { const e = dgEl(c, r); e.classList.remove("win"); e.classList.add("pop"); dgBurst(e, x.s); k++; } }));
       DGS.pop(Math.min(chain, 8)); if (s.pay >= 8 && !DGFX.reduce) dgShake();
@@ -9541,8 +9543,7 @@ dgSpinAnim = async function (spin, bet, sp0, acc0, fs) {
     const G = $(DGK + "Grid"), ICO = { bronze: "B4", silver: "B5", gold: "B6", clover: "B7", pot: "B8" }; let board = [];
     for (const roll of spin.rainbow.rolls) {
       // squares a Rainbow adds so it always does something
-      for (const [c, r] of roll.added || []) { const e = dgEl(c, r); e.classList.add("gold", "newgold"); e.insertAdjacentHTML("beforeend", `<i class="dgflash"></i>`); DGS.stamp(); setTimeout(() => { const f = e.querySelector(".dgflash"); f && f.remove(); }, 600); await w(160); }
-      if ((roll.added || []).length) await w(450);
+      { const ad = roll.added || []; ad.forEach(([c, r], k) => setTimeout(() => { const e = dgEl(c, r); e.classList.add("gold", "newgold"); e.insertAdjacentHTML("beforeend", `<i class="dgflash"></i>`); if (k < 6) DGS.stamp(); setTimeout(() => { const f = e.querySelector(".dgflash"); f && f.remove(); }, 380); }, k * 25 * sp)); if (ad.length) await w(ad.length * 25 + 380); }
       dgMeter(spin.goldAfter);
       const chips = [];
       for (const p of roll.cells) {
