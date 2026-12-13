@@ -5725,6 +5725,7 @@ aside.aside2 .logo { display:none; }
 .th-celest .nsgrid .hx .val.big, .th-titan .nsgrid .hx .val.big { background:none !important; border:0 !important; box-shadow:none !important; padding:0 !important; min-width:0; left:50%; right:auto; top:54%; bottom:auto; transform:translate(-50%,-50%); font-weight:900; font-size:2.6cqw; letter-spacing:.01em; -webkit-text-stroke:3px rgba(20,0,50,.9); paint-order:stroke fill; text-shadow:0 0 8px #e070ff; white-space:nowrap; }
 .th-titan .nsgrid .hx .val.big { text-shadow:0 0 8px #ff8a2a; -webkit-text-stroke-color:rgba(40,8,0,.9); }
 .nswrap.sxwrap { margin-top:12px; }
+.game.slotmode:has(#dgWrap:not(.hidden)) { min-height:0 !important; }
 
 </style>
 <script>
@@ -9523,9 +9524,9 @@ FIT_MAX.dadi = 2.4;
     const st = document.querySelector("#v-game .stage"), f = $("stageFit");
     if (!f || $("v-game").classList.contains("hidden")) return;
     f.style.zoom = 1; f.style.width = "100%";
-    const W = st.clientWidth, H = Math.max(420, innerHeight - (st.getBoundingClientRect().top + scrollY) - 120);
+    const W = st.clientWidth, pl = $("play"), bar = pl ? Math.max(78, pl.getBoundingClientRect().height) : 78, H = Math.max(230, innerHeight - (st.getBoundingClientRect().top + scrollY) - bar - 40);
     let z = 1;
-    for (let i = 0; i < 4; i++) { f.style.zoom = z; f.style.width = (W / z) + "px"; z = Math.max(.6, Math.min(2.4, (H / f.getBoundingClientRect().height) * z)); }
+    for (let i = 0; i < 4; i++) { f.style.zoom = z; f.style.width = (W / z) + "px"; z = Math.max(.3, Math.min(2.4, (H / f.getBoundingClientRect().height) * z)); }
     f.style.zoom = z; f.style.width = (W / z) + "px";
   };
 }
