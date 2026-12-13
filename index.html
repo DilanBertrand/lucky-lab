@@ -1416,7 +1416,7 @@ const SLOT_MIN_WIN = 1.1, SLOT_LIFT_TO = 2;
 // But SLOT_SMALL_CHANCE of those small wins stay small instead: they pay back part of the bet, 0.5x to 0.8x (bigger raw win -> bigger part).
 const SLOT_SMALL_CHANCE = 0.35;
 // Per-slot trim so every slot lands near 97% payback (measured over 150k+ rounds each).
-const SLOT_TRIM = { cosmic: .64, heist: .73, forge: .68, clover: .73, candy: .875, salvage: .66, pharaoh: .89, wildwest: .8, neon: .46 };
+const SLOT_TRIM = { cosmic: .64, heist: .73, forge: .68, clover: .73, candy: .875, salvage: .66, pharaoh: .55, wildwest: .8, neon: .46 };
 const CLASSIC_RTP = 0.97;
 // Big-win shape (Dec 12): everyday wins stay small and varied, larger raw wins are paid out 1.2x-1.3x more so 2x+ and big wins show up.
 // Below SL_TAIL_FROM a raw win becomes a small win (0.3-0.8x, chance SL_SMALL) or a lifted win (SL_LOW_MIN-SL_LOW_TO x). From SL_TAIL_FROM up it pays raw * (SL_TAIL + SL_TAIL2 * min(1, (raw-1)/25)).
@@ -6027,7 +6027,7 @@ function nsLines(grid, SYM, WPAY, mult) {
   return wins;
 }
 // ---- Pharaoh's Vault: 5x3, 10 lines, wilds on reels 2-4 expand to the full reel, 3+ sarcophagi = 8 free spins at x2
-const PV = { SYM: [[30, [0.2, 0.5, 1.5]], [27, [0.25, 0.6, 2]], [23, [0.3, 0.8, 3]], [17, [0.5, 1.2, 5]], [12, [0.8, 2.5, 8]], [7, [1.5, 5, 20]]],
+const PV = { SYM: [[28, [0.3, 0.8, 2]], [26, [0.35, 0.9, 2.5]], [23, [0.4, 1.1, 3.5]], [18, [0.6, 1.6, 6]], [12, [1, 2.5, 9]], [8, [1.5, 5, 18]]],
   WPAY: [2, 6, 30], W: 3.2, SC: 2.6, FS: 10, FSX: 3, BUY: 80, SCALE: 2.022, FSCALE: 4.142 };
 function pvCell(rng, c, fs) {
   const w = c >= 1 && c <= 3 ? PV.W * (fs ? 2.2 : 1) : 0, tot = PV.SYM.reduce((a, s) => a + s[0], 0) + w + PV.SC; let x = rng() * tot;
@@ -6054,8 +6054,8 @@ function pvRound(rng, buy) {
 }
 // ---- Wild West Wanted: 5x3, 10 lines, wanted-poster wilds (reels 2-5) carry x2/x3/x5 that add up on a line;
 //      3+ sheriff badges = 10 free spins where posters stick and every sticky poster grows +1 each spin
-const WW = { SYM: [[30, [0.2, 0.5, 1.5]], [27, [0.25, 0.6, 2]], [23, [0.3, 0.8, 3]], [17, [0.5, 1.2, 5]], [12, [0.8, 2.5, 8]], [7, [1.5, 5, 20]]],
-  WPAY: [2, 6, 30], W: 2.2, SC: 2.4, FS: 10, BUY: 90, SCALE: 2.445, FSCALE: 2.461, WM: [[2, 60], [3, 28], [5, 12]] };
+const WW = { SYM: [[32, [0.15, 0.4, 1]], [28, [0.2, 0.5, 1.5]], [22, [0.25, 0.7, 3]], [16, [0.5, 1.5, 9]], [11, [1, 4, 25]], [7, [2, 10, 70]]],
+  WPAY: [2, 6, 30], W: 2.2, SC: 2.4, FS: 10, BUY: 115, SCALE: 2.445, FSCALE: 2.461, WM: [[2, 60], [3, 28], [5, 12]] };
 function wwCell(rng, c) {
   const w = c >= 1 ? WW.W : 0, tot = WW.SYM.reduce((a, s) => a + s[0], 0) + w + WW.SC; let x = rng() * tot;
   for (let i = 0; i < WW.SYM.length; i++) { x -= WW.SYM[i][0]; if (x < 0) return { s: i }; }
@@ -7004,8 +7004,8 @@ const AZ = { mode: "grow", CAP: 25, SYM: [[26, [0.3, 0.9, 2.5]], [24, [0.5, 1.2,
 const SM = { mode: "coins", SYM: [[28, [0.15, 0.4, 1]], [26, [0.2, 0.6, 1.5]], [22, [0.3, 0.8, 3]], [18, [0.5, 1.5, 8]], [14, [1, 3, 15]], [10, [2, 8, 40]], [6, [5, 20, 100]]], B: 1.6, fsB: 1.7, FSC: 2, BM: [[0.5, 30], [1, 26], [2, 18], [5, 12], [10, 8], [25, 4], [100, 1.5]], SC: 2.3, FS: 10, BUY: 18, SCALE: 0.2 };
 const AZround = tmRound(AZ), SMround = tmRound(SM);
 // Haunted Mansion: ghost wilds float to a new spot before every win is counted; in free spins the ghosts stay and keep haunting
-const HM = { SYM: [[30, [0.2, 0.5, 1.5]], [27, [0.25, 0.6, 2]], [23, [0.3, 0.8, 3]], [17, [0.5, 1.2, 5]], [12, [0.8, 2.5, 8]], [7, [1.5, 5, 20]]], WPAY: [2, 6, 30],
-  SP: [{ s: "W", w: 2.6, fsw: 3.2, cols: [0, 1, 2, 3] }, { s: "S", w: 3.6 }], FS: 10, BUY: 29, SCALE: 2.0,
+const HM = { SYM: [[31, [0.15, 0.4, 1.2]], [27, [0.2, 0.5, 1.8]], [23, [0.3, 0.8, 3]], [17, [0.5, 1.5, 7]], [12, [1, 3.5, 14]], [7, [2, 8, 40]]], WPAY: [3, 10, 50],
+  SP: [{ s: "W", w: 2.6, fsw: 3.2, cols: [0, 1, 2, 3] }, { s: "S", w: 3.6 }], FS: 10, BUY: 30, SCALE: 2.0,
   pre(grid, rng, fs, st) { if (fs && st.keep) st.keep.forEach(([c, r]) => { if (grid[c][r].s !== "S") grid[c][r] = { s: "W", ghost: true }; }); },
   post(grid, rng, fs, st, stages) {
     const gs = []; grid.forEach((col, c) => col.forEach((x, r) => { if (x.s === "W") gs.push([c, r]); }));
