@@ -5448,6 +5448,37 @@ aside.aside2 .logo { display:none; }
 .dgprize.pulse { animation:dgBoost .2s ease-out; } .dgprize.tally b { color:#ffe27a; }
 .dgdev { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:8px; } .dgdev button, .dgbtn { background:linear-gradient(180deg,#ffd84d,#c58a12); color:#2a1400; border:0; border-radius:9px; padding:8px 10px; font-weight:800; cursor:pointer; } .dgbtn { margin-top:8px; }
 .dgwrap.dgtest::before { content:"TEST – NOT COUNTED"; position:absolute; top:8px; left:50%; transform:translateX(-50%); z-index:40; background:#e83a3a; color:#fff; font-weight:900; font-size:12px; padding:2px 12px; border-radius:99px; display:block !important; opacity:1; right:auto; bottom:auto; }
+/* ===== Dadı Gambit v3 polish ===== */
+.dgamb { position:absolute !important; inset:0; pointer-events:none; overflow:hidden; border-radius:20px; z-index:1 !important; }
+.dgamb i { position:absolute; width:var(--sz); height:var(--sz); border-radius:50%; background:#ffe9a0; box-shadow:0 0 8px 2px rgba(255,214,120,.9); opacity:0; animation:dgFly var(--d) ease-in-out var(--dl) infinite; }
+@keyframes dgFly { 0% { opacity:0; transform:translate(0,12px) scale(.5); } 30% { opacity:.9; } 70% { opacity:.7; } 100% { opacity:0; transform:translate(14px,-46px) scale(1.2); } }
+.dgsweep { position:absolute; inset:0; background:linear-gradient(105deg,transparent 40%,rgba(255,240,190,.13) 50%,transparent 60%); transform:translateX(-120%); animation:dgSweep 7s ease-in-out infinite; }
+@keyframes dgSweep { 0%,55% { transform:translateX(-120%); } 100% { transform:translateX(120%); } }
+.dgwrap .hxtitle { background-size:200% 100%; background-image:linear-gradient(100deg,#fff2a8 20%,#fff 35%,#f4b82e 50%,#a86a06 80%); animation:dgShine 5s linear infinite; }
+@keyframes dgShine { to { background-position:-200% 0; } }
+.dgcorners b { position:absolute; width:34px; height:34px; z-index:9; pointer-events:none; background:radial-gradient(circle at 35% 30%,#fff6b0,#e0a010 55%,#6a3a08); border-radius:50%; box-shadow:0 0 0 2px #4a210a,0 3px 8px rgba(0,0,0,.6),0 0 12px rgba(255,200,60,.7); }
+.dgcorners b::after { content:""; position:absolute; inset:9px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff,#ff6b86 40%,#7a0a22); }
+.dgcorners .tl { left:-16px; top:-16px; } .dgcorners .tr { right:-16px; top:-16px; } .dgcorners .bl { left:-16px; bottom:-16px; } .dgcorners .br { right:-16px; bottom:-16px; }
+.dgsym::after { content:""; position:absolute; inset:0; background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.55) 50%,transparent 58%); background-size:260% 100%; background-position:160% 0; mix-blend-mode:overlay; pointer-events:none; animation:dgGlint 6s ease-in-out infinite; animation-delay:calc(var(--g,0) * 1s); -webkit-mask:linear-gradient(#000,#000); }
+.dgsym { position:relative; } .dgc:nth-child(3n) .dgsym::after { --g:1.3; } .dgc:nth-child(5n) .dgsym::after { --g:3.1; } .dgc:nth-child(7n) .dgsym::after { --g:4.4; }
+@keyframes dgGlint { 0%,70% { background-position:160% 0; } 100% { background-position:-60% 0; } }
+.dgc.gold { overflow:hidden; } .dgc.gold::before { content:""; position:absolute; inset:-30%; z-index:0; background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%); animation:dgGoldSweep 2.4s ease-in-out infinite; pointer-events:none; }
+@keyframes dgGoldSweep { 0% { transform:translateX(-90%); } 60%,100% { transform:translateX(90%); } }
+.dgc.rb::after { content:""; position:absolute; inset:-3px; border-radius:12px; background:conic-gradient(#ff3b3b,#ffb02e,#ffe14d,#3ddc6a,#38a8ff,#9b5cff,#ff3b3b); -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0); padding:4px; animation:dgSpin 1.2s linear infinite; z-index:4; pointer-events:none; }
+.dgc.win::after { content:""; position:absolute; inset:0; border-radius:9px; background:radial-gradient(circle,rgba(255,240,170,.55),transparent 70%); animation:dgPulseW .5s ease-in-out infinite alternate; pointer-events:none; z-index:0; }
+@keyframes dgPulseW { to { opacity:.35; } }
+.dgpart { position:absolute; left:50%; top:50%; width:var(--s); height:var(--s); margin:-2px; border-radius:50%; background:var(--c); box-shadow:0 0 8px 2px var(--c); pointer-events:none; z-index:12; animation:dgPart .62s ease-out forwards; }
+@keyframes dgPart { to { transform:translate(var(--dx),var(--dy)) scale(.2); opacity:0; } }
+.dgshake { animation:dgShk .55s cubic-bezier(.36,.07,.19,.97) both; }
+@keyframes dgShk { 10%,90% { transform:translate(-1px,1px); } 20%,80% { transform:translate(3px,-2px); } 30%,50%,70% { transform:translate(-5px,3px); } 40%,60% { transform:translate(5px,-3px); } }
+.dgwrap.bonus .dgamb::before { content:""; position:absolute; inset:0; background:radial-gradient(ellipse at 50% 30%,rgba(255,220,100,.28),transparent 60%),repeating-conic-gradient(from 0deg at 50% 40%,rgba(255,220,120,.08) 0 6deg,transparent 6deg 14deg); animation:dgSpin 40s linear infinite; }
+.dgwrap.bonus .dgamb i { background:#fff; }
+.dgchar { transition:filter .3s; } .dgchar[data-pose="rainbow"] { filter:drop-shadow(0 0 22px #fff) drop-shadow(0 0 40px #ff9be8) drop-shadow(0 10px 12px rgba(0,0,0,.65)); }
+.dgchar[data-pose="win"] { filter:drop-shadow(0 0 18px rgba(255,220,100,.95)) drop-shadow(0 10px 12px rgba(0,0,0,.65)); }
+.dgchar[data-pose="spin"] { transform:rotate(-3deg) translateX(4px); } .dgchar[data-pose="bonus"] { filter:drop-shadow(0 0 20px #ffd84d) drop-shadow(0 10px 12px rgba(0,0,0,.65)); }
+.dgwrap::after { box-shadow:inset 0 0 90px rgba(5,0,20,.55); }
+.dgcorners { display:none; }
+.dgwrap .hxtitle { background-repeat:repeat-x; background-image:linear-gradient(100deg,#f4b82e 0%,#fff2a8 20%,#fff 30%,#f4b82e 45%,#a86a06 75%,#f4b82e 100%); }
 
 </style>
 <script>
@@ -8788,7 +8819,7 @@ async function dgSpinAnim(spin, bet, sp0, acc0, fs) {
       try { ngTone(520 + i * 90, 900 + i * 90, .18, "triangle", .05); } catch (e) {}
       await w(820);
       const rm = new Set(s.removeTypes);
-      s.grid.forEach((col, c) => col.forEach((x, r) => { if (rm.has(x.s)) { const e = dgEl(c, r); e.classList.remove("win"); e.classList.add("pop"); } }));
+      s.grid.forEach((col, c) => col.forEach((x, r) => { if (rm.has(x.s)) { const e = dgEl(c, r); e.classList.remove("win"); e.classList.add("pop"); dgBurst(e, x.s); } }));
       await w(300);
     } else if (s.type === "fall") {
       const prev = spin.steps[i - 1], rm = new Set(prev.removeTypes), fall = prev.grid.map(col => col.filter(x => rm.has(x.s)).length);
@@ -8798,7 +8829,7 @@ async function dgSpinAnim(spin, bet, sp0, acc0, fs) {
   if (spin.rainbow) {
     const rbn = spin.steps[spin.steps.length - 1].grid.flat().length ? spin.grid : spin.grid;
     spin.grid.forEach((col, c) => col.forEach((x, r) => { if (x.s === "R") dgEl(c, r).classList.add("win", "rb"); }));
-    dgMood("rainbow"); try { ngTone(300, 1200, .5, "sine", .05); } catch (e) {}
+    dgMood("rainbow"); dgShake(); try { ngTone(300, 1200, .5, "sine", .05); } catch (e) {}
     await nsBig(cfg, dgt().rb, 900 * sp, "46px");
     for (const roll of spin.rainbow.rolls) {
       const chips = [];
@@ -9002,6 +9033,25 @@ function dgShowDev() {
   const t = document.querySelector(".dgtools .dgsp"); t.insertAdjacentHTML("afterend", `<button id="dgBStats"></button><button id="dgBDev">🛠</button>`);
   const u = () => { $("dgBStats").textContent = "📊 " + (DGL.lang === "tr" ? "İstatistik" : "Stats"); }; u();
   $("dgBStats").onclick = dgShowStats; $("dgBDev").onclick = dgShowDev; const pl = $("dgBLang").onclick; $("dgBLang").onclick = () => { pl(); u(); };
+}
+
+// ------- visual polish: particles, shake, ambient sparkles -------
+const DG_PCOL = { 0: "#ff6b86", 1: "#6db6ff", 2: "#58e69a", 3: "#c88cff", 4: "#ffe066" };
+function dgBurst(el, sym) {
+  const col = DG_PCOL[sym] || "#ffe27a", n = 7;
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement("i"); p.className = "dgpart"; const a = (i / n) * 6.283 + Math.random(), d = 28 + Math.random() * 34;
+    p.style.cssText = `--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d - 10}px;--c:${col};--s:${4 + Math.random() * 5}px`; el.append(p); setTimeout(() => p.remove(), 650);
+  }
+}
+function dgShake() { const w = $("dgWrap"); if (!w) return; w.classList.remove("dgshake"); void w.offsetWidth; w.classList.add("dgshake"); setTimeout(() => w.classList.remove("dgshake"), 600); }
+{
+  const w = $("dgWrap"), amb = document.createElement("div"); amb.className = "dgamb";
+  amb.innerHTML = Array.from({ length: 22 }, (_, i) => `<i style="left:${(i * 47) % 100}%;top:${(i * 31) % 100}%;--d:${4 + (i % 5)}s;--dl:${-(i % 7)}s;--sz:${2 + (i % 3)}px"></i>`).join("") + `<div class="dgsweep"></div>`;
+  w.insertBefore(amb, w.firstChild);
+  const fr = document.createElement("div"); fr.className = "dgcorners"; fr.innerHTML = `<b class="tl"></b><b class="tr"></b><b class="bl"></b><b class="br"></b>`; w.querySelector(".hxgridwrap").append(fr);
+  // Dadi reacts on big events
+  const m0 = dgMood; dgMood = function (m, ms) { m0(m, ms); const c = $("dgChar"); if (c) { c.dataset.pose = m; } };
 }
 
 // ---------- Mines Autobet: rounds, tiles per round (random or chosen), bet change on win/loss, stop on profit/loss ----------
