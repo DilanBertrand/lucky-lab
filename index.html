@@ -5551,7 +5551,7 @@ aside.aside2 .logo { display:none; }
 @keyframes dgCF { 0% { opacity:.95; } 100% { opacity:0; } }
 .dgct { position:relative; text-align:center; font-weight:900; font-size:clamp(22px,4.4vw,52px); color:#fffbe6; -webkit-text-stroke:5px color-mix(in srgb,var(--c) 70%,#000); paint-order:stroke fill; filter:drop-shadow(0 6px 0 rgba(0,0,0,.45)) drop-shadow(0 0 22px var(--c)); animation:dgPopT .8s cubic-bezier(.2,1.8,.4,1) .15s both; }
 .dgct small { display:block; font-size:.55em; margin-top:6px; letter-spacing:.14em; }
-.dgreduce *, .dgreduce *::before, .dgreduce *::after { animation-duration:.01s !important; animation-iteration-count:1 !important; }
+.dgreduce .dgamb, .dgreduce .dgrays { display:none; }
 .dgreduce .dgamb { display:none; }
 @media (max-width:700px) { .dgorn { width:52px; height:52px; } .dgwrap .hxgridwrap { padding:12px; } .dgamb i:nth-child(n+10) { display:none; } }
 /* premium fix: keep 6x5 grid inside the frame */
@@ -9388,7 +9388,6 @@ function dgFloat(el, text) { const f = document.createElement("span"); f.classNa
 // ---- spring drop-in ----
 const dgCellH = () => { const G = $(DGK + "Grid"), c = G.children[0]; return c ? c.offsetHeight + 4 : 80; };
 function dgSpringIn(items, sp) {
-  if (DGFX.reduce) return;
   items.forEach(({ el, from, delay }) => {
     const sy = el.querySelector(".dgsym"); if (!sy || !sy.animate) return;
     sy.animate([{ transform: `translateY(${-from}px) scale(.98,1.04)`, opacity: .0 }, { transform: `translateY(${-from * .6}px)`, opacity: 1, offset: .08 }, { transform: "translateY(0) scale(1.1,.84)", offset: .6 }, { transform: "translateY(-9px) scale(.96,1.05)", offset: .78 }, { transform: "translateY(0) scale(1.02,.98)", offset: .9 }, { transform: "none" }], { duration: 760 * sp, delay: delay * sp, easing: "cubic-bezier(.33,0,.4,1)", fill: "backwards" });
@@ -9396,7 +9395,7 @@ function dgSpringIn(items, sp) {
 }
 async function dgFullDrop(grid, gold, sp) {
   const G = $(DGK + "Grid"); G.classList.add("moving");
-  if (G.children.length && !DGFX.reduce) { [...G.children].forEach((t, i) => { const sy = t.querySelector(".dgsym"); if (sy && sy.animate) sy.animate([{ transform: "none", opacity: 1 }, { transform: "translateY(60%) scale(.8)", opacity: 0 }], { duration: 200 * sp, delay: (i % DG.COLS) * 28 * sp, easing: "cubic-bezier(.5,0,1,.6)", fill: "forwards" }); }); await wait(200 * sp + DG.COLS * 28 * sp); }
+  if (G.children.length) { [...G.children].forEach((t, i) => { const sy = t.querySelector(".dgsym"); if (sy && sy.animate) sy.animate([{ transform: "none", opacity: 1 }, { transform: "translateY(60%) scale(.8)", opacity: 0 }], { duration: 200 * sp, delay: (i % DG.COLS) * 28 * sp, easing: "cubic-bezier(.5,0,1,.6)", fill: "forwards" }); }); await wait(200 * sp + DG.COLS * 28 * sp); }
   dgRender(grid, gold);
   const H = dgCellH(), items = [];
   [...G.children].forEach((el, i) => { const c = i % DG.COLS, r = Math.floor(i / DG.COLS); items.push({ el, from: H * (DG.ROWS + 1.2) + (DG.ROWS - r) * 14, delay: c * 85 + (DG.ROWS - 1 - r) * 40 }); });
@@ -9410,11 +9409,11 @@ function dgMultChip(m) {
   if (!e) { w.insertAdjacentHTML("beforeend", `<div id="dgMulti" class="dgmulti hidden"><small>CASCADE</small><b></b></div>`); e = $("dgMulti"); }
   if (!m) { e.classList.add("hidden"); return; }
   e.classList.remove("hidden"); const b = e.querySelector("b"), up = b.textContent !== "×" + m; b.textContent = "×" + m; e.dataset.lv = m >= 6 ? 3 : m >= 3 ? 2 : 1;
-  if (up && !DGFX.reduce && e.animate) e.animate([{ transform: "scale(.6)" }, { transform: "scale(1.25)", offset: .55 }, { transform: "scale(1)" }], { duration: 420, easing: "cubic-bezier(.3,1.6,.5,1)" });
+  if (up && e.animate) e.animate([{ transform: "scale(.6)" }, { transform: "scale(1.25)", offset: .55 }, { transform: "scale(1)" }], { duration: 420, easing: "cubic-bezier(.3,1.6,.5,1)" });
 }
 // ---- main spin animation (same sequence as before, new motion) ----
 dgSpinAnim = async function (spin, bet, sp0, acc0, fs) {
-  const cfg = NS.dadi, rd = DGFX.reduce ? .6 : 1, sp = sp0 * DGL.speed * rd, w = (ms) => wait(ms * sp);
+  const cfg = NS.dadi, rd = 1, sp = sp0 * DGL.speed * rd, w = (ms) => wait(ms * sp);
   let gold = spin.steps[0].gold, acc = acc0, chain = 0; dgMultChip(0); dgMood(fs ? "bonus" : "spin");
   await dgFullDrop(spin.steps[0].grid, gold, sp);
   // scatter landing glow
@@ -9553,7 +9552,7 @@ dgShake = function () { const w = $("dgWrap"); if (!w || DGFX.reduce || !w.anima
   const bl = $("dgBLang"); if (bl) { bl.insertAdjacentHTML("afterend", `<button id="dgBPerf" type="button"></button>`); $("dgBPerf").onclick = () => { DGP.on = !DGP.on; localStorage.setItem("luckyDadiPerf", DGP.on ? "1" : "0"); apply(); }; }
   apply();
   // pause every animation while the tab is hidden
-  document.addEventListener("visibilitychange", () => w.classList.toggle("dgpaused", document.hidden));
+  document.addEventListener("visibilitychange", () => w.classList.toggle("dgpaused", document.hidden)); ["pageshow", "focus", "pointerdown", "touchstart"].forEach(ev => addEventListener(ev, () => { if (!document.hidden) w.classList.remove("dgpaused"); }, { passive: true, capture: true }));
   // decode the big art once: switch inlined base64 to blob URLs (no repeated parsing of huge strings)
   const blob = u => { try { const m = /^data:([^;]+);base64,(.*)$/.exec(u); if (!m) return u; const bin = atob(m[2]), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return URL.createObjectURL(new Blob([a], { type: m[1] })); } catch (e) { return u; } };
   setTimeout(() => { try {
