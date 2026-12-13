@@ -5740,6 +5740,11 @@ body.llfs-on { overflow:hidden; }
 #dgWrap { position:relative; } #dgWrap > .llfsbtn { right:10px; bottom:10px; }
 .llfsbtn { --fz:1; width:calc(40px*var(--fz)); height:calc(40px*var(--fz)); border-radius:calc(8px*var(--fz)); } .llfsbtn svg { width:calc(22px*var(--fz)); height:calc(22px*var(--fz)); } #dgWrap > .llfsbtn { right:calc(10px*var(--fz)); bottom:calc(10px*var(--fz)); }
 
+#dgWrap > .hxgridwrap { margin-top:auto; margin-bottom:auto; }
+#stageFit:has(#dgWrap:not(.hidden)) { align-items:stretch; }
+#dgWrap { align-self:stretch; }
+#dgWrap ~ .tag2 { display:none !important; }
+
 </style>
 <script>
 (() => {
@@ -9535,11 +9540,12 @@ FIT_MAX.dadi = 2.4;
     if (game !== "dadi") return fs0();
     const st = document.querySelector("#v-game .stage"), f = $("stageFit");
     if (!f || $("v-game").classList.contains("hidden")) return;
-    f.style.zoom = 1; f.style.width = "100%";
+    f.style.zoom = 1; f.style.width = "100%"; const wr0 = $("dgWrap"); if (wr0) wr0.style.setProperty("min-height", "0", "important");
     const W = st.clientWidth, pl = $("play"), bar = pl ? Math.max(78, pl.getBoundingClientRect().height) : 78, H = Math.max(230, innerHeight - (st.getBoundingClientRect().top + scrollY) - bar - 40);
     let z = 1;
     for (let i = 0; i < 4; i++) { f.style.zoom = z; f.style.width = (W / z) + "px"; z = Math.max(.3, Math.min(2.4, (H / f.getBoundingClientRect().height) * z)); }
     f.style.zoom = z; f.style.width = (W / z) + "px";
+    if (wr0) wr0.style.setProperty("min-height", Math.max(0, H / z) + "px", "important");
   };
 }
 // medallion icons: illustrated sprites + gem studs
