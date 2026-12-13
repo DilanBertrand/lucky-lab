@@ -5752,6 +5752,34 @@ body.llfs-on { overflow:hidden; }
 .dgwild::after { content:""; position:absolute; inset:8%; border-radius:22%; background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%); transform:rotate(-4deg); mix-blend-mode:overlay; }
 .dgc .dgsym.s-W { filter:drop-shadow(0 0 8px rgba(255,210,74,.8)); }
 
+/* ===== Dadı visual polish v2 ===== */
+/* small win badge on the frame instead of a huge number over the gems */
+.dgcount { left:auto !important; right:14px !important; top:auto !important; bottom:6px !important; transform:translateY(6px) scale(.9) !important; font-size:clamp(13px,2.1cqw,20px) !important; -webkit-text-stroke:0 !important; color:#ffe9a0 !important; background:rgba(14,6,38,.88); border:1.5px solid #e0b040; border-radius:999px; padding:2px 12px; text-shadow:none !important; z-index:40; }
+.dgcount.on { transform:translateY(0) scale(1) !important; }
+.game:has(#dgWrap:not(.hidden)) #winPop { display:none !important; }
+/* golden squares: tinted tile with a gold frame, no glossy blob, no streaks */
+.dgwrap .dgsweep, .dgwrap .hxgridwrap::before, .dgwrap .hxgridwrap::after { display:none !important; }
+.dgc.gold { background:linear-gradient(150deg,rgba(255,214,90,.42),rgba(200,130,20,.30)) !important; box-shadow:inset 0 0 0 2px #f0c24a, inset 0 0 16px rgba(255,205,70,.5), 0 0 8px rgba(255,190,60,.4) !important; border-radius:10px !important; animation:none !important; overflow:hidden; }
+.dgc.gold::before { display:none !important; }
+.dgc.gold::after { display:block !important; content:""; position:absolute; inset:0; top:auto; height:35%; border-radius:0 0 10px 10px; background:linear-gradient(0deg,rgba(255,190,50,.30),transparent); animation:none; pointer-events:none; z-index:0; }
+/* prizes stay inside their cell */
+.dgc { overflow:hidden; }
+.dgprize { inset:7% !important; overflow:hidden; }
+.dgprize b { font-size:clamp(10px,2.4cqw,17px) !important; -webkit-text-stroke:2.5px #241000 !important; max-width:100%; text-align:center; line-height:1; }
+.dgprize.t-gold b { font-size:clamp(10px,2.6cqw,18px) !important; }
+.dgprize .dgspr { inset:0; }
+.dgprize.t-pot b { position:absolute; bottom:6%; font-size:clamp(9px,2cqw,14px) !important; }
+.dgamt { font-size:clamp(10px,2.2cqw,15px) !important; padding:0 7px !important; }
+.dgfloat { font-size:clamp(11px,2.4cqw,18px) !important; -webkit-text-stroke:2px #7a3a00 !important; top:8% !important; }
+/* upright WILD */
+.dgwild { position:absolute; inset:5%; display:flex; align-items:center; justify-content:center; }
+.dgwild i { position:absolute; inset:0; border-radius:16%; background:radial-gradient(circle at 50% 30%,#8b3fd0,#4a1884 60%,#26093f); box-shadow:inset 0 0 0 3px #f6cc55, inset 0 0 0 5px #7a4a08, inset 0 0 14px rgba(255,210,90,.45), 0 3px 8px rgba(0,0,0,.55); transform:none; }
+.dgwild b { position:relative; display:block; font:900 clamp(26px,5.4cqw,52px)/1 "Arial Black",Impact,sans-serif; background:linear-gradient(180deg,#fff7c4,#ffd23c 55%,#c98a10); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-stroke:2px #3a1156; paint-order:stroke fill; filter:drop-shadow(0 2px 0 rgba(0,0,0,.45)); transform:none; margin-top:-6%; letter-spacing:0; }
+.dgwild::before { content:"WILD"; position:absolute; left:50%; bottom:11%; transform:translateX(-50%); font:900 clamp(7px,1.5cqw,12px)/1 "Arial Black",sans-serif; letter-spacing:.14em; color:#ffe27a; text-shadow:0 1px 0 #26093f; }
+.dgwild::after { content:"✦"; position:absolute; top:9%; left:14%; font-size:clamp(8px,1.8cqw,14px); color:#fff3b0; transform:none; background:none; mix-blend-mode:normal; inset:auto; border-radius:0; }
+.dgc .dgsym.s-W { filter:none; }
+#dgMulti { display:none !important; }
+
 </style>
 <script>
 (() => {
@@ -9065,7 +9093,7 @@ function dgDadiFace(big) {
 const DGMAP = { 0: "A0", 1: "A1", 2: "A2", 3: "A3", 4: "A4", 5: "A5", 6: "A6", 7: "A7", 8: "A8", 9: "B0", 10: "B1", S: "B2", R: "B3" };
 function dgSpr(k, cls) { const i = +k[1]; return `<i class="dgspr ${k[0]} ${cls || ""}" style="background-position:${(i % 3) * 50}% ${Math.floor(i / 3) * 50}%"></i>`; }
 function dgSym(s) {
-  if (s === "W") return `<div class="dgwild"><i></i><b>WILD</b></div>`;
+  if (s === "W") return `<div class="dgwild"><i></i><b>W</b></div>`;
   if (s === 11) return `<img class="dgdadi" src="${DGART.sym}" alt="" draggable="false">`;
   return dgSpr(DGMAP[s]);
 }
@@ -9565,8 +9593,8 @@ FIT_MAX.dadi = 2.4;
     if (!f || $("v-game").classList.contains("hidden")) return;
     f.style.zoom = 1; f.style.width = "100%"; const wr0 = $("dgWrap"); if (wr0) wr0.style.setProperty("min-height", "0", "important");
     const W = st.clientWidth, pl = $("play"), bar = pl ? Math.max(78, pl.getBoundingClientRect().height) : 78, H = Math.max(230, innerHeight - (st.getBoundingClientRect().top + scrollY) - bar - 40);
-    let z = 1;
-    for (let i = 0; i < 4; i++) { f.style.zoom = z; f.style.width = (W / z) + "px"; z = Math.max(.3, Math.min(2.4, (H / f.getBoundingClientRect().height) * z)); }
+    let z = 1; const gEl = document.querySelector("#dgWrap .nsgrid"), gw = gEl ? parseFloat(getComputedStyle(gEl).width) || 0 : 0, zCap = gw ? Math.max(.3, W / (gw + 44)) : 2.4;
+    for (let i = 0; i < 4; i++) { f.style.zoom = z; f.style.width = (W / z) + "px"; z = Math.max(.3, Math.min(2.4, zCap, (H / f.getBoundingClientRect().height) * z)); }
     f.style.zoom = z; f.style.width = (W / z) + "px";
     if (wr0) wr0.style.setProperty("min-height", Math.max(0, H / z) + "px", "important");
   };
@@ -9602,6 +9630,20 @@ dgShake = function () { const w = $("dgWrap"); if (!w || DGFX.reduce || !w.anima
     document.head.insertAdjacentHTML("beforeend", `<style>.dgspr.A{background-image:url(${A})}.dgspr.B{background-image:url(${B})}.dgwrap{--dgbg:url(${BG})}</style>`);
     const ch = $("dgChar"); if (ch) ch.src = CH;
   } catch (e) { } }, 400);
+}
+// ---- Dadı result text: label by multiple of the BET (not the buy price), payout clear, net small and neutral ----
+{
+  const r0 = result;
+  result = function (cost, payout, label) {
+    if (game !== "dadi") return r0.apply(this, arguments);
+    settle(cost, payout);
+    const bet = r2(parseFloat($("bet").value)) || cost, x = bet > 0 ? payout / bet : 0, net = r2(payout - cost);
+    const sw = document.querySelector('#slotWin [data-g="dadi"]');
+    if (sw && payout > 0) { sw.textContent = (x >= 25 ? "BIG WIN " : "WIN ") + fmt(payout); anim(sw, "pop"); }
+    if (payout > 0) msg(`${+x.toFixed(2)}× your bet · net ${net >= 0 ? "+" : "−"}${fmt(Math.abs(net))}`, "");
+    else msg("No win this round", "");
+    hist(label, payout > cost);
+  };
 }
 
 // ---------- Fullscreen button for every slot (native Fullscreen API, CSS fallback for iPhone) ----------
