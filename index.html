@@ -5565,6 +5565,50 @@ aside.aside2 .logo { display:none; }
 .dgwrap.dgtest::before { top:auto; bottom:6px; }
 @media (max-width:900px) { .dgwrap { width:100% !important; } .dgtools { width:min(94vw,480px) !important; } }
 #slotSide:has(.dgante) { padding-top:46px; box-sizing:border-box; }
+/* ===== Dadi full-bleed stage + medallion rail ===== */
+.game.slotmode:has(#dgWrap:not(.hidden)) #slotSide { display:none !important; }
+.game.slotmode .stage:has(#dgWrap:not(.hidden)) { padding:0 !important; gap:0 !important; }
+.stage:has(#dgWrap:not(.hidden)) #dgWrap { width:100% !important; max-width:none !important; border-radius:0 !important; box-shadow:none !important; }
+.dgrail { position:absolute; left:2.2%; top:50%; transform:translateY(-46%); z-index:14; display:flex; flex-direction:column; align-items:center; gap:30px; width:112px; }
+.dgrail .dgbuys { display:flex; flex-direction:column; gap:30px; align-items:center; }
+.dgrail .dgante { margin:0; }
+/* medallion base */
+.dgrail .dgbuy, .dgrail .dgsw { position:relative; width:84px; height:84px; padding:0 !important; border-radius:50% !important; display:flex !important; align-items:center; justify-content:center; cursor:pointer;
+  border:0 !important; overflow:visible; transition:transform .18s cubic-bezier(.3,1.6,.5,1), filter .2s;
+  box-shadow:0 0 0 3px #fff0a8, 0 0 0 6px #b57a12, 0 0 0 8px #4a2a06, 0 10px 18px rgba(0,0,0,.65), inset 0 -10px 18px rgba(0,0,0,.35), inset 0 6px 10px rgba(255,255,255,.45); }
+.dgrail .dgbuy::before, .dgrail .dgsw::before { content:""; position:absolute; inset:5px 12px auto 12px; height:34%; border-radius:50%; background:linear-gradient(180deg,rgba(255,255,255,.65),rgba(255,255,255,0)); pointer-events:none; }
+.dgrail .dgbuy::after, .dgrail .dgsw::after { content:""; position:absolute; inset:-8px; border-radius:50%; box-shadow:0 0 22px 2px var(--g,rgba(255,200,60,.55)); opacity:.6; animation:dgMedPulse 2.6s ease-in-out infinite; pointer-events:none; }
+@keyframes dgMedPulse { 50% { opacity:1; transform:scale(1.04); } }
+.dgrail .dgbuy:hover, .dgrail .dgsw:hover { transform:translateY(-3px) scale(1.09); filter:brightness(1.12) saturate(1.1); }
+.dgrail .dgbuy:active, .dgrail .dgsw:active { transform:translateY(1px) scale(.94); filter:brightness(.95); }
+.dgrail .dgbuy.t3 { --g:rgba(70,230,130,.7); background:radial-gradient(circle at 50% 30%,#7af0a0,#1f9a52 55%,#0b4a26) !important; }
+.dgrail .dgbuy.t4 { --g:rgba(255,200,60,.8); background:radial-gradient(circle at 50% 30%,#ffe98a,#e0a10f 55%,#7a4a05) !important; }
+.dgrail .dgbuy.t5 { --g:rgba(255,90,230,.75); background:radial-gradient(circle at 50% 30%,#ff9cf0,#c02ad0 55%,#4a0f8a) !important; }
+.dgrail .dgbuy .ic { font-size:0; display:flex; filter:drop-shadow(0 2px 2px rgba(0,0,0,.55)); } .dgrail .dgbuy .ic svg { width:40px; height:40px; }
+/* label under the medallion */
+.dgrail .dgbuy .tx { position:absolute; top:calc(100% + 10px); left:50%; transform:translateX(-50%); width:118px; align-items:center; text-align:center; padding:4px 6px; border-radius:10px; background:rgba(14,4,34,.82); border:1px solid rgba(255,216,77,.6); box-shadow:0 3px 8px rgba(0,0,0,.5); pointer-events:none; }
+.dgrail .dgbuy .tx b { font-size:10.5px; color:#ffe9a8; line-height:1.1; } .dgrail .dgbuy .tx small { font-size:10px; color:#fff; opacity:1; } .dgrail .dgbuy .tx u { text-decoration:none; color:#ffd84d; font-weight:900; }
+/* bet more medallion */
+.dgrail .dgsw { background:radial-gradient(circle at 50% 30%,#6a3aa8,#2a0f58 60%,#12052b) !important; gap:0; --g:rgba(160,110,255,.6); }
+.dgrail .dgknob { display:none; }
+.dgrail .dgsw::before { z-index:1; } .dgrail .dgsw .dgat { position:static; align-items:center; text-align:center; }
+.dgrail .dgsw .dgat b { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:0; z-index:2; }
+.dgrail .dgsw .dgat b::after { content:"+25%"; font-size:21px; font-weight:900; color:#ffe9a8; text-shadow:0 2px 0 #4a2a06, 0 0 10px rgba(255,200,60,.7); }
+.dgrail .dgsw .dgat small { position:absolute; top:calc(100% + 10px); left:50%; transform:translateX(-50%); width:118px; padding:4px 6px; border-radius:10px; background:rgba(14,4,34,.82); border:1px solid rgba(255,216,77,.6); font-size:10px; color:#fff; line-height:1.15; text-align:center; pointer-events:none; }
+.dgrail .dgsw:has(input:checked) { --g:rgba(60,255,140,.85); background:radial-gradient(circle at 50% 30%,#8dffb4,#1fa85a 60%,#0a4a26) !important; }
+.dgrail .dgsw:has(input:checked) .dgat b::after { color:#fff; }
+/* feature box becomes a small caption */
+.dgwrap > .dgfeat { position:absolute; left:50%; bottom:8px; transform:translateX(-50%); z-index:13; padding:3px 12px; border-radius:99px; background:rgba(14,4,34,.8); border:1px solid rgba(255,216,77,.5); width:auto; }
+.dgwrap > .dgfeat > small { display:none; } .dgwrap > .dgfeat .sval { font:800 11px system-ui; color:#ffe9a8; letter-spacing:.02em; }
+@media (max-width:1250px) and (min-width:901px) { .dgrail { width:76px; gap:26px; left:1.5%; } .dgrail .dgbuy, .dgrail .dgsw { width:62px; height:62px; } .dgrail .dgbuy .ic svg { width:30px; height:30px; } .dgrail .dgsw .dgat b::after { font-size:16px; } .dgrail .dgbuy .tx, .dgrail .dgsw .dgat small { width:84px; } .dgrail .dgbuy .tx b { display:none; } }
+@media (max-width:900px) { .dgrail { position:static; transform:none; flex-direction:row; width:auto; gap:14px; padding:10px 0 46px; justify-content:center; flex-wrap:wrap; } .dgrail .dgbuys { flex-direction:row; gap:14px; } .dgwrap > .dgfeat { display:none; } }
+.dgrail, .dgrail .dgbuys { gap:64px; }
+.dgrail { transform:translateY(-48%); }
+.dgrail .dgbuy .ic { filter:brightness(0) invert(1) drop-shadow(0 2px 1px rgba(60,20,0,.7)) !important; } .dgrail .dgbuy .ic svg { width:44px; height:44px; }
+@media (max-width:1250px) and (min-width:901px) { .dgrail, .dgrail .dgbuys { gap:58px; } }
+@media (max-width:900px) { .dgrail, .dgrail .dgbuys { gap:14px; } .dgrail { transform:none; } }
+@media (max-width:900px) { .dgrail { gap:10px; padding:8px 4px 52px; } .dgrail .dgbuys { gap:10px; } .dgrail .dgbuy, .dgrail .dgsw { width:62px; height:62px; } .dgrail .dgbuy .ic svg { width:30px; height:30px; } .dgrail .dgsw .dgat b::after { font-size:16px; }
+  .dgrail .dgbuy .tx, .dgrail .dgsw .dgat small { width:78px; font-size:9px; } .dgrail .dgbuy .tx b { display:none; } }
 
 </style>
 <script>
@@ -9316,6 +9360,27 @@ dgSpinAnim = async function (spin, bet, sp0, acc0, fs) {
   };
 }
 FIT_MAX.dadi = 2.4;
+
+// Dadi Gambit: full-bleed stage + medallion rail (visuals only)
+{
+  const wrap = $("dgWrap"), buys = document.querySelector(".dgbuys"), ante = document.querySelector(".dgante"), info = $("dgInfo") && $("dgInfo").closest(".spanel");
+  if (wrap && buys && ante) {
+    const rail = document.createElement("div"); rail.className = "dgrail";
+    rail.append(ante, buys); wrap.append(rail);
+    if (info) { info.classList.add("dgfeat"); wrap.append(info); }
+  }
+  const fs0 = fitStage;
+  fitStage = function () {
+    if (game !== "dadi") return fs0();
+    const st = document.querySelector("#v-game .stage"), f = $("stageFit");
+    if (!f || $("v-game").classList.contains("hidden")) return;
+    f.style.zoom = 1; f.style.width = "100%";
+    const W = st.clientWidth, H = Math.max(420, innerHeight - (st.getBoundingClientRect().top + scrollY) - 120);
+    let z = 1;
+    for (let i = 0; i < 4; i++) { f.style.zoom = z; f.style.width = (W / z) + "px"; z = Math.max(.6, Math.min(2.4, (H / f.getBoundingClientRect().height) * z)); }
+    f.style.zoom = z; f.style.width = (W / z) + "px";
+  };
+}
 
 // ---------- Mines Autobet: rounds, tiles per round (random or chosen), bet change on win/loss, stop on profit/loss ----------
 (() => {
