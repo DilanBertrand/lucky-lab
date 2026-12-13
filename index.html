@@ -5442,6 +5442,12 @@ aside.aside2 .logo { display:none; }
 .dgbwx { position:relative; font-size:clamp(16px,2vw,26px); font-weight:800; color:#ffe27a; margin-top:6px; }
 @media (max-width:900px) { .dgbwc { display:none; } }
 [data-dgold] { display:none !important; }
+.dgante { margin-bottom:8px; } .dgsw { display:flex; align-items:center; gap:10px; background:rgba(20,6,50,.85); border:2px solid #c58a12; border-radius:12px; padding:8px 10px; cursor:pointer; color:#fff; }
+.dgsw input { display:none; } .dgknob { flex:none; width:38px; height:22px; border-radius:99px; background:#44305f; position:relative; transition:.2s; } .dgknob::after { content:""; position:absolute; left:3px; top:3px; width:16px; height:16px; border-radius:50%; background:#fff; transition:.2s; }
+.dgsw input:checked + .dgknob { background:#2fc46a; } .dgsw input:checked + .dgknob::after { left:19px; } .dgat { display:flex; flex-direction:column; line-height:1.2; } .dgat b { font-size:12px; color:#ffe27a; } .dgat small { font-size:11px; opacity:.85; }
+.dgprize.pulse { animation:dgBoost .2s ease-out; } .dgprize.tally b { color:#ffe27a; }
+.dgdev { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:8px; } .dgdev button, .dgbtn { background:linear-gradient(180deg,#ffd84d,#c58a12); color:#2a1400; border:0; border-radius:9px; padding:8px 10px; font-weight:800; cursor:pointer; } .dgbtn { margin-top:8px; }
+.dgwrap.dgtest::before { content:"TEST – NOT COUNTED"; position:absolute; top:8px; left:50%; transform:translateX(-50%); z-index:40; background:#e83a3a; color:#fff; font-weight:900; font-size:12px; padding:2px 12px; border-radius:99px; display:block !important; opacity:1; right:auto; bottom:auto; }
 
 </style>
 <script>
@@ -8604,7 +8610,7 @@ const dgSnap = g => g.map(c => c.map(x => ({ s: x.s })));
 // one full spin: cascades + (optional) rainbow. gold = persistent matrix [col][row] booleans (mutated). Returns a record with every step for the animation.
 function dgSpin(rng, o) {
   const fs = !!o.fs, gold = o.gold, forceR = !!o.forceR;
-  let grid = Array.from({ length: DG.COLS }, () => Array.from({ length: DG.ROWS }, () => dgCell(rng, fs)));
+  let grid = o.grid ? o.grid.map(c => c.map(x => ({ s: x.s }))) : Array.from({ length: DG.COLS }, () => Array.from({ length: DG.ROWS }, () => dgCell(rng, fs)));
   if (forceR && !grid.some(c => c.some(x => x.s === "R"))) { const c = Math.floor(rng() * DG.COLS), r = Math.floor(rng() * DG.ROWS); grid[c][r] = { s: "R" }; }
   const steps = []; let win = 0, cap = o.capLeft ?? DG.MAXWIN;
   steps.push({ type: "drop", grid: dgSnap(grid), gold: gold.map(c => c.slice()) });
@@ -8807,7 +8813,11 @@ async function dgSpinAnim(spin, bet, sp0, acc0, fs) {
       for (const [p, ch] of chips) if (p.t !== "clover" && p.mult > 1 && p.t !== "pot") { ch.textContent = dgFmtX(p.final); ch.parentElement.classList.add("boost"); }
       const pots = chips.filter(([p]) => p.t === "pot");
       if (chips.some(([p]) => p.t === "clover")) await w(450);
-      for (const [p, ch] of pots) { ch.textContent = dgFmtX(p.final); ch.parentElement.classList.add("boost"); await w(350); }
+      for (const [p, ch] of pots) {
+        let tal = 0; ch.parentElement.classList.add("tally");
+        for (const [q, cq] of chips) { if (q.t === "pot" || q.t === "clover") continue; tal += q.final; cq.parentElement.classList.add("pulse"); ch.textContent = dgFmtX(tal); try { ngTone(600 + Math.min(900, tal * 15), 900, .06, "triangle", .04); } catch (e) { } await w(110); cq.parentElement.classList.remove("pulse"); }
+        ch.textContent = dgFmtX(p.final); ch.parentElement.classList.add("boost"); await w(350);
+      }
       acc += roll.total; dgWinText(bet, acc); dgMood("win", 1400);
       await w(700);
       [...$(DGK + "Grid").querySelectorAll(".dgprize")].forEach(x => x.remove());
@@ -8825,11 +8835,11 @@ async function dgSpinAnim(spin, bet, sp0, acc0, fs) {
 // ------- history -------
 const dgHistLoad = () => { try { return JSON.parse(localStorage.getItem("luckyDadiHist") || "[]"); } catch (e) { return []; } };
 let dgRoundNo = +(localStorage.getItem("luckyDadiRound") || 0);
-function dgRecord(R, bet, buy, startBal) {
+function dgRecord(R, bet, buy, startBal, extra) {
   const stats = { casc: 0, sq: 0, rb: 0 };
   [R.base].concat(R.fs || []).forEach(sp => { if (!sp) return; stats.casc += sp.steps.filter(s => s.type === "win").length; stats.sq += sp.steps.reduce((a, s) => a + (s.newGold ? s.newGold.length : 0), 0); stats.rb += sp.rainbow ? sp.rainbow.n : 0; });
   const baseW = R.base ? R.base.cascWin : 0, rbW = (R.base ? R.base.rwin : 0), fsW = (R.fs || []).reduce((a, s) => a + s.win, 0);
-  const cost = buy ? r2(bet * cfgDadi().C.BUY) : bet, tot = r2(bet * R.total);
+  const cost = buy ? r2(bet * cfgDadi().C.BUY) : r2(bet + (extra || 0)), tot = r2(bet * R.total); dgStatsAdd(R, cost, tot, stats);
   dgRoundNo++; localStorage.setItem("luckyDadiRound", dgRoundNo);
   const h = dgHistLoad(); h.unshift({ n: dgRoundNo, t: Date.now(), bet, sb: r2(startBal), base: r2(bet * baseW), rb: r2(bet * rbW), bonus: r2(bet * fsW), tot, net: r2(tot - cost), eb: r2(startBal - cost + tot), casc: stats.casc, sq: stats.sq, rbs: stats.rb, lvl: R.bonus || 0, buy: !!buy, max: !!R.capped });
   localStorage.setItem("luckyDadiHist", JSON.stringify(h.slice(0, 100)));
@@ -8849,12 +8859,13 @@ function dgShowHist() {
 const DG_BUY = 17, DG_TIERS = [[3, 17, "b3", "🍀"], [4, 50, "b4", "💰"], [5, 175, "b5", "🌈"]];
 nsMake({
   id: "dadi", k: DGK, title: `<span id="dgTitle">DADI GAMBIT</span>`, cls: "dgwrap", cols: DG.COLS, rows: DG.ROWS, C: { BUY: DG_BUY }, width: "min(600px,66vw,calc((100vh - 330px) * 1.2))",
-  round: (rng, buy) => {
-    const bet = r2(parseFloat($("bet").value)) || 0, R = dgRound(rng, buy, { level: cfgDadi().tier || 3 }); const startBal = S.bal + (buy ? r2(bet * cfgDadi().C.BUY) : bet);
-    try { dgRecord(R, bet, buy, startBal); } catch (e) { }
+  round: (rng, buy, o) => {
+    const bet = r2(parseFloat($("bet").value)) || 0, ante = !!(o && o.ante) && !buy; DG.SCm = ante ? 1.28 : 1; let R; try { R = dgRound(rng, buy, { level: cfgDadi().tier || 3 }); } finally { DG.SCm = 1; } const extra = ante ? r2(bet * .25) : 0, startBal = S.bal + (buy ? r2(bet * cfgDadi().C.BUY) : bet + extra);
+    try { dgRecord(R, bet, buy, startBal, extra); } catch (e) { }
     cfgDadi().lvl = R.bonus; return R;
   },
   icon: s => dgSym(s), cell: x => dgCellHtml(x, false), idle: () => Array.from({ length: DG.COLS }, () => Array.from({ length: DG.ROWS }, () => dgCell(rand, false))),
+  opts: () => ({ ante: !!DGL.ante }),
   spinAnim: (sp_, bet, sp, acc, fs) => dgSpinAnim(sp_, bet, sp, acc, fs), buyBg: "linear-gradient(135deg,#f5c542,#7a2a9c)", buyIcon: "👵", buyName: "Luck of the Dadı",
   get fsTitle() { const l = cfgDadi().lvl || 3; return dgt()["b" + l] + `<br><small>${DG.BONUS[l].spins} ${DGL.lang === "tr" ? "BEDAVA ÇEVİRME" : "FREE SPINS"}</small>`; }, fsInfo: (i, fs) => dgt().fsi(i + 1, fs.length, dgGoldCount(fs[i].steps[0].gold)), infoIdle: "Super Cascades · golden squares · rainbows",
   desc: "6×5 cluster pays (5+, up, down, left, right) · Super Cascades · golden squares · rainbow coins, clovers and pots · 3/4/5 scatters = 3 free-spin bonuses · max win 10,000×",
@@ -8907,6 +8918,91 @@ async function dgBigWin(x, payout) {
   ov.classList.add("out"); await wait(300); ov.remove(); dgMood("idle");
 }
 { const bw0 = bigWinShow; bigWinShow = (x, p) => (game === "dadi" ? dgBigWin(x, p) : bw0(x, p)); }
+// ------- bet-more toggle (bonus odds) -------
+{
+  const side = $("slotSide"), box = document.createElement("div"); box.dataset.g = "dadi"; box.className = "hidden dgante";
+  box.innerHTML = `<label class="dgsw"><input type="checkbox" id="dgAnte"><span class="dgknob"></span><span class="dgat"></span></label>`;
+  side.insertBefore(box, document.querySelector(".dgbuys"));
+  const upd = () => { $("dgAnte").checked = !!DGL.ante; box.querySelector(".dgat").innerHTML = DGL.lang === "tr" ? `<b>DAHA FAZLA BAHİS +%25</b><small>Bonus şansı artar · toplam ${fmt(r2((parseFloat($("bet").value) || 0) * 1.25))}</small>` : `<b>BET MORE +25%</b><small>Better bonus odds · total ${fmt(r2((parseFloat($("bet").value) || 0) * 1.25))}</small>`; };
+  $("dgAnte").onchange = e => { DGL.ante = e.target.checked; upd(); };
+  $("bet").addEventListener("input", upd); ["half", "dbl"].forEach(id => $(id) && $(id).addEventListener("click", () => setTimeout(upd)));
+  const l0 = window.__dgLab; window.__dgLab = () => { l0(); upd(); };
+  const prev = $("dgBLang").onclick; $("dgBLang").onclick = () => { prev(); upd(); }; upd();
+}
+// ------- free-spins summary -------
+{
+  const nb0 = nsBig;
+  nsBig = async function (cfg, text, ms, size) {
+    if (cfg.id !== "dadi" || !/FREE SPINS WIN/.test(text)) return nb0(cfg, text, ms, size);
+    const amt = (text.split("<br>")[1] || "").trim(), L = cfg.lvl || 3, ov = document.createElement("div"); ov.className = "dgbw dgfs"; ov.style.setProperty("--c", "#ffd84d");
+    ov.innerHTML = `<div class="dgbwr"></div><img class="dgbwc" src="${DGART.ch}" alt=""><div class="dgbwt" style="font-size:clamp(30px,5vw,64px)">${dgt()["b" + L]}</div><div class="dgbwx" style="font-size:clamp(18px,2.4vw,30px)">${dgt().fsw}</div><div class="dgbwn done">${amt}</div><div class="dgbwx">${DGL.lang === "tr" ? "devam için tıkla" : "click to collect"}</div>`;
+    document.body.append(ov); try { ngJingle(); confetti(100); } catch (e) { }
+    await new Promise(r => { const tm = setTimeout(r, 3200); ov.onclick = () => { clearTimeout(tm); r(); }; });
+    ov.classList.add("out"); await wait(250); ov.remove();
+  };
+}
+// ------- stats report (kept separately: last 2000 rounds' results) -------
+function dgStatsLoad() { try { return JSON.parse(localStorage.getItem("luckyDadiStats") || "null") || { n: 0, wager: 0, paid: 0, hits: 0, casc: 0, sq: 0, rbR: 0, bon: 0, bonWin: 0, max: 0, res: [] }; } catch (e) { return { n: 0, wager: 0, paid: 0, hits: 0, casc: 0, sq: 0, rbR: 0, bon: 0, bonWin: 0, max: 0, res: [] }; }
+}
+function dgStatsAdd(R, cost, tot, st2) {
+  const S2 = dgStatsLoad(), bet = r2(parseFloat($("bet").value)) || 1;
+  S2.n++; S2.wager = r2(S2.wager + cost); S2.paid = r2(S2.paid + tot); if (tot > 0) S2.hits++; S2.casc += st2.casc; S2.sq += st2.sq; if (st2.rb) S2.rbR++;
+  if (R.bonus) { S2.bon++; S2.bonWin = r2(S2.bonWin + (R.fs || []).reduce((a, s) => a + s.win, 0) * bet); }
+  if (R.total > S2.max) S2.max = r2(R.total); S2.res.push(+(R.total * bet / cost).toFixed(3)); if (S2.res.length > 2000) S2.res.shift();
+  localStorage.setItem("luckyDadiStats", JSON.stringify(S2));
+}
+function dgShowStats() {
+  const s2 = dgStatsLoad(), L = DGL.lang === "tr", n = s2.n; const r = s2.res.slice().sort((a, b) => a - b), pc = q => r.length ? r[Math.min(r.length - 1, Math.floor(q * r.length))] : 0;
+  const mean = r.length ? r.reduce((a, b) => a + b, 0) / r.length : 0, sd = r.length ? Math.sqrt(r.reduce((a, b) => a + (b - mean) ** 2, 0) / r.length) : 0;
+  const row = (k, v) => `<tr><td>${k}</td><td><b>${v}</b></td></tr>`, f = x => (isFinite(x) ? x : 0);
+  dgModal(`<h2>${L ? "İstatistik raporu" : "Stats report"}</h2><p>${L ? "Bu hesapta oynanan eller (test menüsü sayılmaz)." : "Rounds played on this account (the test menu is not counted)."}</p><table class="dgtab">${[
+    [L ? "Oynanan el" : "Rounds", n], ["RTP", n ? (s2.paid / s2.wager * 100).toFixed(2) + "%" : "–"], [L ? "İsabet oranı" : "Hit rate", n ? (s2.hits / n * 100).toFixed(1) + "%" : "–"],
+    [L ? "Ort. kaskad" : "Avg cascades", n ? (s2.casc / n).toFixed(2) : "–"], [L ? "Ort. altın kare" : "Avg golden squares", n ? (s2.sq / n).toFixed(2) : "–"],
+    [L ? "Gökkuşağı sıklığı" : "Rainbow frequency", s2.rbR ? "1 / " + (n / s2.rbR).toFixed(1) : "–"], [L ? "Bonus sıklığı" : "Bonus frequency", s2.bon ? "1 / " + (n / s2.bon).toFixed(1) : "–"],
+    [L ? "Ort. bonus kazancı" : "Avg bonus win", s2.bon ? fmt(r2(s2.bonWin / s2.bon)) : "–"], [L ? "En yüksek kazanç" : "Max win", s2.max ? s2.max + "×" : "–"],
+    [L ? "Standart sapma" : "Std deviation", f(sd).toFixed(2) + "×"], [L ? "Medyan" : "Median", pc(.5).toFixed(2) + "×"], ["P90 / P99 / P99.9", pc(.9).toFixed(2) + "× / " + pc(.99).toFixed(1) + "× / " + pc(.999).toFixed(1) + "×"],
+  ].map(x => row(x[0], x[1])).join("")}</table><p style="opacity:.7;font-size:12px">${L ? "Medyan, sapma ve yüzdelikler son 2000 elden hesaplanır." : "Median, deviation and percentiles use the last 2000 rounds."} ${L ? "Hedef RTP %96,34; gerçek sonuç az elde çok oynar." : "Target RTP is 96.34%; real results swing a lot over few rounds."}</p>`);
+}
+// ------- dev test menu (nothing here touches balance, history or stats) -------
+const DGDEV = {
+  normal: () => ({}),
+  rainbow: () => ({ gold: 14, forceR: 1 }), b1: () => ({ level: 3 }), b2: () => ({ level: 4 }), b3: () => ({ level: 5 }),
+  clover: () => ({ gold: 16, forceR: 1, pr: [["none", 30], ["bronze", 25], ["silver", 10], ["clover", 35]] }), pot: () => ({ gold: 16, forceR: 1, pr: [["none", 25], ["bronze", 30], ["silver", 12], ["gold", 6], ["pot", 27]] }),
+  maxwin: () => ({ k: 1e6, grid: Array.from({ length: 6 }, () => Array.from({ length: 5 }, () => ({ s: 8 }))) }), allgold: () => ({ gold: 30, forceR: 1 }),
+};
+async function dgDevRun(kind, custom) {
+  const cfg = NS.dadi; if (cfg.busy) return; const d = DGDEV[kind]();
+  const save = { PR: DG.PR, K: DG.K, M: DG.MAXWIN }; cfg.busy = busy = true;
+  try {
+    if (d.pr) DG.PR = d.pr; if (d.k) DG.K = d.k;
+    const bet = r2(parseFloat($("bet").value)) || 1; let R;
+    if (d.level) R = dgRound(rand, true, { level: d.level });
+    else {
+      const gold = dgGold(); if (d.gold) { const cells = []; for (let c = 0; c < 6; c++) for (let r = 0; r < 5; r++) cells.push([c, r]); cells.sort(() => rand() - .5).slice(0, d.gold).forEach(([c, r]) => { gold[c][r] = true; }); }
+      const grid = custom || d.grid; const sp = dgSpin(rand, { gold, forceR: !!d.forceR, grid });
+      R = { base: sp, fs: null, total: sp.win, bonus: !sp.capped && sp.scat >= 3 ? Math.min(5, sp.scat) : 0 };
+      if (R.bonus) { const B = DG.BONUS[R.bonus]; R.fs = []; let g = dgGold(); for (let i = 0; i < B.spins; i++) { const x = dgSpin(rand, { fs: true, gold: g, forceR: B.forceR }); R.total += x.win; g = (!B.perm && x.rainbow) ? dgGold() : x.goldAfter; x.goldKept = g.map(c => c.slice()); x.left = B.spins - i - 1; R.fs.push(x); } }
+    }
+    cfg.lvl = R.bonus; $("dgWin").textContent = ""; let acc = 0; const sp0 = DGL.speed;
+    $("dgWrap").classList.add("dgtest");
+    if (R.base) { await dgSpinAnim(R.base, bet, 1, 0, false); acc += R.base.win; }
+    if (R.fs) { await nb0Big(cfg, dgt()["b" + R.bonus], 1400); for (let i = 0; i < R.fs.length; i++) { cfg.setInfo(cfg.fsInfo(i, R.fs)); await dgSpinAnim(R.fs[i], bet, .8, acc, true); acc += R.fs[i].win; } cfg.setInfo(""); }
+    msg(`TEST ${kind}: ${R.total.toFixed(2)}× (${DGL.lang === "tr" ? "sayılmaz" : "not counted"})`, "");
+  } catch (e) { console.error(e); } finally { DG.PR = save.PR; DG.K = save.K; $("dgWrap").classList.remove("dgtest"); cfg.busy = busy = false; }
+}
+const nb0Big = (cfg, t, ms) => nsBig(cfg, t, ms);
+function dgShowDev() {
+  const L = DGL.lang === "tr", items = [["normal", L ? "Normal çevirme" : "Normal spin"], ["rainbow", L ? "Gökkuşağı testi" : "Test rainbow"], ["b1", L ? "Bonus 1" : "Bonus 1 (8 spins)"], ["b2", "Bonus 2 (12)"], ["b3", "Bonus 3 (12 + rainbow)"], ["clover", L ? "Yonca testi" : "Test clovers"], ["pot", L ? "Altın Küp testi" : "Test Pot of Gold"], ["maxwin", L ? "Maks kazanç testi" : "Max-win test"], ["allgold", L ? "Tüm kareler altın" : "All gold squares"]];
+  dgModal(`<h2>${L ? "Geliştirici test menüsü" : "Developer test menu"}</h2><p>${L ? "Bu testler bakiyeyi, geçmişi ve istatistikleri etkilemez." : "These tests never touch your balance, history or stats."}</p><div class="dgdev">${items.map(i => `<button data-k="${i[0]}">${i[1]}</button>`).join("")}</div><h3>${L ? "Özel tahta" : "Custom grid"}</h3><p style="font-size:12px">${L ? "30 sayı: 0-4 taşlar, 5 yüzük, 6 inci, 7 saat, 8 elmas, 9 kese, 10 sandık, 11 Dadı, S scatter, R gökkuşağı (soldan sağa sütun sütun, her sütun 5)." : "30 values: 0-4 gems, 5 ring, 6 pearls, 7 watch, 8 diamond, 9 pouch, 10 chest, 11 Dadi, S scatter, R rainbow (column by column, 5 per column)."}</p><textarea id="dgCg" rows="3" style="width:100%;background:#0d0524;color:#fff;border:1px solid #c58a12;border-radius:8px;padding:6px" placeholder="0,0,0,1,2, ..."></textarea><button id="dgCgGo" class="dgbtn">${L ? "Çalıştır" : "Run"}</button>`);
+  const box = document.querySelector(".dgmodal:last-child");
+  box.querySelectorAll(".dgdev button").forEach(b => b.onclick = () => { box.remove(); dgDevRun(b.dataset.k); });
+  $("dgCgGo").onclick = () => { const v = $("dgCg").value.split(/[\s,]+/).filter(Boolean).map(x => (/^\d+$/.test(x) ? +x : x.toUpperCase())); if (v.length !== 30 || v.some(x => !(typeof x === "number" ? x >= 0 && x <= 11 : x === "S" || x === "R"))) { $("dgCg").style.borderColor = "#f55"; return; } box.remove(); const grid = Array.from({ length: 6 }, (_, c) => v.slice(c * 5, c * 5 + 5).map(s => ({ s }))); dgDevRun("normal", grid); };
+}
+{
+  const t = document.querySelector(".dgtools .dgsp"); t.insertAdjacentHTML("afterend", `<button id="dgBStats"></button><button id="dgBDev">🛠</button>`);
+  const u = () => { $("dgBStats").textContent = "📊 " + (DGL.lang === "tr" ? "İstatistik" : "Stats"); }; u();
+  $("dgBStats").onclick = dgShowStats; $("dgBDev").onclick = dgShowDev; const pl = $("dgBLang").onclick; $("dgBLang").onclick = () => { pl(); u(); };
+}
 
 // ---------- Mines Autobet: rounds, tiles per round (random or chosen), bet change on win/loss, stop on profit/loss ----------
 (() => {
