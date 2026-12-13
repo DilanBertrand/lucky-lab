@@ -5687,6 +5687,14 @@ aside.aside2 .logo { display:none; }
 .dgsym.s-5, .dgsym.s-6, .dgsym.s-7, .dgsym.s-9, .dgsym.s-10, .dgsym.s-11 { filter:drop-shadow(0 3px 3px rgba(0,0,0,.6)); }
 .dgsym.s-S, .dgsym.s-R { filter:drop-shadow(0 2px 7px rgba(255,230,120,.85)); }
 .dgc { will-change:auto; } .dgsym { will-change:transform; backface-visibility:hidden; }
+.dgcrays { width:170%; -webkit-mask-image:none; mask-image:none; opacity:.55; will-change:transform; }
+.dgct { filter:drop-shadow(0 5px 0 rgba(0,0,0,.45)); }
+/* cascade multiplier chip */
+.dgmulti { position:absolute; right:3%; top:150px; z-index:15; text-align:center; padding:6px 16px 8px; border-radius:16px; background:linear-gradient(180deg,#fff0a8,#e0a42a 55%,#a8700f); border:2px solid #5a310a; box-shadow:0 6px 14px rgba(0,0,0,.6), 0 0 18px rgba(255,200,60,.7); pointer-events:none; }
+.dgmulti small { display:block; font:900 9px system-ui; letter-spacing:.14em; color:#5a310a; } .dgmulti b { display:block; font:900 30px "Arial Black",system-ui; color:#3a1c00; text-shadow:0 1px 0 rgba(255,255,255,.6); line-height:1; }
+.dgmulti[data-lv="2"] { box-shadow:0 6px 14px rgba(0,0,0,.6), 0 0 26px rgba(255,120,40,.9); } .dgmulti[data-lv="3"] { background:linear-gradient(180deg,#ffd0f4,#d02ad8 55%,#6a1090); box-shadow:0 6px 14px rgba(0,0,0,.6), 0 0 30px rgba(255,90,240,.95); } .dgmulti[data-lv="3"] b, .dgmulti[data-lv="3"] small { color:#fff; text-shadow:0 2px 0 #3a0a50; }
+@media (max-width:900px) { .dgmulti { top:auto; bottom:6%; right:3%; transform:scale(.8); } }
+#dgMeter .dgbar { width:72px !important; }
 
 </style>
 <script>
@@ -8816,23 +8824,24 @@ const DGART = {sA:'data:image/webp;base64,UklGRoAMAgBXRUJQVlA4WAoAAAAQAAAA/wIA/w
 const DG = {
   COLS: 6, ROWS: 5, MAXWIN: 10000, MIN: 5,
   // symbol ids 0-4 low gems, 5-7 mid, 8-11 high; "S" scatter, "R" rainbow
-  W: [30, 30, 30, 30, 30, 4, 4, 4, 2, 2, 1.5, 1], SC: 2.7, RB: 0.4, RBF: 1.2,
-  PAY: [[.10, .25, .5, 1, 2.5, 6], [.11, .27, .55, 1.1, 2.7, 6.5], [.12, .29, .6, 1.2, 2.9, 7], [.13, .31, .65, 1.3, 3.1, 7.5], [.14, .33, .7, 1.4, 3.3, 8],
-    [.25, .6, 1.2, 2.5, 6, 15], [.3, .7, 1.4, 3, 7, 18], [.35, .8, 1.6, 3.5, 8, 20],
-    [.5, 1.2, 2.5, 5, 12, 30], [.6, 1.4, 3, 6, 15, 40], [.8, 2, 4, 8, 20, 50], [1, 2.5, 5, 10, 25, 75]],
-  K: 5.65,
+  W: [30, 30, 30, 30, 30, 4, 4, 4, 2, 2, 1.5, 1], SC: 2.7, RB: 0.07, RBF: 1.2,
+  PAY: [[.05, .12, .4, 1.2, 4, 12], [.055, .13, .43, 1.3, 4.3, 13], [.06, .14, .46, 1.4, 4.6, 14], [.065, .15, .5, 1.5, 5, 15], [.07, .16, .55, 1.6, 5.5, 16],
+    [.15, .4, 1.2, 3, 10, 30], [.18, .45, 1.4, 3.5, 12, 35], [.2, .5, 1.6, 4, 14, 40],
+    [.3, .9, 3, 8, 25, 70], [.35, 1.1, 3.5, 9, 30, 80], [.45, 1.4, 4.5, 12, 40, 110], [.6, 1.8, 6, 16, 55, 160]],
+  CM: [1, 2, 3, 4, 5, 6, 8, 10], MCAP: 100, RMIN: 4, RNONE: 160, GOLDPUSH: .03,
+  K: 8.3,
   // what a golden square turns into when a Rainbow fires
-  PR: [["none", 77], ["bronze", 13.5], ["silver", 3.8], ["gold", .75], ["clover", 3], ["pot", 1.95]],
+  PR: [["bronze", 24], ["silver", 8], ["gold", 1.6], ["clover", 8], ["pot", 4]],
   BRONZE: [[.2, 30], [.4, 25], [.6, 15], [1, 12], [1.5, 8], [2, 6], [3, 3], [4, 1]],
   SILVER: [[5, 35], [7, 25], [10, 20], [15, 12], [20, 8]],
   GOLD: [[25, 35], [50, 30], [75, 15], [100, 10], [150, 5], [250, 3], [500, 2]],
   CLOVER: [[2, 40], [3, 25], [4, 15], [5, 10], [7, 6], [10, 4]],
-  BONUS: { 3: { name: "Luck of the Dadı", spins: 8, perm: false, forceR: false }, 4: { name: "Dadı's Golden Treasure", spins: 12, perm: true, forceR: false }, 5: { name: "Dadı's Ultimate Rainbow", spins: 12, perm: true, forceR: true } },
+  BONUS: { 3: { name: "Luck of the Dadı", spins: 8, perm: true, forceR: false, rbf: .31, rn: 1 }, 4: { name: "Dadı's Golden Treasure", spins: 12, perm: true, forceR: false, rbf: .47, rn: 1 }, 5: { name: "Dadı's Ultimate Rainbow", spins: 12, perm: true, forceR: true, rn: 2.1 } },
 };
 const dgPick = (rng, l) => { let t = 0; for (const x of l) t += x[1]; let v = rng() * t; for (const [a, w] of l) { v -= w; if (v < 0) return a; } return l[0][0]; };
 const dgTier = n => n >= 17 ? 5 : n >= 13 ? 4 : n >= 10 ? 3 : n >= 8 ? 2 : n >= 6 ? 1 : 0;
 function dgCell(rng, fs) {
-  const SCe = DG.SC * (DG.SCm || 1), tot = DG.W.reduce((a, b) => a + b, 0) + SCe + (fs ? DG.RBF : DG.RB); let x = rng() * tot;
+  const SCe = DG.SC * (DG.SCm || 1), tot = DG.W.reduce((a, b) => a + b, 0) + SCe + (fs ? (DG.RBFL != null ? DG.RBFL : DG.RBF) : DG.RB); let x = rng() * tot;
   for (let i = 0; i < DG.W.length; i++) { x -= DG.W[i]; if (x < 0) return { s: i }; }
   x -= SCe; return x < 0 ? { s: "S" } : { s: "R" };
 }
@@ -8852,17 +8861,18 @@ function dgSpin(rng, o) {
   const fs = !!o.fs, gold = o.gold, forceR = !!o.forceR;
   let grid = o.grid ? o.grid.map(c => c.map(x => ({ s: x.s }))) : Array.from({ length: DG.COLS }, () => Array.from({ length: DG.ROWS }, () => dgCell(rng, fs)));
   if (forceR && !grid.some(c => c.some(x => x.s === "R"))) { const c = Math.floor(rng() * DG.COLS), r = Math.floor(rng() * DG.ROWS); grid[c][r] = { s: "R" }; }
-  const steps = []; let win = 0, cap = o.capLeft ?? DG.MAXWIN;
+  const steps = []; let chainN = 0; let win = 0, cap = o.capLeft ?? DG.MAXWIN;
   steps.push({ type: "drop", grid: dgSnap(grid), gold: gold.map(c => c.slice()) });
   for (let guard = 0; guard < 60; guard++) {
     const cl = dgClusters(grid); if (!cl.length) break;
+    const mult = DG.CM[Math.min(chainN, DG.CM.length - 1)]; chainN++; cl.forEach(x => { x.pay *= mult; });
     let pay = cl.reduce((a, b) => a + b.pay, 0), hit = false;
     if (win + pay >= cap) { pay = cap - win; hit = true; }
     win += pay;
     const removeTypes = new Set(cl.map(x => x.s)), newGold = [];
     cl.forEach(x => x.cells.forEach(([c, r]) => { if (!gold[c][r]) newGold.push([c, r]); gold[c][r] = true; }));
     const before = dgSnap(grid);
-    steps.push({ type: "win", grid: before, clusters: cl.map(x => ({ s: x.s, cells: x.cells, pay: x.pay })), removeTypes: [...removeTypes], newGold, gold: gold.map(c => c.slice()), pay, hit });
+    steps.push({ type: "win", mult, grid: before, clusters: cl.map(x => ({ s: x.s, cells: x.cells, pay: x.pay })), removeTypes: [...removeTypes], newGold, gold: gold.map(c => c.slice()), pay, hit });
     if (hit) break;
     // Super Cascades: every symbol of a winning type leaves the board, the rest fall, new symbols drop in at the top
     grid = grid.map(col => { const keep = col.filter(x => !removeTypes.has(x.s)); const add = Array.from({ length: DG.ROWS - keep.length }, () => Object.assign(dgCell(rng, fs), { fresh: true })); return add.concat(keep); });
@@ -8872,21 +8882,33 @@ function dgSpin(rng, o) {
   const scat = grid.reduce((a, c) => a + c.filter(x => x.s === "S").length, 0), rbs = grid.reduce((a, c) => a + c.filter(x => x.s === "R").length, 0);
   let rainbow = null, rwin = 0;
   if (!capped && rbs > 0) {
-    rainbow = { n: rbs, rolls: [] };
+    rainbow = { n: rbs, rolls: [] }; let board = [];
     for (let k = 0; k < rbs; k++) {
-      const cells = []; for (let c = 0; c < DG.COLS; c++) for (let r = 0; r < DG.ROWS; r++) if (gold[c][r]) {
-        const t = dgPick(rng, DG.PR); if (t === "none") continue;
-        const p = { c, r, t, v: 0 };
-        if (t === "bronze") p.v = dgPick(rng, DG.BRONZE); else if (t === "silver") p.v = dgPick(rng, DG.SILVER); else if (t === "gold") p.v = dgPick(rng, DG.GOLD); else if (t === "clover") p.v = dgPick(rng, DG.CLOVER);
-        cells.push(p);
+      // a Rainbow always does something: make sure there are golden squares to wake
+      const added = []; let gcount = dgGoldCount(gold);
+      if (gcount < DG.RMIN) { const free = []; for (let c = 0; c < DG.COLS; c++) for (let r = 0; r < DG.ROWS; r++) if (!gold[c][r]) free.push([c, r]);
+        while (gcount < DG.RMIN && free.length) { const [c, r] = free.splice(Math.floor(rng() * free.length), 1)[0]; gold[c][r] = true; added.push([c, r]); gcount++; } }
+      const taken = new Set(board.map(p => p.c + "," + p.r)), nOv = DG.PR.find(x => x[0] === "none"), nW = (nOv ? nOv[1] : DG.RNONE / (1 + DG.GOLDPUSH * gcount)) * (fs && o.level ? DG.BONUS[o.level].rn : 1), prl = DG.PR.filter(x => x[0] !== "none"), cells = [];
+      for (let c = 0; c < DG.COLS; c++) for (let r = 0; r < DG.ROWS; r++) if (gold[c][r] && !taken.has(c + "," + r)) {
+        const t = dgPick(rng, [["none", nW]].concat(prl)); if (t === "none") continue; cells.push({ c, r, t, v: 0 });
       }
-      // clovers add their value to every coin and pot in the 8 squares around them (stacking is additive: x2 + x3 = x5)
+      const mk = p => { p.v = p.t === "bronze" ? dgPick(rng, DG.BRONZE) : p.t === "silver" ? dgPick(rng, DG.SILVER) : p.t === "gold" ? dgPick(rng, DG.GOLD) : p.t === "clover" ? dgPick(rng, DG.CLOVER) : 0; };
+      cells.forEach(mk);
+      // guarantee at least one coin or pot
+      if (!cells.some(p => p.t !== "clover")) {
+        const spots = []; for (let c = 0; c < DG.COLS; c++) for (let r = 0; r < DG.ROWS; r++) if (gold[c][r] && !taken.has(c + "," + r)) spots.push([c, r]);
+        if (spots.length) { const [c, r] = spots[Math.floor(rng() * spots.length)], at = cells.findIndex(p => p.c === c && p.r === r), p = { c, r, t: rng() < .22 ? "silver" : rng() < .12 ? "pot" : "bronze", v: 0, forced: true }; mk(p); if (at >= 0) cells[at] = p; else cells.push(p); }
+      }
+      // clovers MULTIPLY the coins and pots touching them (8 squares); overlapping clovers stack by multiplying
       const clovers = cells.filter(p => p.t === "clover");
-      cells.forEach(p => { if (p.t === "clover") return; let add = 0; clovers.forEach(cv => { if (Math.abs(cv.c - p.c) <= 1 && Math.abs(cv.r - p.r) <= 1) add += cv.v; }); p.mult = add > 0 ? add : 1; if (p.t !== "pot") p.final = p.v * p.mult; });
-      const coinSum = cells.filter(p => p.t !== "pot" && p.t !== "clover").reduce((a, p) => a + p.final, 0);
-      cells.forEach(p => { if (p.t === "pot") p.final = coinSum * p.mult; });
-      const total = cells.reduce((a, p) => a + (p.final || 0), 0) * DG.K2;
-      rainbow.rolls.push({ cells, total, coinSum });
+      cells.forEach(p => { if (p.t === "clover") return; let m = 1; clovers.forEach(cv => { if (Math.abs(cv.c - p.c) <= 1 && Math.abs(cv.r - p.r) <= 1) m *= cv.v; }); p.mult = Math.min(m, DG.MCAP); if (p.t !== "pot") p.final = p.v * p.mult; });
+      const newCoins = cells.filter(p => p.t !== "pot" && p.t !== "clover");
+      // a Pot of Gold collects EVERY coin on the board (earlier rainbows of this spin included) and then clears them
+      const collected = board.concat(newCoins.map(p => ({ c: p.c, r: p.r, t: p.t, final: p.final }))), coinSum = collected.reduce((a, p) => a + p.final, 0), pots = cells.filter(p => p.t === "pot");
+      pots.forEach(p => { p.final = coinSum * p.mult; p.coins = collected.length; });
+      const total = (newCoins.reduce((a, p) => a + p.final, 0) + pots.reduce((a, p) => a + p.final, 0)) * DG.K2;
+      rainbow.rolls.push({ cells, total, coinSum, carried: board.map(p => ({ ...p })), added, potSum: pots.length ? coinSum : 0, gcount });
+      board = pots.length ? [] : collected;
       rwin += total;
     }
     if (win + rwin >= cap) { rwin = cap - win; rainbow.hit = true; }
@@ -8895,6 +8917,7 @@ function dgSpin(rng, o) {
   return { steps, grid: dgSnap(grid), win, cascWin: win - rwin, rwin, scat, rainbow, capped: win >= cap, goldAfter: gold.map(c => c.slice()) };
 }
 DG.K2 = 1;
+const dgChance = g => { const nW = DG.RNONE / (1 + DG.GOLDPUSH * g), t = DG.PR.reduce((a, x) => a + x[1], 0); return Math.round(100 * t / (t + nW)); };
 const dgGold = () => Array.from({ length: DG.COLS }, () => Array(DG.ROWS).fill(false));
 const dgGoldCount = g => g.reduce((a, c) => a + c.filter(Boolean).length, 0);
 // a whole round: base spin, then the bonus it triggers (if any). opt.level forces a bonus (3/4/5) for buys and tests.
@@ -8908,7 +8931,7 @@ function dgRound(rng, buy, o) {
   if (bonus && total < DG.MAXWIN) {
     const B = DG.BONUS[bonus]; fs = []; let gold = dgGold();
     for (let i = 0; i < B.spins; i++) {
-      const sp = dgSpin(rng, { fs: true, gold, forceR: B.forceR, capLeft: DG.MAXWIN - total }); total += sp.win;
+      DG.RBFL = B.rbf != null ? B.rbf : null; const sp = dgSpin(rng, { fs: true, gold, forceR: B.forceR, level: bonus, capLeft: DG.MAXWIN - total }); DG.RBFL = null; total += sp.win;
       // Luck of the Dadi: squares stay until a Rainbow fires; the other two levels keep them to the end
       if (!B.perm && sp.rainbow) gold = dgGold(); else gold = sp.goldAfter;
       sp.goldKept = gold.map(c => c.slice()); sp.left = B.spins - i - 1; fs.push(sp);
@@ -8927,24 +8950,24 @@ const DGT = {
     b3: "LUCK OF THE DADI", b4: "DADI'S GOLDEN TREASURE", b5: "DADI'S ULTIMATE RAINBOW", fsi: (i, n, g) => `Free spin <b>${i}/${n}</b> · golden squares <b>${g}</b>`, fsw: "FREE SPINS WIN", buy: "Luck of the Dadi",
     close: "Close", bonus: "Bonus", base: "Base", total: "Total", net: "Net", bet: "Bet", time: "Time", round: "Round", startb: "Start bal.", endb: "End bal.", casc: "Cascades", sq: "Gold sq.", rbs: "Rainbows", mw: "Max win", none: "No rounds yet.",
     rulesBody: `<h3>How to win</h3><p>The board is 6 reels × 5 rows. Matching symbols that touch <b>up and down or left and right</b> (no diagonals) form a cluster. 5 or more symbols in a cluster pay (win = pay × your bet). Bigger clusters pay more.</p>
-<h3>Super Cascades</h3><p>When a cluster pays, <b>every other symbol of that same kind also leaves the board</b>, even if it was not in the cluster (only clusters pay). The rest fall down, new symbols drop in, and it repeats until nothing wins.</p>
-<h3>Golden squares</h3><p>The squares under winning symbols turn gold. They stay where they are (they do not fall), build up through the cascades of one spin (up to 30) and are cleared when the spin ends. They pay nothing by themselves.</p>
-<h3>Rainbow</h3><p>When the cascades stop, each Rainbow on the board wakes every golden square once. A square can stay empty or become a bronze coin (0.2–4×), a silver coin (5–20×), a gold coin (25–500×), a four-leaf clover or a Pot of Gold.</p>
-<p><b>Clover:</b> adds its ×2 to ×10 to the coins and pots in the 8 squares touching it (diagonals count). Several clovers add together.<br><b>Pot of Gold:</b> pays the sum of all coin values on the board in that rainbow (after clovers). Pots do not collect pots. Coins keep their own win too.</p>
-<h3>Free spins</h3><p>3 scatters = <b>Luck of the Dadı</b>: 8 spins, golden squares stay until a Rainbow fires.<br>4 scatters = <b>Dadı's Golden Treasure</b>: 12 spins, golden squares stay for the whole bonus.<br>5 scatters = <b>Dadı's Ultimate Rainbow</b>: 12 spins, golden squares stay and a Rainbow comes every spin. Scatters count after the cascades finish. No retrigger.</p>
+<h3>Super Cascades and the cascade multiplier</h3><p>When a cluster pays, <b>every other symbol of that same kind also leaves the board</b>, even if it was not in the cluster (only clusters pay). The rest fall down, new symbols drop in, and it repeats until nothing wins. Every cascade pays more: the first win pays ×1, then <b>×2, ×3, ×4, ×5, ×6, ×8 and up to ×10</b>. The running total is shown as it grows.</p>
+<h3>Golden squares</h3><p>The squares under winning symbols turn gold. They stay where they are (they do not fall), build up through the cascades (up to 30) and are cleared when a base spin ends. In free spins they are <b>kept for the whole bonus</b>. The more golden squares you have, the better each one's chance to turn into a coin when a Rainbow fires; the bar shows the count and that chance.</p>
+<h3>Rainbow</h3><p>When the cascades stop, each Rainbow wakes every golden square. A Rainbow <b>always does something good</b>: if there are fewer than 4 golden squares it adds some first, and it guarantees at least one coin or pot. A square becomes a bronze coin (0.2–4×), a silver coin (5–20×), a gold coin (25–500×), a four-leaf clover or a Pot of Gold, or stays empty.</p>
+<p><b>Clover:</b> <b>multiplies</b> its ×2 to ×10 into every coin and pot in the 8 squares touching it (diagonals count). Squares touched by several clovers get all the multipliers multiplied together (up to ×100).<br><b>Pot of Gold:</b> collects <b>every coin on the board</b>, including coins from earlier Rainbows of the same spin and after clovers, and pays the total (times its own clover multiplier). Coins stay on the board until a pot pays out or the spin ends, then they are swept away. Coins also pay when they appear.</p>
+<h3>Free spins</h3><p>3 scatters = <b>Luck of the Dadı</b>: 8 spins, golden squares are kept.<br>4 scatters = <b>Dadı's Golden Treasure</b>: 12 spins, golden squares are kept.<br>5 scatters = <b>Dadı's Ultimate Rainbow</b>: 12 spins, golden squares are kept and a Rainbow comes every spin. Scatters count after the cascades finish. No retrigger.</p>
 <h3>Max win</h3><p>A round (base spin + its bonus) pays at most <b>10,000×</b> your bet. When it is reached the round ends.</p>
-<h3>Other</h3><p>Play money only. Buy the Luck of the Dadı bonus with the button under the board. Target payback 96.34%, medium volatility (real results vary; see the stats in the game history). Rules I chose where the design leaves it open: clovers add (not multiply) and work in all 8 directions; a pot pays all coins present in that rainbow; each Rainbow gives one separate wake-up; extra scatters during free spins do nothing; only winning clusters make golden squares.</p>` },
+<h3>Other</h3><p>Play money only. Buy the Luck of the Dadı bonus with the button under the board. Target payback 96.34%, medium volatility (real results vary; see the stats in the game history). Rules I chose where the design leaves it open: clovers work in all 8 directions and multiply; a pot sweeps the whole board; each Rainbow gives one separate wake-up; extra scatters during free spins do nothing; only winning clusters make golden squares.</p>` },
   tr: { title: "DADI GAMBIT", rules: "Kurallar", hist: "Geçmiş", speed: "Hız", gold: "Altın kareler", idle: "5+ küme öder. Kazanan semboller her yerden kaybolur.", spin: "Çevir", win: "KAZANÇ", rb: "GÖKKUŞAĞI!", maxwin: "MAKS KAZANÇ 10.000×",
     b3: "DADI'NIN ŞANSI", b4: "DADI'NIN ALTIN HAZİNESİ", b5: "DADI'NIN ULTİMATE GÖKKUŞAĞI", fsi: (i, n, g) => `Bedava çevirme <b>${i}/${n}</b> · altın kare <b>${g}</b>`, fsw: "BEDAVA ÇEVİRME KAZANCI", buy: "Dadı'nın Şansı",
     close: "Kapat", bonus: "Bonus", base: "Ana", total: "Toplam", net: "Net", bet: "Bahis", time: "Zaman", round: "El", startb: "Başl. bak.", endb: "Son bak.", casc: "Kaskad", sq: "Altın kare", rbs: "Gökkuşağı", mw: "Maks kazanç", none: "Henüz el yok.",
     rulesBody: `<h3>Nasıl kazanılır</h3><p>Tahta 6 makara × 5 satırdır. <b>Yukarı-aşağı veya sağ-sol</b> yan yana duran (çapraz yok) aynı semboller küme oluşturur. Kümede 5 veya daha fazla sembol öder (kazanç = ödeme × bahsiniz). Büyük kümeler daha çok öder.</p>
-<h3>Süper Kaskad</h3><p>Bir küme ödediğinde, <b>aynı türden diğer tüm semboller de</b> kümede olmasalar bile tahtadan kalkar (yalnızca kümeler öder). Kalanlar düşer, yenileri gelir; kazanç bitene kadar tekrarlanır.</p>
-<h3>Altın kareler</h3><p>Kazanan sembollerin altındaki kareler altın olur. Yerlerinde kalırlar (düşmezler), bir çevirmenin kaskadları boyunca birikir (en fazla 30) ve çevirme bitince temizlenir. Kendi başlarına ödeme yapmazlar.</p>
-<h3>Gökkuşağı</h3><p>Kaskadlar bitince tahtadaki her Gökkuşağı tüm altın kareleri bir kez uyandırır. Bir kare boş kalabilir ya da bronz jeton (0,2–4×), gümüş jeton (5–20×), altın jeton (25–500×), dört yapraklı yonca veya Altın Küp olur.</p>
-<p><b>Yonca:</b> ×2 ile ×10 arasındaki değerini çevresindeki 8 karedeki jeton ve küplere ekler (çapraz dahil). Birden çok yonca toplanır.<br><b>Altın Küp:</b> o gökkuşağındaki tüm jeton değerlerinin toplamını öder (yoncalar sonrası). Küpler küpleri toplamaz. Jetonlar kendi kazancını da öder.</p>
-<h3>Bedava çevirme</h3><p>3 scatter = <b>Dadı'nın Şansı</b>: 8 çevirme, altın kareler bir Gökkuşağı çalışana kadar kalır.<br>4 scatter = <b>Dadı'nın Altın Hazinesi</b>: 12 çevirme, altın kareler tüm bonus boyunca kalır.<br>5 scatter = <b>Dadı'nın Ultimate Gökkuşağı</b>: 12 çevirme, altın kareler kalır ve her çevirmede Gökkuşağı gelir. Scatterlar kaskadlar bitince sayılır. Yeniden tetikleme yok.</p>
+<h3>Süper Kaskad ve kaskad çarpanı</h3><p>Bir küme ödediğinde, <b>aynı türden diğer tüm semboller de</b> kümede olmasalar bile tahtadan kalkar (yalnızca kümeler öder). Kalanlar düşer, yenileri gelir; kazanç bitene kadar tekrarlanır. Her kaskad daha çok öder: ilk kazanç ×1, sonra <b>×2, ×3, ×4, ×5, ×6, ×8 ve en çok ×10</b>. Toplam kazanç büyürken gösterilir.</p>
+<h3>Altın kareler</h3><p>Kazanan sembollerin altındaki kareler altın olur. Yerlerinde kalırlar (düşmezler), kaskadlar boyunca birikir (en fazla 30) ve ana çevirme bitince temizlenir. Bedava çevirmelerde <b>tüm bonus boyunca kalırlar</b>. Ne kadar çok altın kare varsa, Gökkuşağı çalışınca her birinin jetona dönüşme şansı o kadar artar; çubuk sayıyı ve bu şansı gösterir.</p>
+<h3>Gökkuşağı</h3><p>Kaskadlar bitince her Gökkuşağı tüm altın kareleri uyandırır. Gökkuşağı <b>her zaman iyi bir şey yapar</b>: 4'ten az altın kare varsa önce ekler ve en az bir jeton veya küp garanti eder. Bir kare bronz jeton (0,2–4×), gümüş jeton (5–20×), altın jeton (25–500×), dört yapraklı yonca veya Altın Küp olur ya da boş kalır.</p>
+<p><b>Yonca:</b> ×2 ile ×10 arasındaki değeriyle çevresindeki 8 karedeki jeton ve küpleri <b>çarpar</b> (çapraz dahil). Birden çok yoncaya değen kareler tüm çarpanları birbiriyle çarpar (en çok ×100).<br><b>Altın Küp:</b> tahtadaki <b>tüm jetonları</b> toplar (aynı çevirmedeki önceki Gökkuşaklarından kalanlar dahil, yoncalar sonrası) ve toplamı öder (kendi yonca çarpanıyla). Jetonlar bir küp ödeyene veya çevirme bitene kadar tahtada kalır, sonra süpürülür. Jetonlar göründüklerinde de öder.</p>
+<h3>Bedava çevirme</h3><p>3 scatter = <b>Dadı'nın Şansı</b>: 8 çevirme, altın kareler kalır.<br>4 scatter = <b>Dadı'nın Altın Hazinesi</b>: 12 çevirme, altın kareler kalır.<br>5 scatter = <b>Dadı'nın Ultimate Gökkuşağı</b>: 12 çevirme, altın kareler kalır ve her çevirmede Gökkuşağı gelir. Scatterlar kaskadlar bitince sayılır. Yeniden tetikleme yok.</p>
 <h3>Maksimum kazanç</h3><p>Bir el (ana çevirme + bonusu) en çok bahsin <b>10.000 katı</b> öder. Ulaşılınca el biter.</p>
-<h3>Diğer</h3><p>Sadece oyun parası. Luck of the Dadı bonusunu tahtanın altındaki düğmeyle satın alabilirsiniz. Hedef geri ödeme %96,34, orta volatilite. Tasarımın açık bıraktığı yerlerde seçtiklerim: yoncalar çarpmaz toplar ve 8 yönde çalışır; küp o gökkuşağındaki tüm jetonları öder; her Gökkuşağı ayrı bir uyandırmadır; bedava çevirmede ek scatter bir şey yapmaz; yalnız kazanan kümeler altın kare yapar.</p>` },
+<h3>Diğer</h3><p>Sadece oyun parası. Luck of the Dadı bonusunu tahtanın altındaki düğmeyle satın alabilirsiniz. Hedef geri ödeme %96,34, orta volatilite. Tasarımın açık bıraktığı yerlerde seçtiklerim: yoncalar 8 yönde çalışır ve çarpar; küp tüm tahtayı süpürür; her Gökkuşağı ayrı bir uyandırmadır; bedava çevirmede ek scatter bir şey yapmaz; yalnız kazanan kümeler altın kare yapar.</p>` },
 };
 const dgt = () => DGT[DGL.lang];
 const DGC = [["#ff6b86", "#a3102f", "#5a0014"], ["#6db6ff", "#1456c9", "#062a73"], ["#58e69a", "#0f8a47", "#04431f"], ["#c88cff", "#6a24b8", "#34105f"], ["#ffe066", "#d28a00", "#7a4a00"]];
@@ -9227,7 +9250,7 @@ async function dgDevRun(kind, custom) {
       const gold = dgGold(); if (d.gold) { const cells = []; for (let c = 0; c < 6; c++) for (let r = 0; r < 5; r++) cells.push([c, r]); cells.sort(() => rand() - .5).slice(0, d.gold).forEach(([c, r]) => { gold[c][r] = true; }); }
       const grid = custom || d.grid; const sp = dgSpin(rand, { gold, forceR: !!d.forceR, grid });
       R = { base: sp, fs: null, total: sp.win, bonus: !sp.capped && sp.scat >= 3 ? Math.min(5, sp.scat) : 0 };
-      if (R.bonus) { const B = DG.BONUS[R.bonus]; R.fs = []; let g = dgGold(); for (let i = 0; i < B.spins; i++) { const x = dgSpin(rand, { fs: true, gold: g, forceR: B.forceR }); R.total += x.win; g = (!B.perm && x.rainbow) ? dgGold() : x.goldAfter; x.goldKept = g.map(c => c.slice()); x.left = B.spins - i - 1; R.fs.push(x); } }
+      if (R.bonus) { const B = DG.BONUS[R.bonus]; R.fs = []; let g = dgGold(); for (let i = 0; i < B.spins; i++) { DG.RBFL = B.rbf != null ? B.rbf : null; const x = dgSpin(rand, { fs: true, gold: g, forceR: B.forceR, level: R.bonus }); DG.RBFL = null; R.total += x.win; g = (!B.perm && x.rainbow) ? dgGold() : x.goldAfter; x.goldKept = g.map(c => c.slice()); x.left = B.spins - i - 1; R.fs.push(x); } }
     }
     cfg.lvl = R.bonus; $("dgWin").textContent = ""; let acc = 0; const sp0 = DGL.speed;
     $("dgWrap").classList.add("dgtest");
@@ -9302,7 +9325,7 @@ const DGS = {
 dgMeter = function (gold) {
   const n = gold ? dgGoldCount(gold) : 0, e = $("dgMeter"); if (!e) return;
   if (!e.firstChild || !e.querySelector(".dgbar")) e.innerHTML = `<small></small><span class="dgbar"><i></i></span><b></b>`;
-  e.querySelector("small").textContent = dgt().gold; e.querySelector("i").style.width = (n / 30 * 100) + "%"; e.querySelector("b").textContent = n + "/30"; e.classList.toggle("full", n >= 20);
+  e.querySelector("small").textContent = dgt().gold; e.querySelector("i").style.width = (n / 30 * 100) + "%"; e.querySelector("b").textContent = n + "/30" + (n ? " · " + dgChance(n) + "%" : ""); e.title = dgt().gold + ": " + n + "/30. Rainbow coin chance per square: " + dgChance(n) + "%"; e.classList.toggle("full", n >= 20);
 };
 dgMeter(null);
 // ---- scheduled glints (never all at once) ----
@@ -9349,10 +9372,18 @@ async function dgFullDrop(grid, gold, sp) {
   for (let c = 0; c < DG.COLS; c++) setTimeout(() => DGS.drop(c), (c * 85 + 380) * sp);
   await wait((760 + DG.COLS * 85 + DG.ROWS * 40) * sp); G.classList.remove("moving");
 }
+// ---- cascade multiplier chip ----
+function dgMultChip(m) {
+  const w = $("dgWrap"); if (!w) return; let e = $("dgMulti");
+  if (!e) { w.insertAdjacentHTML("beforeend", `<div id="dgMulti" class="dgmulti hidden"><small>CASCADE</small><b></b></div>`); e = $("dgMulti"); }
+  if (!m) { e.classList.add("hidden"); return; }
+  e.classList.remove("hidden"); const b = e.querySelector("b"), up = b.textContent !== "×" + m; b.textContent = "×" + m; e.dataset.lv = m >= 6 ? 3 : m >= 3 ? 2 : 1;
+  if (up && !DGFX.reduce && e.animate) e.animate([{ transform: "scale(.6)" }, { transform: "scale(1.25)", offset: .55 }, { transform: "scale(1)" }], { duration: 420, easing: "cubic-bezier(.3,1.6,.5,1)" });
+}
 // ---- main spin animation (same sequence as before, new motion) ----
 dgSpinAnim = async function (spin, bet, sp0, acc0, fs) {
   const cfg = NS.dadi, rd = DGFX.reduce ? .6 : 1, sp = sp0 * DGL.speed * rd, w = (ms) => wait(ms * sp);
-  let gold = spin.steps[0].gold, acc = acc0, chain = 0; dgMood(fs ? "bonus" : "spin");
+  let gold = spin.steps[0].gold, acc = acc0, chain = 0; dgMultChip(0); dgMood(fs ? "bonus" : "spin");
   await dgFullDrop(spin.steps[0].grid, gold, sp);
   // scatter landing glow
   const sc = []; spin.steps[0].grid.forEach((col, c) => col.forEach((x, r) => { if (x.s === "S") sc.push([c, r]); }));
@@ -9362,7 +9393,7 @@ dgSpinAnim = async function (spin, bet, sp0, acc0, fs) {
     if (s.type === "win") {
       chain++; s.clusters.forEach(cl => cl.cells.forEach(([c, r]) => dgEl(c, r).classList.add("win")));
       s.newGold.forEach(([c, r], k) => { const e = dgEl(c, r); setTimeout(() => { e.classList.add("gold", "newgold"); e.insertAdjacentHTML("beforeend", `<i class="dgflash"></i>`); setTimeout(() => e.querySelector(".dgflash") && e.querySelector(".dgflash").remove(), 600); if (k < 6) DGS.stamp(); }, (200 + k * 60) * sp); });
-      acc += s.pay; dgWinText(bet, acc); dgMood("win", 1400); setTimeout(() => dgMeter(s.gold), 260 * sp);
+      acc += s.pay; dgWinText(bet, acc); dgMultChip(s.mult); dgMood("win", 1400); setTimeout(() => dgMeter(s.gold), 260 * sp);
       const cl0 = s.clusters.reduce((a, b) => (b.pay > a.pay ? b : a), s.clusters[0]);
       const mid = cl0.cells[Math.floor(cl0.cells.length / 2)], el = dgEl(mid[0], mid[1]);
       if (s.pay >= 1) { dgFloat(el, "+" + fmt(r2(bet * s.pay))); el.insertAdjacentHTML("beforeend", `<span class="dgamt">${dgFmtX(s.pay)}</span>`); }
@@ -9384,32 +9415,39 @@ dgSpinAnim = async function (spin, bet, sp0, acc0, fs) {
     spin.grid.forEach((col, c) => col.forEach((x, r) => { if (x.s === "R") dgEl(c, r).classList.add("win", "rb"); }));
     dgMood("rainbow"); dgShake(); DGS.whoosh();
     await nsBig(cfg, dgt().rb, 900 * sp, "46px");
+    const G = $(DGK + "Grid"), ICO = { bronze: "B4", silver: "B5", gold: "B6", clover: "B7", pot: "B8" }; let board = [];
     for (const roll of spin.rainbow.rolls) {
+      // squares a Rainbow adds so it always does something
+      for (const [c, r] of roll.added || []) { const e = dgEl(c, r); e.classList.add("gold", "newgold"); e.insertAdjacentHTML("beforeend", `<i class="dgflash"></i>`); DGS.stamp(); setTimeout(() => { const f = e.querySelector(".dgflash"); f && f.remove(); }, 600); await w(160); }
+      dgMeter(spin.goldAfter);
       const chips = [];
       for (const p of roll.cells) {
         const e = dgEl(p.c, p.r); e.classList.add("rev");
         const lab = p.t === "clover" ? `×${p.v}` : p.t === "pot" ? `POT` : dgFmtX(p.v);
-        e.insertAdjacentHTML("beforeend", `<span class="dgprize t-${p.t}">${dgSpr({ bronze: "B4", silver: "B5", gold: "B6", clover: "B7", pot: "B8" }[p.t])}<b>${lab}</b></span>`); chips.push([p, e.lastElementChild.querySelector("b")]);
+        e.insertAdjacentHTML("beforeend", `<span class="dgprize t-${p.t}">${dgSpr(ICO[p.t])}<b>${lab}</b></span>`); chips.push([p, e.lastElementChild.querySelector("b")]);
         dgTone(700 + Math.random() * 400, 1200, .08, "triangle", .035); if (p.t === "gold" || p.t === "pot") DGS.stamp();
         await w(p.t === "gold" || p.t === "pot" ? 260 : 110);
       }
       await w(400);
       for (const [p, ch] of chips) if (p.t !== "clover" && p.mult > 1 && p.t !== "pot") { ch.textContent = dgFmtX(p.final); ch.parentElement.classList.add("boost"); dgTone(900, 1500, .1, "triangle", .04); }
-      const pots = chips.filter(([p]) => p.t === "pot");
+      const pots = chips.filter(([p]) => p.t === "pot"), newCoins = chips.filter(([p]) => p.t !== "pot" && p.t !== "clover");
       if (chips.some(([p]) => p.t === "clover")) await w(450);
       for (const [p, ch] of pots) {
         let tal = 0; ch.parentElement.classList.add("tally");
-        for (const [q, cq] of chips) { if (q.t === "pot" || q.t === "clover") continue; tal += q.final; cq.parentElement.classList.add("pulse"); ch.textContent = dgFmtX(tal); dgTone(600 + Math.min(900, tal * 15), 900, .06, "triangle", .04); await w(110); cq.parentElement.classList.remove("pulse"); }
-        ch.textContent = dgFmtX(p.final); ch.parentElement.classList.add("boost"); await w(350);
+        for (const [q, cq] of board.concat(newCoins)) { tal += q.final; cq.parentElement.classList.add("pulse"); ch.textContent = dgFmtX(tal); dgTone(600 + Math.min(900, tal * 15), 900, .06, "triangle", .04); await w(110); cq.parentElement.classList.remove("pulse"); }
+        ch.textContent = dgFmtX(p.final); ch.parentElement.classList.add("boost"); DGS.stamp(); await w(350);
       }
       acc += roll.total; dgWinText(bet, acc); dgMood("win", 1400); DGS.jingle(1);
       await w(700);
-      [...$(DGK + "Grid").querySelectorAll(".dgprize")].forEach(x => x.remove());
-      [...$(DGK + "Grid").children].forEach(e => e.classList.remove("rev"));
+      // clovers are spent, a paying pot sweeps the board clean, coins otherwise stay for the next Rainbow
+      chips.forEach(([p, ch]) => { if (p.t === "clover" || p.t === "pot") ch.parentElement.remove(); });
+      if (pots.length) { board.forEach(([q, cq]) => cq.parentElement.remove()); newCoins.forEach(([q, cq]) => cq.parentElement.remove()); board = []; } else board = board.concat(newCoins);
+      [...G.children].forEach(e => e.classList.remove("rev"));
     }
+    [...G.querySelectorAll(".dgprize")].forEach(x => x.remove());
     $(DGK + "Grid").querySelectorAll(".rb").forEach(e => e.classList.remove("win", "rb"));
   }
-  const keepG = fs && spin.left > 0 ? spin.goldKept : null; dgMeter(keepG);
+  dgMultChip(0); const keepG = fs && spin.left > 0 ? spin.goldKept : null; dgMeter(keepG);
   [...$(DGK + "Grid").children].forEach((e, i) => { const c = i % DG.COLS, r = Math.floor(i / DG.COLS); const keep = keepG && keepG[c][r]; e.classList.toggle("gold", !!keep); e.classList.remove("newgold", "win", "scland"); });
   dgWinText(bet, acc0 + spin.win); dgCountHide(fs ? 2600 : 1100);
   if (spin.capped) { await nsBig(cfg, dgt().maxwin, 1500 * sp, "40px"); }
@@ -9473,6 +9511,10 @@ FIT_MAX.dadi = 2.4;
   const rail = document.querySelector(".dgrail");
   if (rail) { dress(); new MutationObserver(dress).observe(rail, { childList: true, subtree: true }); }
 }
+// ---- buy-click smoothness: warm audio on first touch, no forced reflow for shake ----
+document.addEventListener("pointerdown", () => { try { ngTone(30, 30, .01, "sine", 0); } catch (e) { } }, { once: true, capture: true });
+dgShake = function () { const w = $("dgWrap"); if (!w || DGFX.reduce || !w.animate) return; w.animate([{ transform: "none" }, { transform: "translate(-5px,2px)" }, { transform: "translate(5px,-3px)" }, { transform: "translate(-3px,1px)" }, { transform: "none" }], { duration: 420, easing: "ease-out" }); };
+{ const c0 = confetti; confetti = function (n, ...a) { return c0(game === "dadi" ? Math.min(n || 40, 22) : n, ...a); }; }
 
 // ---------- Mines Autobet: rounds, tiles per round (random or chosen), bet change on win/loss, stop on profit/loss ----------
 (() => {
