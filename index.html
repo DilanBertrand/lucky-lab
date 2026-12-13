@@ -5296,6 +5296,15 @@ aside.aside2 .logo { display:none; }
 .mastat { min-height:16px; font-size:12.5px; opacity:.9; line-height:1.3; }
 .mabody .go.stop { background:linear-gradient(135deg,#ff5470,#c4203f); }
 
+/* Blackjack side bets */
+.bjsidebets { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; align-items:flex-start; margin:6px 0 8px; width:100%; }
+.bjsb { display:flex; flex-direction:column; gap:2px; min-width:150px; padding:8px 12px; border-radius:12px; background:rgba(0,0,0,.28); border:1px solid rgba(255,215,120,.4); }
+.bjsb b { font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:#ffe08a; }
+.bjsb small { opacity:.7; font-size:10.5px; }
+.bjsbrow { display:flex; align-items:center; gap:6px; margin-top:4px; } .bjsbrow input { width:100%; min-width:0; height:32px; border-radius:8px; border:1px solid rgba(255,255,255,.2); background:#0b1120; color:#fff; padding:0 8px; font:700 14px system-ui; }
+.bjsbinfo { width:100%; font-size:11.5px; opacity:.85; text-align:center; } .bjsbinfo summary { cursor:pointer; } .bjsbinfo div { margin-top:4px; }
+.bjsbmsg { width:100%; text-align:center; font-size:12.5px; min-height:0; } .bjsbmsg .w { color:#7dffb0; font-weight:700; } .bjsbmsg .l { opacity:.75; }
+
 </style>
 <script>
 (() => {
@@ -5377,6 +5386,15 @@ ngStage("blackjack", `
     <div class="bjside"><div class="bjlab">DEALER <b id="bjDT"></b></div><div class="bjhand" id="bjD"></div></div>
     <div class="bjbanner hidden" id="bjBanner"></div>
     <div class="bjside"><div class="bjhand" id="bjP"></div><div class="bjlab">YOU <b id="bjPT"></b></div></div>
+    <div class="bjsidebets" id="bjSides">
+      <div class="bjsb"><b>Perfect Pairs</b><small>your first 2 cards</small><div class="bjsbrow"><span>$</span><input id="bjPP" type="number" min="0" step="1" value="0"></div></div>
+      <div class="bjsb"><b>21+3</b><small>your 2 cards + dealer's up card</small><div class="bjsbrow"><span>$</span><input id="bjT3" type="number" min="0" step="1" value="0"></div></div>
+      <details class="bjsbinfo"><summary>Side bet payouts</summary>
+        <div><u>Perfect Pairs</u>: same rank and suit 25:1 · same rank, same colour 12:1 · same rank, different colour 5:1.</div>
+        <div><u>21+3</u> (poker hand of 3 cards): suited three of a kind 100:1 · straight flush 40:1 · three of a kind 30:1 · straight 10:1 · flush 5:1. A–2–3 and Q–K–A count as straights.</div>
+        <div>Side bets are settled right after the deal and don't change the main hand. Cards are drawn from an endless deck, so every card is independent.</div></details>
+      <div class="bjsbmsg" id="bjSideMsg"></div>
+    </div>
     <div class="bjbtns"><button class="bjb" id="bjHit" disabled>Hit</button><button class="bjb" id="bjStand" disabled>Stand</button><button class="bjb gold" id="bjDbl" disabled>Double</button></div>
   </div>`, "col");
 const bjVal = c => c.r === 1 ? 11 : Math.min(10, c.r);
@@ -5398,12 +5416,39 @@ SETUP.blackjack = () => {
   setMode("manual");
   if (!bj) { $("bjD").innerHTML = `<div class="pcard back"></div><div class="pcard back"></div>`; $("bjP").innerHTML = `<div class="pcard back"></div><div class="pcard back"></div>`; $("bjPT").textContent = $("bjDT").textContent = ""; $("bjBanner").className = "bjbanner hidden"; }
 };
+const BJ_PP = { perfect: 25, colored: 12, mixed: 5 };
+const BJ_T3 = { suitedTrips: 100, straightFlush: 40, trips: 30, straight: 10, flush: 5 };
+function bjPerfectPair(a, b) {
+  if (a.r !== b.r) return null;
+  if (a.s === b.s) return "perfect";
+  const red = x => x.s === 1 || x.s === 2; return red(a) === red(b) ? "colored" : "mixed";
+}
+function bj21p3(c) {
+  const rs = c.map(x => x.r).sort((x, y) => x - y), flush = c.every(x => x.s === c[0].s), trips = rs[0] === rs[2];
+  const run = (rs[1] === rs[0] + 1 && rs[2] === rs[1] + 1) || (rs[0] === 1 && rs[1] === 12 && rs[2] === 13);
+  if (trips && flush) return "suitedTrips"; if (run && flush) return "straightFlush"; if (trips) return "trips"; if (run) return "straight"; if (flush) return "flush"; return null;
+}
+const BJ_NAMES = { perfect: "Perfect pair", colored: "Coloured pair", mixed: "Mixed pair", suitedTrips: "Suited three of a kind", straightFlush: "Straight flush", trips: "Three of a kind", straight: "Straight", flush: "Flush" };
+function bjSideBetsOf() { return { pp: Math.max(0, r2(parseFloat($("bjPP").value) || 0)), t3: Math.max(0, r2(parseFloat($("bjT3").value) || 0)) }; }
+function bjSettleSides(sb) {
+  const lines = [];
+  const p0 = bj.p[0], p1 = bj.p[1], d0 = bj.d[0];
+  if (sb.pp > 0) { const k = bjPerfectPair(p0, p1), pay = k ? r2(sb.pp * (BJ_PP[k] + 1)) : 0; settle(sb.pp, pay); lines.push(k ? `Perfect Pairs: ${BJ_NAMES[k]} pays ${BJ_PP[k]}:1 (+${fmt(pay - sb.pp)})` : `Perfect Pairs: no pair (-${fmt(sb.pp)})`); }
+  if (sb.t3 > 0) { const k = bj21p3([p0, p1, d0]), pay = k ? r2(sb.t3 * (BJ_T3[k] + 1)) : 0; settle(sb.t3, pay); lines.push(k ? `21+3: ${BJ_NAMES[k]} pays ${BJ_T3[k]}:1 (+${fmt(pay - sb.t3)})` : `21+3: no hand (-${fmt(sb.t3)})`); }
+  $("bjSideMsg").innerHTML = lines.map(l => `<div class="${l.includes("pays") ? "w" : "l"}">${l}</div>`).join("");
+}
 async function bjDeal() {
+  const sb = bjSideBetsOf(), mainB = r2(parseFloat($("bet").value));
+  if (sb.pp + sb.t3 > 0 && mainB + sb.pp + sb.t3 > S.bal + 1e-9) { msg("Not enough fake money for the bet plus side bets.", "lose"); return false; }
+  $("bjSideMsg").innerHTML = "";
   const bet = takeBet(); if (!bet) return false;
   busy = true; $("bjBanner").className = "bjbanner hidden";
   bj = { bet, p: [], d: [], hole: true, dbl: false, np: 0, nd: 0 };
+  $("bjPP").disabled = $("bjT3").disabled = true;
+  if (sb.pp + sb.t3 > 0) { S.bal = r2(S.bal - sb.pp - sb.t3 + 1e-9); st.wager += sb.pp + sb.t3; save(); render(); }
   $("play").classList.add("hidden");
   for (const who of ["p", "d", "p", "d"]) { bj[who].push(randCard()); bjRender(); ngTone(900, 600, .06, "square", .03); await wait(280); }
+  if (sb.pp + sb.t3 > 0) { bjSettleSides(sb); await wait(700); }
   if (bjTot(bj.p).t === 21 || bjTot(bj.d).t === 21) { await wait(300); bj.hole = false; bjRender(); await wait(500); return bjEnd(); }
   bjBtns(true); msg("Hit, stand or double?");
 }
@@ -5445,6 +5490,7 @@ function bjEnd() {
   bjBanner(banner, cls);
   if (pay > stake) { confetti(cls === "bj" ? 90 : 30); ngJingle(); } else if (!pay) ngTone(300, 120, .35, "sawtooth", .05);
   ngResult(stake, r2(pay), pBJ ? "BJ" : `${pt}–${dt}`);
+  $("bjPP").disabled = $("bjT3").disabled = false;
   bjBtns(false); bj.done = true; busy = false; $("play").classList.remove("hidden"); $("play").textContent = "Deal";
   bj = null;
 }
