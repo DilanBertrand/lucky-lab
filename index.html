@@ -5721,6 +5721,10 @@ aside.aside2 .logo { display:none; }
 #dgWrap.dgperf .dgshard, #dgWrap.dgperf .dgcoin { box-shadow:none !important; filter:none !important; }
 #dgWrap.dgpaused *, #dgWrap.dgpaused *::before, #dgWrap.dgpaused *::after { animation-play-state:paused !important; }
 #dgBPerf { font-size:11px; }
+/* multiplier orbs on art slots: no orange box, label centred on the orb */
+.th-celest .nsgrid .hx .val.big, .th-titan .nsgrid .hx .val.big { background:none !important; border:0 !important; box-shadow:none !important; padding:0 !important; min-width:0; left:50%; right:auto; top:54%; bottom:auto; transform:translate(-50%,-50%); font-weight:900; font-size:2.6cqw; letter-spacing:.01em; -webkit-text-stroke:3px rgba(20,0,50,.9); paint-order:stroke fill; text-shadow:0 0 8px #e070ff; white-space:nowrap; }
+.th-titan .nsgrid .hx .val.big { text-shadow:0 0 8px #ff8a2a; -webkit-text-stroke-color:rgba(40,8,0,.9); }
+.nswrap.sxwrap { margin-top:12px; }
 
 </style>
 <script>
@@ -6606,7 +6610,7 @@ function nsMake(cfg) {
   ngStage(cfg.id, `<div class="hxwrap nswrap ${cfg.cls}" id="${k}Wrap">
       <div class="hxtitle">${cfg.title}</div>
       <div class="hxbar"><span id="${k}Info2"></span><span></span></div>
-      <div class="hxgridwrap"><div class="hxgrid nsgrid" id="${k}Grid" style="grid-template-columns:repeat(${cfg.cols},1fr);width:${cfg.width}"></div>
+      <div class="hxgridwrap"><div class="hxgrid nsgrid" id="${k}Grid" style="grid-template-columns:repeat(${cfg.cols},minmax(0,1fr));width:${cfg.width}"></div>
         <svg class="hxlines" id="${k}Lines" viewBox="0 0 ${cfg.cols} ${cfg.rows}" preserveAspectRatio="none"></svg>
         <div class="hxbig hidden" id="${k}Big"></div></div>
     </div>
