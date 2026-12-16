@@ -7537,11 +7537,11 @@ function tmSpin(T, rng, fs, meter) {
   const steps = []; let win = 0, n = 0;
   for (;;) {
     const count = {}; grid.flat().forEach(x => { if (typeof x.s === "number") count[x.s] = (count[x.s] || 0) + 1; });
-    const m = T.mode === "grow" ? (fs ? Math.min(meter.m, T.CAP) : Math.min(1 + n, T.CAP)) : 1;
+    const idx = fs ? (meter.i || 0) : n, m = T.mode === "grow" ? (T.LAD ? T.LAD[Math.min(idx, T.LAD.length - 1)] : (fs ? Math.min(meter.m, T.CAP) : Math.min(1 + n, T.CAP))) : 1;
     const wins = Object.entries(count).filter(([, c]) => c >= 8).map(([s, c]) => { s = +s; return { s, n: c, pay: T.SYM[s][1][c >= 12 ? 2 : c >= 10 ? 1 : 0] * T.SCALE * m }; });
-    steps.push({ grid: grid.map(c => c.map(x => ({ ...x }))), wins, label: T.mode === "grow" ? `Multiplier <b>×${m}</b>` : "" });
+    steps.push({ grid: grid.map(c => c.map(x => ({ ...x }))), wins, label: T.mode === "grow" ? (T.LAD ? "Gates " + T.LAD.map((v, i) => i === Math.min(idx, T.LAD.length - 1) ? `<b>×${v}</b>` : `<span style="opacity:.55">×${v}</span>`).join(" ") : `Multiplier <b>×${m}</b>`) : "" });
     if (!wins.length) break;
-    wins.forEach(w => win += w.pay); n++; if (T.mode === "grow" && fs) meter.m++;
+    wins.forEach(w => win += w.pay); n++; if (T.mode === "grow" && fs) { meter.m++; meter.i = (meter.i || 0) + 1; }
     const ws = new Set(wins.map(w => w.s));
     grid = grid.map(col => { const keep = col.filter(x => !ws.has(x.s)); const add = R - keep.length; return [...Array.from({ length: add }, () => ({ ...tmCell(T, rng, fs), fresh: true })), ...keep.map(x => { const y = { ...x }; delete y.fresh; return y; })]; });
   }
@@ -7555,7 +7555,7 @@ function tmRound(T) {
   return (rng, buy) => {
     const meter = { m: 1 }; const base = buy ? null : tmSpin(T, rng, false, meter); let total = base ? base.win : 0, fs = null;
     if (buy || base.scat >= 4) {
-      fs = []; meter.m = 1; let left = T.FS;
+      fs = []; meter.m = 1; meter.i = 0; let left = T.FS;
       while (left > 0 && fs.length < 25) { left--; const s = tmSpin(T, rng, true, meter); s.meter = meter.m; fs.push(s); total += s.win; if (s.scat >= 3) left += 5; }
     }
     return { base, fs, total };
@@ -7577,15 +7577,17 @@ function lnSpin(T, rng, fs, st) {
   const orig = lnSnap(grid), stages = [];
   if (T.post) T.post(grid, rng, fs, st, stages);
   const wins = nsLines(grid, T.SYM, T.WPAY);
-  wins.forEach(w => w.pay = w.raw * w.m * T.SCALE * (fs && T.FSX ? T.FSX : 1));
+  const fsm = fs && T.STREAK ? Math.min(1 + (st.streak || 0), T.STREAK) : 1;
+  wins.forEach(w => w.pay = w.raw * w.m * T.SCALE * (fs && T.FSX ? T.FSX : 1) * fsm);
+  if (fs && T.STREAK) st.streak = wins.length ? (st.streak || 0) + 1 : 0;
   const scat = grid.flat().filter(x => x.s === "S").length;
-  return { grid, orig, stages, wins, win: wins.reduce((a, w) => a + w.pay, 0), scat };
+  return { grid, orig, stages, wins, win: wins.reduce((a, w) => a + w.pay, 0), scat, fsm };
 }
 function lnRound(T) {
   return (rng, buy) => {
     const st = { keep: [] }; const base = buy ? null : lnSpin(T, rng, false, st); let total = base ? base.win : 0, fs = null;
     if (buy || base.scat >= 3) {
-      fs = []; const fst = { keep: [] }; let left = T.FS;
+      fs = []; const fst = { keep: [], streak: 0 }; let left = T.FS;
       while (left > 0 && fs.length < 30) { left--; const s = lnSpin(T, rng, true, fst); fs.push(s); total += s.win; if (s.scat >= 3) left += 3; }
     }
     return { base, fs, total };
@@ -7606,7 +7608,7 @@ const FK = { SYM: [[30, [0.25, 0.7, 2]], [27, [0.3, 0.8, 2.5]], [23, [0.4, 1, 3.
   } };
 // Samurai Spirit: a katana symbol slashes its whole row into wilds
 const SS = { SYM: [[32, [0.15, 0.4, 1]], [28, [0.2, 0.5, 1.5]], [22, [0.25, 0.7, 3]], [16, [0.5, 1.5, 8]], [11, [1, 4, 20]], [7, [2, 10, 60]]], WPAY: [3, 10, 60],
-  SP: [{ s: "K", w: .7, fsw: 1.1 }, { s: "S", w: 3.6 }], FS: 10, BUY: 13, SCALE: 2.2,
+  SP: [{ s: "K", w: .7, fsw: 1.1 }, { s: "S", w: 3.6 }], FS: 10, BUY: 13, SCALE: 2.2, STREAK: 6,
   post(grid, rng, fs, st, stages) {
     const ks = []; grid.forEach((col, c) => col.forEach((x, r) => { if (x.s === "K") ks.push([c, r]); }));
     ks.forEach(([c, r]) => { const changed = []; grid.forEach((col, cc) => { if (col[r].s !== "S" && col[r].s !== "W") { col[r] = { s: "W", slash: true }; changed.push([cc, r]); } }); if (changed.length) stages.push({ grid: lnSnap(grid), changed }); });
@@ -7626,7 +7628,7 @@ const DH = { SYM: [[30, [0.2, 0.5, 1.5]], [26, [0.25, 0.7, 2.5]], [22, [0.35, 1,
   } };
 const FKround = lnRound(FK), SSround = lnRound(SS), DHround = lnRound(DH);
 // Aztec Sun Temple and Space Miners
-const AZ = { mode: "grow", CAP: 25, SYM: [[26, [0.3, 0.9, 2.5]], [24, [0.5, 1.2, 4]], [22, [0.6, 1.4, 5]], [20, [0.9, 1.8, 7]], [15, [1.2, 2.2, 9]], [12, [1.8, 3.5, 12]], [8, [2.5, 6, 18]]], B: 0, fsB: 1, BM: [[1, 1]], SC: 2.3, FS: 10, BUY: 30, SCALE: 0.2 };
+const AZ = { mode: "grow", CAP: 25, SYM: [[26, [0.3, 0.9, 2.5]], [24, [0.5, 1.2, 4]], [22, [0.6, 1.4, 5]], [20, [0.9, 1.8, 7]], [15, [1.2, 2.2, 9]], [12, [1.8, 3.5, 12]], [8, [2.5, 6, 18]]], B: 0, fsB: 1, BM: [[1, 1]], SC: 2.3, FS: 10, BUY: 30, SCALE: 0.2, LAD: [1, 2, 3, 5, 8, 12, 20, 35, 50] };
 const SM = { mode: "coins", SYM: [[28, [0.15, 0.4, 1]], [26, [0.2, 0.6, 1.5]], [22, [0.3, 0.8, 3]], [18, [0.5, 1.5, 8]], [14, [1, 3, 15]], [10, [2, 8, 40]], [6, [5, 20, 100]]], B: 1.6, fsB: 1.7, FSC: 2, BM: [[0.5, 30], [1, 26], [2, 18], [5, 12], [10, 8], [25, 4], [100, 1.5]], SC: 2.3, FS: 10, BUY: 18, SCALE: 0.2 };
 const AZround = tmRound(AZ), SMround = tmRound(SM);
 // Haunted Mansion: ghost wilds float to a new spot before every win is counted; in free spins the ghosts stay and keep haunting
@@ -7647,7 +7649,7 @@ const HM = { SYM: [[31, [0.15, 0.4, 1.2]], [27, [0.2, 0.5, 1.8]], [23, [0.3, 0.8
   } };
 const HMround = lnRound(HM);
 // ---------- calibrated through the sim harness; boost like every other slot ----------
-const SXK = { aztec: 0.71, space: 0.64, frozen: 0.46, samurai: 0.071, hoard: 0.6, haunted: 2.1 };
+const SXK = { aztec: 0.33, space: 0.64, frozen: 0.46, samurai: 0.066, hoard: 0.6, haunted: 2.1 };
 AZ.SCALE *= SLOT_BOOST * SXK.aztec; SM.SCALE *= SLOT_BOOST * SXK.space; FK.SCALE *= SLOT_BOOST * SXK.frozen; SS.SCALE *= SLOT_BOOST * SXK.samurai; DH.SCALE *= SLOT_BOOST * SXK.hoard;
 HM.SCALE *= SLOT_BOOST * SXK.haunted; // coin values scale with the boost, line pays already did
 SLOT_TRIM.aztec = 1.23; SLOT_TRIM.space = 1.0; SLOT_TRIM.frozen = .9; SLOT_TRIM.samurai = .73; SLOT_TRIM.hoard = .71; SLOT_TRIM.haunted = .63;
@@ -7716,7 +7718,7 @@ sxGame({ id: "samurai", k: "ss", title: "SAMURAI SPIRIT", name: "Samurai Spirit"
   bg: "radial-gradient(circle at 78% 18%,#ff5a5a55,transparent 32%),linear-gradient(#3a0d18,#17060b 70%,#0d0306)", bgc: "#17060b", deco: [["\u{1F305}", 50, 4, 200, .14, 0], ["⛩️", 8, 52, 170, .2, 0], ["\u{1F338}", 90, 70, 100, .2, 0], ["\u{1F3EF}", 86, 30, 90, .14, 0]], pk: "fall", pn: 22, pe: ["\u{1F338}", "\u{1F33A}"],
   tile: ["#ff5a6a", "#7a0f1c", "#14050a"], tileDeco: [["\u{1F338}", 48, 80, 40, -20], ["\u{1F338}", 252, 120, 30, 20]], hero: "\u{1F977}", navIcon: '<path d="M3 20L19 4l2 2L5 22z"/><path d="M15 4l5 5-2 2-5-5z"/>',
   buyBg: "linear-gradient(135deg,#ff4a5a,#6a0a18)", buyIcon: "\u{1F5E1}️", buyName: "Shrine Free Spins", fsTitle: "THE SPIRIT AWAKENS!", fsInfo: fsLine("slashes come twice as often"), infoIdle: "Katana slashes turn a whole row wild",
-  desc: "10 lines · a katana slashes its whole row into wilds before the win is counted · 3+ shrines = 10 free spins with far more katanas", spinAnim: sxLineAnim("samurai") });
+  desc: "10 lines · a katana slashes its whole row into wilds before the win is counted · 3+ shrines = 10 free spins with far more katanas and an Honor streak: every winning free spin raises the multiplier (up to ×6), a dry spin resets it", spinAnim: async (sp_, bet, sp, acc) => { const l2 = $("ssInfo2"); if (l2 && sp_.fsm > 1) { l2.innerHTML = `Honor streak <b>×${sp_.fsm}</b>`; anim(l2, "pop"); } else if (l2) l2.innerHTML = ""; return nsLineSpin(NS.samurai, sp_, bet, sp, acc + sp_.win); } });
 
 sxGame({ id: "hoard", k: "dh", title: "DRAGON'S HOARD", name: "Dragon's Hoard", cols: 5, rows: 3, C: DH, round: dhRoundF, E: ["\u{1FA99}", "\u{1F48D}", "\u{1F4DC}", "\u{1F6E1}️", "\u{1F451}", "\u{1F48E}"], W: "\u{1F409}", S: "\u{1F4B0}",
   pal: ["#c98a3a", "#d8b04a", "#e0c070", "#ff8a3a", "#ff4a3a", "#7ad6ff"], vars: { "--f1": "#ffd27a", "--f2": "#a02a08", "--bg1": "#2a0e08", "--bg2": "#120503", "--glow": "rgba(255,110,30,.55)", "--t1": "#fff3b0", "--t2": "#ff6a1a" },
