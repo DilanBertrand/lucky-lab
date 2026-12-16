@@ -8996,18 +8996,18 @@ const DGART = {sA:'data:image/webp;base64,UklGRnJpAQBXRUJQVlA4WAoAAAAQAAAA/wIA/w
 const DG = {
   COLS: 6, ROWS: 5, MAXWIN: 10000, MIN: 5,
   // symbol ids 0-4 low gems, 5-7 mid, 8-11 high; "S" scatter, "R" rainbow
-  W: [30, 30, 30, 30, 30, 4, 4, 4, 2, 2, 1.5, 1], SC: 1.75, RB: 0.2, RBF: 1.4, WLD: 2.4, WLDF: 5,
+  W: [30, 30, 30, 30, 30, 4, 4, 4, 2, 2, 1.5, 1], SC: 1.64, RB: 0.12, RBF: 1.4, WLD: 2.4, WLDF: 5,
   PAY: [[.05, .12, .4, 1.2, 4, 12], [.055, .13, .43, 1.3, 4.3, 13], [.06, .14, .46, 1.4, 4.6, 14], [.065, .15, .5, 1.5, 5, 15], [.07, .16, .55, 1.6, 5.5, 16],
     [.15, .4, 1.2, 3, 10, 30], [.18, .45, 1.4, 3.5, 12, 35], [.2, .5, 1.6, 4, 14, 40],
     [.3, .9, 3, 8, 25, 70], [.35, 1.1, 3.5, 9, 30, 80], [.45, 1.4, 4.5, 12, 40, 110], [.6, 1.8, 6, 16, 55, 160]],
   CM: [1], MCAP: 100, RMIN: 3,
   K: 4.6,
   // what a golden square turns into when a Rainbow fires
-  PR: [["bronze", 84], ["silver", 4], ["gold", .3], ["clover", 6], ["pot", 1.8]],
-  BRONZE: [[.2, 30], [.4, 25], [.6, 15], [1, 12], [1.5, 8], [2, 6], [3, 3], [4, 1]],
-  SILVER: [[5, 35], [7, 25], [10, 20], [15, 12], [20, 8]],
-  GOLD: [[25, 35], [50, 30], [75, 15], [100, 10], [150, 5], [250, 3], [500, 2]],
-  CLOVER: [[2, 40], [3, 25], [4, 15], [5, 10], [7, 6], [10, 4]],
+  PR: [["bronze", 88], ["silver", 7], ["gold", .6], ["clover", 2.4], ["pot", 1.0]],
+  BRONZE: [[.2, 14], [.5, 16], [1, 22], [2, 22], [3, 15], [4, 11]],
+  SILVER: [[5, 28], [10, 30], [15, 22], [20, 20]],
+  GOLD: [[25, 30], [50, 28], [100, 20], [250, 14], [500, 8]],
+  CLOVER: [[2, 45], [3, 28], [4, 15], [5, 8], [10, 4]],
   // Luck of the Dadi: squares stay until a Rainbow wakes them. Golden Treasure: squares stay all bonus. Ultimate Rainbow: a Rainbow every spin, squares locked on, no bronze coins.
   BONUS: { 3: { name: "Luck of the Dadı", spins: 8, perm: false, forceR: false, rbf: 1.4, wld: 5, k2: 4 }, 4: { name: "Dadı's Golden Treasure", spins: 12, perm: true, forceR: false, rbf: 1.4, wld: 5, k2: 2.7 }, 5: { name: "Dadı's Ultimate Rainbow", spins: 12, perm: true, forceR: true, noBronze: true, wld: 5, pr: [["silver", 14], ["gold", 1], ["clover", 6], ["pot", 1]], k2: .02 } },
   SCF: 1, RETRIG: { 2: 2, 3: 4 }, MAXSPINS: 60, ROUNDMAX: 8,
@@ -9141,7 +9141,7 @@ const DGT = {
 <h3>Rainbow</h3><p>A Rainbow does not pay directly. It <b>wakes ALL golden squares at once</b>, and every one of them turns into a prize: a <b>bronze coin</b> (0.2× to 4×), a <b>silver coin</b> (5× to 20×), a <b>gold coin</b> (25× to 500×), a <b>four-leaf clover</b> or a <b>Pot of Gold</b>. If a Rainbow lands with fewer than 3 golden squares it first adds a few so it always has something to wake.</p>
 <p><b>Clover:</b> adds its ×2 to ×10 to every coin and pot in the 8 squares touching it (several clovers add up). <b>Pot of Gold:</b> collects the value of every coin on the board (clovers included) and pays it. Whenever a pot appears, <b>all golden squares wake again</b> for a new round of prizes, and this repeats until a round has no pot.</p>
 <h3>Free spins</h3><p>3 scatters = <b>Luck of the Dadı</b>: 8 spins; golden squares (even those from the spin that triggered it) stay until a Rainbow wakes them.<br>4 scatters = <b>Dadı's Golden Treasure</b>: 12 spins; golden squares stay for the whole bonus and wake again with every Rainbow.<br>5 scatters = <b>Dadı's Ultimate Rainbow</b>: 12 spins, a Rainbow on <b>every</b> spin, golden squares locked on, no bronze coins.<br>Retrigger in the first two bonuses: 2 scatters = +2 spins, 3 scatters = +4 spins. 4 scatters in Luck of the Dadı upgrades it to Golden Treasure. Wilds and Rainbows are more common in free spins.</p>
-<h3>Bonus buy and Bonus Hunt</h3><p>Luck of the Dadı costs 90× your bet, Golden Treasure 240× and Ultimate Rainbow 475×. <b>Bonus Hunt</b> raises the bet to 3× and makes the bonus about 4 times more likely.</p>
+<h3>Bonus buy and Bonus Hunt</h3><p>Luck of the Dadı costs 108× your bet, Golden Treasure 240× and Ultimate Rainbow 555×. <b>Bonus Hunt</b> raises the bet to 3× and makes the bonus about 3 times more likely.</p>
 <h3>Max win</h3><p>A round (base spin + its bonus) pays at most <b>10,000×</b> your bet. When it is reached the round ends.</p>
 <h3>Other</h3><p>Play money only. Target payback about 96-98%, medium volatility (real results vary; see the stats in the game history). Rules chosen where the design is open: coins are cleared after a pot round, a pot pays the sum of all coins on the board, extra Rainbows on one board play one after another.</p>` },
   tr: { title: "DADI GAMBIT", rules: "Kurallar", hist: "Geçmiş", speed: "Hız", gold: "Altın kareler", idle: "5+ küme öder. Kazanan semboller her yerden kaybolur.", spin: "Çevir", win: "KAZANÇ", rb: "GÖKKUŞAĞI!", maxwin: "MAKS KAZANÇ 10.000×",
@@ -9154,7 +9154,7 @@ const DGT = {
 <h3>Gökkuşağı</h3><p>Gökkuşağı doğrudan ödemez. <b>TÜM altın kareleri aynı anda uyandırır</b> ve her biri bir ödüle dönüşür: <b>bronz jeton</b> (0.2× – 4×), <b>gümüş jeton</b> (5× – 20×), <b>altın jeton</b> (25× – 500×), <b>dört yapraklı yonca</b> veya <b>Altın Küp</b>. 3'ten az altın kare varsa önce birkaç tane eklenir.</p>
 <p><b>Yonca:</b> ×2 – ×10 değerini çevresindeki 8 karedeki her jeton ve küpe ekler (birden fazla yonca toplanır). <b>Altın Küp:</b> tahtadaki tüm jetonların değerini toplar ve öder. Bir küp çıkarsa <b>tüm altın kareler yeniden uyanır</b>; küpsüz bir tur gelene kadar tekrarlanır.</p>
 <h3>Bedava çevirmeler</h3><p>3 scatter = <b>Dadı'nın Şansı</b>: 8 çevirme; altın kareler (tetikleyen çevirmedekiler dahil) Gökkuşağı uyandırana kadar kalır.<br>4 scatter = <b>Dadı'nın Altın Hazinesi</b>: 12 çevirme; altın kareler tüm bonus boyunca kalır.<br>5 scatter = <b>Dadı'nın Ultimate Gökkuşağı</b>: 12 çevirme, <b>her</b> çevirmede Gökkuşağı, altın kareler kilitli, bronz jeton yok.<br>İlk iki bonusta yeniden tetikleme: 2 scatter = +2, 3 scatter = +4 çevirme. Dadı'nın Şansı'nda 4 scatter Altın Hazine'ye yükseltir.</p>
-<h3>Bonus satın alma</h3><p>Dadı'nın Şansı 90×, Altın Hazine 240×, Ultimate Gökkuşağı 475×. <b>Bonus Avı</b> bahsi 3× yapar ve bonusu yaklaşık 4 kat daha olası kılar.</p>
+<h3>Bonus satın alma</h3><p>Dadı'nın Şansı 108×, Altın Hazine 240×, Ultimate Gökkuşağı 555×. <b>Bonus Avı</b> bahsi 3× yapar ve bonusu yaklaşık 3 kat daha olası kılar.</p>
 <h3>Maks kazanç</h3><p>Bir tur (ana çevirme + bonusu) en fazla bahsin <b>10.000×</b> katını öder.</p>
 <h3>Diğer</h3><p>Sadece oyun parası. Hedef geri ödeme yaklaşık %96-98, orta oynaklık.</p>` },
 };
@@ -9327,11 +9327,11 @@ function dgShowHist() {
   dgModal(`<h2>${L.hist}</h2>${h.length ? `<div class="dgtw"><table class="dgtab"><thead><tr><th>${L.round}</th><th>${L.time}</th><th>${L.bet}</th><th>${L.startb}</th><th>${L.base}</th><th>Rainbow</th><th>${L.bonus}</th><th>${L.total}</th><th>${L.net}</th><th>${L.endb}</th><th>${L.casc}</th><th>${L.sq}</th><th>${L.rbs}</th><th>${L.bonus}#</th><th>${L.mw}</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p>${L.none}</p>`}`, "wide");
 }
 // ------- game registration -------
-const DG_BUY = 90, DG_TIERS = [[3, 90, "b3", "clover"], [4, 240, "b4", "coins"], [5, 475, "b5", "rainbow"]];
+const DG_BUY = 108, DG_TIERS = [[3, 108, "b3", "clover"], [4, 240, "b4", "coins"], [5, 555, "b5", "rainbow"]];
 nsMake({
   id: "dadi", k: DGK, title: `<span id="dgTitle">DADI GAMBIT</span>`, cls: "dgwrap", cols: DG.COLS, rows: DG.ROWS, C: { BUY: DG_BUY }, anteX: 2, width: "min(780px,calc(100vw - 260px))",
   round: (rng, buy, o) => {
-    const bet = r2(parseFloat($("bet").value)) || 0, ante = !!(o && o.ante) && !buy; DG.SCm = ante ? 1.58 : 1; let R; try { R = dgRound(rng, buy, { level: cfgDadi().tier || 3 }); } finally { DG.SCm = 1; } const extra = ante ? r2(bet * 2) : 0, startBal = S.bal + (buy ? r2(bet * cfgDadi().C.BUY) : bet + extra);
+    const bet = r2(parseFloat($("bet").value)) || 0, ante = !!(o && o.ante) && !buy; DG.SCm = ante ? 1.62 : 1; let R; try { R = dgRound(rng, buy, { level: cfgDadi().tier || 3 }); } finally { DG.SCm = 1; } const extra = ante ? r2(bet * 2) : 0, startBal = S.bal + (buy ? r2(bet * cfgDadi().C.BUY) : bet + extra);
     try { dgRecord(R, bet, buy, startBal, extra); } catch (e) { }
     cfgDadi().lvl = R.bonus; return R;
   },
@@ -9582,7 +9582,7 @@ function dgMultChip(m) {
   e.classList.remove("hidden"); const b = e.querySelector("b"), up = b.textContent !== "×" + m; b.textContent = "×" + m; e.dataset.lv = m >= 6 ? 3 : m >= 3 ? 2 : 1;
   if (up && e.animate) e.animate([{ transform: "scale(.6)" }, { transform: "scale(1.25)", offset: .55 }, { transform: "scale(1)" }], { duration: 420, easing: "cubic-bezier(.3,1.6,.5,1)" });
 }
-function dgCoinM(bet, v) { const m = bet * v; if (m >= 100000) return Math.round(m / 1000) + "k"; if (m >= 10000) return (m / 1000).toFixed(1).replace(/\.0$/, "") + "k"; if (m >= 10) return String(Math.round(m)); return m.toFixed(1).replace(/\.0$/, ""); }
+function dgCoinM(bet, v) { const n = v >= 1000 ? Math.round(v).toLocaleString("en-US") : v >= 100 ? String(Math.round(v)) : v >= 10 ? (+v.toFixed(1)).toString() : (+v.toFixed(2)).toString(); return n; }
 // ---- main spin animation (same sequence as before, new motion) ----
 dgSpinAnim = async function (spin, bet, sp0, acc0, fs) {
   const cfg = NS.dadi, rd = 1, sp = DGL.speed * rd, w = (ms) => wait(ms * sp), wz = (ms) => wait(ms * sp * DGL.pz);
