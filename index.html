@@ -9394,7 +9394,7 @@ async function dgBigWin(x, payout) {
   const side = $("slotSide"), box = document.createElement("div"); box.dataset.g = "dadi"; box.className = "hidden dgante";
   box.innerHTML = `<label class="dgsw"><input type="checkbox" id="dgAnte"><span class="dgknob"></span><span class="dgat"></span></label>`;
   side.insertBefore(box, document.querySelector(".dgbuys"));
-  const upd = () => { $("dgAnte").checked = !!DGL.ante; box.querySelector(".dgat").innerHTML = DGL.lang === "tr" ? `<b>BONUS AVI · 3× BAHİS</b><small>Bonus şansı ~4× · toplam ${fmt(r2((parseFloat($("bet").value) || 0) * 3))}</small>` : `<b>BONUS HUNT · 3× BET</b><small>Bonus ~4× more likely · total ${fmt(r2((parseFloat($("bet").value) || 0) * 3))}</small>`; };
+  const upd = () => { $("dgAnte").checked = !!DGL.ante; box.querySelector(".dgat").innerHTML = DGL.lang === "tr" ? `<b>BONUS AVI · 3× BAHİS</b><small>Bonus şansı ~3× · toplam ${fmt(r2((parseFloat($("bet").value) || 0) * 3))}</small>` : `<b>BONUS HUNT · 3× BET</b><small>Bonus ~3× more likely · total ${fmt(r2((parseFloat($("bet").value) || 0) * 3))}</small>`; };
   $("dgAnte").onchange = e => { DGL.ante = e.target.checked; upd(); };
   $("bet").addEventListener("input", upd); ["half", "dbl"].forEach(id => $(id) && $(id).addEventListener("click", () => setTimeout(upd)));
   const l0 = window.__dgLab; window.__dgLab = () => { l0(); upd(); };
