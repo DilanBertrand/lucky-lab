@@ -5867,6 +5867,10 @@ body.llfs-on { overflow:hidden; }
 .dgprize .dgspr { filter:none !important; }
 .dgsym::after { animation:none !important; display:none !important; }
 .dgwrap .hxtitle { filter:none !important; }
+/* slot polish: themed big-win overlay */
+#bigwin { background:radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--acc,#ffb300) 38%, rgba(10,6,20,.55)), rgba(5,3,12,.9) 72%) !important; }
+#bigwin #bwTitle { font-size:clamp(34px,7vw,68px); filter:drop-shadow(0 5px 0 rgba(0,0,0,.5)) drop-shadow(0 0 24px var(--acc,#ffb300)); }
+#bigwin #bwAmt { text-shadow:0 0 22px var(--acc,#ffb300); }
 
 </style>
 <script>
@@ -10056,6 +10060,17 @@ const LL_SFX_DATA = {"win": "SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAA
       coin() { samp("coins", { vol: 0.8 }); }, push() {}, lose() {},
       boom() { samp("boom", { vol: 0.9 }); }, gem() {}, level() {},
       pop() {}, ping() {}, whoosh() {},
+      arp(scale, n, base) { // short plucked-bell run in a slot's own scale; longer for bigger wins
+        const S = { maj: [0, 2, 4, 7, 9], phrygian: [0, 1, 4, 5, 7, 8, 10], mixo: [0, 2, 4, 7, 9, 10], minp: [0, 3, 5, 7, 10], dorian: [0, 2, 3, 7, 9, 10], whole: [0, 2, 4, 6, 8, 10], lydian: [0, 2, 4, 6, 7, 9, 11], hira: [0, 2, 3, 7, 8], hmin: [0, 2, 3, 5, 7, 8, 11], dim: [0, 2, 3, 5, 6, 8, 9, 11] }[scale] || [0, 2, 4, 7, 9];
+        const t0 = ac.currentTime + 0.02;
+        for (let i = 0; i < n; i++) {
+          const st = S[i % S.length] + 12 * Math.floor(i / S.length), f = mtof((base || 72) + st), t = t0 + i * 0.075;
+          const o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
+          o.type = "sine"; o2.type = "triangle"; o.frequency.value = f; o2.frequency.value = f * 2.001; lp.type = "lowpass"; lp.frequency.value = 3800;
+          g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.11 * (0.7 + 0.3 * (i / n)), t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+          o.connect(g); o2.connect(g); g.connect(lp); lp.connect(sfxG); o.start(t); o2.start(t); o.stop(t + 0.55); o2.stop(t + 0.55);
+        }
+      },
       win(mult = 1) {
         if (mult >= 10) { samp("jackpot", { vol: mult >= 25 ? 1 : 0.85 }); }
         else if (mult >= 3) { samp("win", { vol: 1 }); samp("coins", { vol: 0.8, delay: 0.25 }); }
@@ -10243,6 +10258,37 @@ const LL_SFX_DATA = {"win": "SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAA
     }
     lw = innerWidth; lh = innerHeight;
   }, true);
+}
+
+// ---------- Slot polish layer: each slot gets its own win-sound scale and accent colour, bigger win tiers, anticipation ----------
+{
+  const SF = {
+    slots: ["maj", 76, "#ffd84d"], pkslot: ["mixo", 74, "#ff6b8a"], cosmic: ["whole", 76, "#7ab8ff"], heist: ["mixo", 72, "#ffb347"], forge: ["hmin", 69, "#ff7a2e"],
+    clover: ["maj", 74, "#4cd964"], candy: ["lydian", 79, "#ff7ad1"], salvage: ["dorian", 71, "#5ad1ff"], pharaoh: ["phrygian", 69, "#e8c15a"], wildwest: ["mixo", 67, "#d98a4a"],
+    neon: ["minp", 76, "#ff4de1"], feast: ["maj", 72, "#ffa13d"], aztec: ["dorian", 69, "#4fd08a"], space: ["whole", 74, "#9b8cff"], frozen: ["lydian", 77, "#8fe3ff"],
+    samurai: ["hira", 71, "#ff5252"], hoard: ["hmin", 67, "#ff9d2e"], haunted: ["dim", 66, "#9fe870"], celest: ["lydian", 76, "#b69cff"], titan: ["hmin", 69, "#ffcf5a"], fox: ["minp", 74, "#ff9a4d"], phoenix: ["mixo", 72, "#ff6a3d"]
+  };
+  const info = g => SF[g] || ["maj", 72, "#ffd84d"];
+  const r0 = result;
+  result = function (cost, payout, label) {
+    const g = game, out = r0.apply(this, arguments);
+    try {
+      if (g !== "dadi" && SLOTGAMES[g] && payout > 0) {
+        const bet = r2(parseFloat($("bet").value)) || cost, x = bet > 0 ? payout / bet : 0;
+        if (x >= 1.5) { const [sc, base] = info(g); const n = x >= 100 ? 16 : x >= 25 ? 12 : x >= 8 ? 9 : x >= 3 ? 6 : 4; LL_sfx("arp", sc, n, base); }
+      }
+    } catch (e) { }
+    return out;
+  };
+  const b0 = bigWinShow;
+  bigWinShow = async function (x, payout) {
+    const o = $("bigwin"), acc = info(game)[2];
+    if (o) o.style.setProperty("--acc", acc);
+    const t = $("bwTitle");
+    const p = b0.call(this, x, payout);
+    if (t) t.textContent = x >= 500 ? "LEGENDARY WIN" : x >= 250 ? "MAX CLASS WIN" : x >= 100 ? "EPIC WIN" : x >= 50 ? "MEGA WIN" : x >= 30 ? "SUPER WIN" : "BIG WIN";
+    return p;
+  };
 }
 
 })();
