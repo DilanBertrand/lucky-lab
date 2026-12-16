@@ -5872,6 +5872,12 @@ body.llfs-on { overflow:hidden; }
 #bigwin #bwTitle { font-size:clamp(34px,7vw,68px); filter:drop-shadow(0 5px 0 rgba(0,0,0,.5)) drop-shadow(0 0 24px var(--acc,#ffb300)); }
 #bigwin #bwAmt { text-shadow:0 0 22px var(--acc,#ffb300); }
 
+/* clover rarity fix visuals: boost pop stays inside the cell, clearer x-label */
+@keyframes dgBoost { 0% { transform:scale(1); } 40% { transform:scale(1.14); filter:brightness(1.4); } 100% { transform:scale(1); } }
+.dgprize.boost { outline:0 !important; }
+.dgprize.t-clover .dgspr { inset:9% !important; }
+.dgprize.t-clover b { font-size:clamp(12px,3.2cqw,22px) !important; -webkit-text-stroke:3px #063a16 !important; margin:0 !important; position:absolute; left:0; right:0; top:50%; transform:translateY(-62%); }
+
 </style>
 <script>
 (() => {
@@ -9015,7 +9021,7 @@ const DG = {
   GOLD: [[25, 30], [50, 28], [100, 20], [250, 14], [500, 8]],
   CLOVER: [[2, 45], [3, 28], [4, 15], [5, 8], [10, 4]],
   // Luck of the Dadi: squares stay until a Rainbow wakes them. Golden Treasure: squares stay all bonus. Ultimate Rainbow: a Rainbow every spin, squares locked on, no bronze coins.
-  BONUS: { 3: { name: "Luck of the Dadı", spins: 8, perm: false, forceR: false, rbf: 1.4, wld: 5, k2: 4 }, 4: { name: "Dadı's Golden Treasure", spins: 12, perm: true, forceR: false, rbf: 1.4, wld: 5, k2: 2.7 }, 5: { name: "Dadı's Ultimate Rainbow", spins: 12, perm: true, forceR: true, noBronze: true, wld: 5, pr: [["silver", 14], ["gold", 1], ["clover", 6], ["pot", 1]], k2: .02 } },
+  BONUS: { 3: { name: "Luck of the Dadı", spins: 8, perm: false, forceR: false, rbf: 1.4, wld: 5, k2: 4 }, 4: { name: "Dadı's Golden Treasure", spins: 12, perm: true, forceR: false, rbf: 1.4, wld: 5, k2: 2.7 }, 5: { name: "Dadı's Ultimate Rainbow", spins: 12, perm: true, forceR: true, wld: 5, pr: [["bronze", 55], ["silver", 33], ["gold", 3], ["clover", 5], ["pot", 4]], k2: .2 } },
   SCF: 1, RETRIG: { 2: 2, 3: 4 }, MAXSPINS: 60, ROUNDMAX: 8,
 };
 const dgPick = (rng, l) => { let t = 0; for (const x of l) t += x[1]; let v = rng() * t; for (const [a, w] of l) { v -= w; if (v < 0) return a; } return l[0][0]; };
