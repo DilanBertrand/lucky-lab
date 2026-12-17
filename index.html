@@ -7565,7 +7565,9 @@ function tmSpin(T, rng, fs, meter) {
   }
   const last = steps[steps.length - 1].grid.flat();
   let coins = 0;
-  if (T.mode === "coins") last.forEach(x => { if (x.s === "B") { x.pay = x.m * T.SCALE * (fs ? T.FSC : 1); coins += x.pay; } });
+  const dm = fs ? (T.DEPTH ? Math.min(2 + (meter.d || 0), T.DEPTH) : T.FSC) : 1;
+  if (T.mode === "coins") last.forEach(x => { if (x.s === "B") { x.pay = x.m * T.SCALE * dm; coins += x.pay; } });
+  if (T.mode === "coins" && fs && T.DEPTH) { meter.d = coins > 0 ? (meter.d || 0) + 1 : Math.max(0, (meter.d || 0) - 1); steps[steps.length - 1].label = `Drill depth <b>×${dm}</b>`; }
   const scat = last.filter(x => x.s === "S").length;
   return { steps, win: win + coins, rawWin: win, coins, mult: 1, scat };
 }
@@ -7573,7 +7575,7 @@ function tmRound(T) {
   return (rng, buy) => {
     const meter = { m: 1 }; const base = buy ? null : tmSpin(T, rng, false, meter); let total = base ? base.win : 0, fs = null;
     if (buy || base.scat >= 4) {
-      fs = []; meter.m = 1; meter.i = 0; let left = T.FS;
+      fs = []; meter.m = 1; meter.i = 0; meter.d = 0; let left = T.FS;
       while (left > 0 && fs.length < 25) { left--; const s = tmSpin(T, rng, true, meter); s.meter = meter.m; fs.push(s); total += s.win; if (s.scat >= 3) left += 5; }
     }
     return { base, fs, total };
@@ -7595,7 +7597,8 @@ function lnSpin(T, rng, fs, st) {
   const orig = lnSnap(grid), stages = [];
   if (T.post) T.post(grid, rng, fs, st, stages);
   const wins = nsLines(grid, T.SYM, T.WPAY);
-  const fsm = fs && T.STREAK ? Math.min(1 + (st.streak || 0), T.STREAK) : 1;
+  if (fs && T.ICE) { st.ice = (st.ice || 0) + stages.reduce((a, g) => a + g.changed.length, 0); }
+  const fsm = fs && T.STREAK ? Math.min(1 + (st.streak || 0), T.STREAK) : fs && T.ICE ? Math.min(1 + Math.floor((st.ice || 0) / T.ICE.per), T.ICE.max) : 1;
   wins.forEach(w => w.pay = w.raw * w.m * T.SCALE * (fs && T.FSX ? T.FSX : 1) * fsm);
   if (fs && T.STREAK) st.streak = wins.length ? (st.streak || 0) + 1 : 0;
   const scat = grid.flat().filter(x => x.s === "S").length;
@@ -7605,7 +7608,7 @@ function lnRound(T) {
   return (rng, buy) => {
     const st = { keep: [] }; const base = buy ? null : lnSpin(T, rng, false, st); let total = base ? base.win : 0, fs = null;
     if (buy || base.scat >= 3) {
-      fs = []; const fst = { keep: [], streak: 0 }; let left = T.FS;
+      fs = []; const fst = { keep: [], streak: 0, ice: 0 }; let left = T.FS;
       while (left > 0 && fs.length < 30) { left--; const s = lnSpin(T, rng, true, fst); fs.push(s); total += s.win; if (s.scat >= 3) left += 3; }
     }
     return { base, fs, total };
@@ -7614,7 +7617,7 @@ function lnRound(T) {
 const NB4 = [[0, 1], [0, -1], [1, 0], [-1, 0]];
 // Frozen Kingdom: frozen wilds spread to neighbours; in free spins the first wild of the spin freezes in place and spreads again
 const FK = { SYM: [[30, [0.25, 0.7, 2]], [27, [0.3, 0.8, 2.5]], [23, [0.4, 1, 3.5]], [17, [0.6, 1.5, 5]], [12, [1, 2.5, 8]], [7, [1.5, 5, 18]]], WPAY: [2, 6, 25],
-  SP: [{ s: "W", w: 3.0, fsw: 5, cols: [1, 2, 3, 4] }, { s: "S", w: 3.6 }], FS: 10, BUY: 57, SCALE: 1.4, SPREAD: .5, FSPREAD: .7,
+  SP: [{ s: "W", w: 3.0, fsw: 5, cols: [1, 2, 3, 4] }, { s: "S", w: 3.6 }], FS: 10, BUY: 57, SCALE: 1.4, SPREAD: .5, FSPREAD: .7, ICE: { per: 3, max: 8 },
   post(grid, rng, fs, st, stages) {
     const rounds = fs ? 2 : 1, p = fs ? FK.FSPREAD : FK.SPREAD;
     for (let k = 0; k < rounds; k++) {
@@ -7647,7 +7650,7 @@ const DH = { SYM: [[30, [0.2, 0.5, 1.5]], [26, [0.25, 0.7, 2.5]], [22, [0.35, 1,
 const FKround = lnRound(FK), SSround = lnRound(SS), DHround = lnRound(DH);
 // Aztec Sun Temple and Space Miners
 const AZ = { mode: "grow", CAP: 25, SYM: [[26, [0.3, 0.9, 2.5]], [24, [0.5, 1.2, 4]], [22, [0.6, 1.4, 5]], [20, [0.9, 1.8, 7]], [15, [1.2, 2.2, 9]], [12, [1.8, 3.5, 12]], [8, [2.5, 6, 18]]], B: 0, fsB: 1, BM: [[1, 1]], SC: 2.3, FS: 10, BUY: 30, SCALE: 0.2, LAD: [1, 2, 3, 5, 8, 12, 20, 35, 50] };
-const SM = { mode: "coins", SYM: [[28, [0.15, 0.4, 1]], [26, [0.2, 0.6, 1.5]], [22, [0.3, 0.8, 3]], [18, [0.5, 1.5, 8]], [14, [1, 3, 15]], [10, [2, 8, 40]], [6, [5, 20, 100]]], B: 1.6, fsB: 1.7, FSC: 2, BM: [[0.5, 30], [1, 26], [2, 18], [5, 12], [10, 8], [25, 4], [100, 1.5]], SC: 2.3, FS: 10, BUY: 18, SCALE: 0.2 };
+const SM = { mode: "coins", SYM: [[28, [0.15, 0.4, 1]], [26, [0.2, 0.6, 1.5]], [22, [0.3, 0.8, 3]], [18, [0.5, 1.5, 8]], [14, [1, 3, 15]], [10, [2, 8, 40]], [6, [5, 20, 100]]], B: 1.6, fsB: 1.7, FSC: 2, DEPTH: 8, BM: [[0.5, 30], [1, 26], [2, 18], [5, 12], [10, 8], [25, 4], [100, 1.5]], SC: 2.3, FS: 10, BUY: 18, SCALE: 0.2 };
 const AZround = tmRound(AZ), SMround = tmRound(SM);
 // Haunted Mansion: ghost wilds float to a new spot before every win is counted; in free spins the ghosts stay and keep haunting
 const HM = { SYM: [[31, [0.15, 0.4, 1.2]], [27, [0.2, 0.5, 1.8]], [23, [0.3, 0.8, 3]], [17, [0.5, 1.5, 7]], [12, [1, 3.5, 14]], [7, [2, 8, 40]]], WPAY: [3, 10, 50],
@@ -7667,7 +7670,7 @@ const HM = { SYM: [[31, [0.15, 0.4, 1.2]], [27, [0.2, 0.5, 1.8]], [23, [0.3, 0.8
   } };
 const HMround = lnRound(HM);
 // ---------- calibrated through the sim harness; boost like every other slot ----------
-const SXK = { aztec: 0.33, space: 0.64, frozen: 0.46, samurai: 0.066, hoard: 0.6, haunted: 2.1 };
+const SXK = { aztec: 0.33, space: 0.44, frozen: 0.115, samurai: 0.066, hoard: 0.6, haunted: 2.1 };
 AZ.SCALE *= SLOT_BOOST * SXK.aztec; SM.SCALE *= SLOT_BOOST * SXK.space; FK.SCALE *= SLOT_BOOST * SXK.frozen; SS.SCALE *= SLOT_BOOST * SXK.samurai; DH.SCALE *= SLOT_BOOST * SXK.hoard;
 HM.SCALE *= SLOT_BOOST * SXK.haunted; // coin values scale with the boost, line pays already did
 SLOT_TRIM.aztec = 1.23; SLOT_TRIM.space = 1.0; SLOT_TRIM.frozen = .9; SLOT_TRIM.samurai = .73; SLOT_TRIM.hoard = .71; SLOT_TRIM.haunted = .63;
@@ -7720,16 +7723,16 @@ sxGame({ id: "space", k: "sm", title: "SPACE MINERS", name: "Space Miners", cols
   pal: ["#7a8aa0", "#19c7d8", "#4a8cff", "#a064ff", "#ff4fb0", "#ffb62e", "#3dffb4"], vars: { "--f1": "#9fe9ff", "--f2": "#3a2a8a", "--bg1": "#120d33", "--bg2": "#07051a", "--glow": "rgba(120,100,255,.5)", "--t1": "#ffffff", "--t2": "#6bc6ff" },
   bg: "radial-gradient(ellipse at 20% 20%,#5a3aff44,transparent 50%),radial-gradient(ellipse at 80% 70%,#19c7d833,transparent 50%),linear-gradient(#0c0828,#05030f)", bgc: "#05030f", deco: [["\u{1FA90}", 6, 66, 130, .22, -12], ["\u{1F30D}", 84, 14, 90, .2, 8], ["\u{1F6F0}️", 82, 70, 70, .25, 20], ["☄️", 10, 14, 70, .22, -10]], pk: "tw", pn: 40, pe: ["✦", "·", "✧"],
   tile: ["#7a5aff", "#1a1060", "#05030f"], tileDeco: [["\u{1FA90}", 52, 80, 56, -10], ["✦", 250, 90, 28, 0]], hero: "\u{1F9D1}‍\u{1F680}", navIcon: '<path d="M12 2c4 3 6 8 5 13l-3 3h-4l-3-3c-1-5 1-10 5-13z"/><circle cx="12" cy="10" r="2" fill="#000" opacity=".4"/>',
-  buyBg: "linear-gradient(135deg,#6a4aff,#1a0a60)", buyIcon: "☄️", buyName: "Asteroid Free Spins", fsTitle: "ASTEROID FIELD!", fsInfo: (i, fs) => `Free spin <b>${i + 1}/${fs.length}</b> · coins pay double`, infoIdle: "Asteroids crack open into coins",
-  desc: "8+ of a symbol anywhere pays · wins tumble away · every asteroid left on the board cracks open into coins you keep · 4+ UFOs = 10 free spins with more asteroids and double coins", spinAnim: sxTumbleAnim("space"),
+  buyBg: "linear-gradient(135deg,#6a4aff,#1a0a60)", buyIcon: "☄️", buyName: "Asteroid Free Spins", fsTitle: "ASTEROID FIELD!", fsInfo: (i, fs) => `Free spin <b>${i + 1}/${fs.length}</b> · drill deeper for bigger coins`, infoIdle: "Asteroids crack open into coins",
+  desc: "8+ of a symbol anywhere pays · wins tumble away · every asteroid left on the board cracks open into coins you keep · 4+ UFOs = 10 free spins with more asteroids and a Drill Depth multiplier: coins start at ×2 and every spin that cracks an asteroid drills deeper (up to ×8), a dry spin lifts the drill one level", spinAnim: sxTumbleAnim("space"),
   extra: { finish: async (cfg, spin, bet, sp) => { const last = spin.steps[spin.steps.length - 1].grid; let any = false; last.forEach((col, c) => col.forEach((x, r) => { if (x.s === "B") { any = true; const e = nsEl(cfg, c, r); e.classList.add("win", "boom"); e.insertAdjacentHTML("beforeend", `<span class="val big">+${(x.pay * slotBoostX).toFixed(2)}×</span>`); } })); if (any) { ngTone(700, 1500, .25, "triangle", .05); await wait(1100 * sp); } } } });
 
 sxGame({ id: "frozen", k: "fk", title: "FROZEN KINGDOM", name: "Frozen Kingdom", cols: 5, rows: 3, C: FK, round: fkRoundF, E: ["\u{1F9E4}", "\u{1F9E3}", "\u{1F427}", "\u{1F98C}", "⛄", "\u{1F451}"], W: "❄️", S: "\u{1F3F0}",
   pal: ["#7ab8ff", "#5ad2e8", "#8f9cff", "#b08cff", "#e8f4ff", "#ffd36a"], vars: { "--f1": "#e8fbff", "--f2": "#3a78b8", "--bg1": "#0f2a48", "--bg2": "#071526", "--glow": "rgba(120,210,255,.5)", "--t1": "#ffffff", "--t2": "#7ad6ff" },
   bg: "radial-gradient(ellipse at 50% 0,#9fe9ff55,transparent 55%),linear-gradient(#123a5e,#091c33 70%,#06111f)", bgc: "#091c33", deco: [["\u{1F3D4}️", 6, 56, 170, .2, 0], ["\u{1F3D4}️", 86, 60, 150, .2, 0], ["\u{1F332}", 22, 78, 90, .22, 0], ["\u{1F332}", 74, 80, 100, .22, 0], ["\u{1F3F0}", 48, 36, 120, .12, 0]], pk: "fall", pn: 26, pe: ["❄️", "❅", "❆"],
   tile: ["#b8f0ff", "#2a68b8", "#07142a"], tileDeco: [["❄️", 50, 80, 40, -10], ["❄️", 252, 110, 30, 10]], hero: "\u{1F478}", navIcon: '<path d="M12 2v20M3 7l18 10M3 17L21 7" stroke="currentColor" stroke-width="2" fill="none"/>',
-  buyBg: "linear-gradient(135deg,#6ad2ff,#1a4a8a)", buyIcon: "❄️", buyName: "Ice Palace Free Spins", fsTitle: "THE KINGDOM FREEZES!", fsInfo: fsLine("ice spreads twice"), infoIdle: "Frozen wilds spread to their neighbours",
-  desc: "10 lines · frozen wilds (reels 2–5) spread ice to the symbols next to them before the win is counted · 3+ castles = 10 free spins where the ice spreads twice as far", spinAnim: sxLineAnim("frozen") });
+  buyBg: "linear-gradient(135deg,#6ad2ff,#1a4a8a)", buyIcon: "❄️", buyName: "Ice Palace Free Spins", fsTitle: "THE KINGDOM FREEZES!", fsInfo: fsLine("ice builds your crown"), infoIdle: "Frozen wilds spread to their neighbours",
+  desc: "10 lines · frozen wilds (reels 2–5) spread ice to the symbols next to them before the win is counted · 3+ castles = 10 free spins where the ice spreads twice as far and builds an Ice Crown: every 3 wilds the ice creates add +1 to your win multiplier (up to ×8) and it never melts", spinAnim: async (sp_, bet, sp, acc) => { const l2 = $("fkInfo2"); if (l2 && sp_.fsm > 1) { l2.innerHTML = `Ice Crown <b>×${sp_.fsm}</b>`; anim(l2, "pop"); } else if (l2) l2.innerHTML = ""; return nsLineSpin(NS.frozen, sp_, bet, sp, acc + sp_.win); } });
 
 sxGame({ id: "samurai", k: "ss", title: "SAMURAI SPIRIT", name: "Samurai Spirit", cols: 5, rows: 3, C: SS, round: ssRoundF, E: ["\u{1F359}", "\u{1F375}", "\u{1F3EE}", "\u{1F38E}", "\u{1F977}", "\u{1F47A}"], W: "⚔️", S: "⛩️", K: "\u{1F5E1}️",
   pal: ["#d85a5a", "#e07a4a", "#ffb62e", "#7ad66a", "#4a8cff", "#ff4a8a"], vars: { "--f1": "#ffd0d0", "--f2": "#a01820", "--bg1": "#2a0a12", "--bg2": "#14050a", "--glow": "rgba(255,70,90,.5)", "--t1": "#fff0f0", "--t2": "#ff4a5a" },
