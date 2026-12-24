@@ -5890,6 +5890,11 @@ body.llfs-on { overflow:hidden; }
 .dgprize.t-clover b{font-family:"Arial Black",Impact,system-ui,sans-serif !important;font-weight:900 !important;font-size:clamp(16px,5.2cqw,36px) !important;color:#d9ff9a !important;-webkit-text-stroke:0 !important;text-shadow:-2px -2px 0 #0a4a12,2px -2px 0 #0a4a12,-2px 2px 0 #0a4a12,2px 2px 0 #0a4a12,0 3px 0 #0a4a12,0 5px 0 #07340c !important;transform:translateY(-52%) !important}
 .dgprize.t-clover .dgspr{inset:0 !important}
 
+/* slot polish v2 (not Dadi): breathing room so frames are never cut by the stage edge, glossy tiles */
+#stageFit > .col:not(:has(#dgWrap)) { padding-top:10px; padding-bottom:10px; box-sizing:border-box; }
+.sxwrap .hx:not(.win)::after, .ftwrap .hx:not(.win)::after { content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,0) 38%,rgba(0,0,0,.14)); }
+.sxwrap .hx, .ftwrap .hx { position:relative; }
+
 </style>
 <script>
 (() => {
@@ -7598,7 +7603,8 @@ function lnSpin(T, rng, fs, st) {
   if (T.post) T.post(grid, rng, fs, st, stages);
   const wins = nsLines(grid, T.SYM, T.WPAY);
   if (fs && T.ICE) { st.ice = (st.ice || 0) + stages.reduce((a, g) => a + g.changed.length, 0); }
-  const fsm = fs && T.STREAK ? Math.min(1 + (st.streak || 0), T.STREAK) : fs && T.ICE ? Math.min(1 + Math.floor((st.ice || 0) / T.ICE.per), T.ICE.max) : 1;
+  if (fs && T.HOARD) st.fire = (st.fire || 0) + stages.length;
+  const fsm = fs && T.HOARD ? Math.min(1 + Math.floor((st.fire || 0) / T.HOARD.per), T.HOARD.max) : fs && T.LAPS ? Math.min(1 + (st.laps || 0), T.LAPS) : fs && T.STREAK ? Math.min(1 + (st.streak || 0), T.STREAK) : fs && T.ICE ? Math.min(1 + Math.floor((st.ice || 0) / T.ICE.per), T.ICE.max) : 1;
   wins.forEach(w => w.pay = w.raw * w.m * T.SCALE * (fs && T.FSX ? T.FSX : 1) * fsm);
   if (fs && T.STREAK) st.streak = wins.length ? (st.streak || 0) + 1 : 0;
   const scat = grid.flat().filter(x => x.s === "S").length;
@@ -7608,7 +7614,7 @@ function lnRound(T) {
   return (rng, buy) => {
     const st = { keep: [] }; const base = buy ? null : lnSpin(T, rng, false, st); let total = base ? base.win : 0, fs = null;
     if (buy || base.scat >= 3) {
-      fs = []; const fst = { keep: [], streak: 0, ice: 0 }; let left = T.FS;
+      fs = []; const fst = { keep: [], streak: 0, ice: 0, fire: 0, laps: 0 }; let left = T.FS;
       while (left > 0 && fs.length < 30) { left--; const s = lnSpin(T, rng, true, fst); fs.push(s); total += s.win; if (s.scat >= 3) left += 3; }
     }
     return { base, fs, total };
@@ -7636,7 +7642,7 @@ const SS = { SYM: [[32, [0.15, 0.4, 1]], [28, [0.2, 0.5, 1.5]], [22, [0.25, 0.7,
   } };
 // Dragon's Hoard: a dragon is wild and breathes fire; every low symbol of a random kind is upgraded to a rich one
 const DH = { SYM: [[30, [0.2, 0.5, 1.5]], [26, [0.25, 0.7, 2.5]], [22, [0.35, 1, 4]], [18, [0.6, 2, 10]], [12, [1, 3.5, 15]], [7, [2, 8, 40]]], WPAY: [2, 8, 40],
-  SP: [{ s: "W", w: 2.6, fsw: 4.4, cols: [1, 2, 3] }, { s: "S", w: 3.6 }], FS: 10, BUY: 28, SCALE: 2.1,
+  SP: [{ s: "W", w: 2.6, fsw: 4.4, cols: [1, 2, 3] }, { s: "S", w: 3.6 }], FS: 10, BUY: 28, SCALE: 2.1, HOARD: { per: 2, max: 7 },
   post(grid, rng, fs, st, stages) {
     const ds = []; grid.forEach((col, c) => col.forEach((x, r) => { if (x.s === "W") ds.push([c, r]); }));
     const used = new Set();
@@ -7654,14 +7660,14 @@ const SM = { mode: "coins", SYM: [[28, [0.15, 0.4, 1]], [26, [0.2, 0.6, 1.5]], [
 const AZround = tmRound(AZ), SMround = tmRound(SM);
 // Haunted Mansion: ghost wilds float to a new spot before every win is counted; in free spins the ghosts stay and keep haunting
 const HM = { SYM: [[31, [0.15, 0.4, 1.2]], [27, [0.2, 0.5, 1.8]], [23, [0.3, 0.8, 3]], [17, [0.5, 1.5, 7]], [12, [1, 3.5, 14]], [7, [2, 8, 40]]], WPAY: [3, 10, 50],
-  SP: [{ s: "W", w: 2.6, fsw: 3.2, cols: [0, 1, 2, 3] }, { s: "S", w: 3.6 }], FS: 10, BUY: 30, SCALE: 2.0,
+  SP: [{ s: "W", w: 2.6, fsw: 3.2, cols: [0, 1, 2, 3] }, { s: "S", w: 3.6 }], FS: 10, BUY: 30, SCALE: 2.0, LAPS: 6,
   pre(grid, rng, fs, st) { if (fs && st.keep) st.keep.forEach(([c, r]) => { if (grid[c][r].s !== "S") grid[c][r] = { s: "W", ghost: true }; }); },
   post(grid, rng, fs, st, stages) {
     const gs = []; grid.forEach((col, c) => col.forEach((x, r) => { if (x.s === "W") gs.push([c, r]); }));
     const moved = [];
     gs.forEach(([c, r]) => {
       // the ghost drifts one reel to the right (wrapping) and to any row
-      const nc = (c + 1) % 5, nr = Math.floor(rng() * 3);
+      const nc = (c + 1) % 5, nr = Math.floor(rng() * 3); if (fs && c === 4) st.laps = (st.laps || 0) + 1;
       if (grid[nc][nr].s === "S" || grid[nc][nr].s === "W") { moved.push([c, r]); return; }
       grid[c][r] = { s: Math.floor(rng() * 4) }; grid[nc][nr] = { s: "W", ghost: true }; moved.push([nc, nr]);
     });
@@ -7670,7 +7676,7 @@ const HM = { SYM: [[31, [0.15, 0.4, 1.2]], [27, [0.2, 0.5, 1.8]], [23, [0.3, 0.8
   } };
 const HMround = lnRound(HM);
 // ---------- calibrated through the sim harness; boost like every other slot ----------
-const SXK = { aztec: 0.33, space: 0.44, frozen: 0.115, samurai: 0.066, hoard: 0.6, haunted: 2.1 };
+const SXK = { aztec: 0.33, space: 0.44, frozen: 0.115, samurai: 0.066, hoard: 0.42, haunted: 1.3 };
 AZ.SCALE *= SLOT_BOOST * SXK.aztec; SM.SCALE *= SLOT_BOOST * SXK.space; FK.SCALE *= SLOT_BOOST * SXK.frozen; SS.SCALE *= SLOT_BOOST * SXK.samurai; DH.SCALE *= SLOT_BOOST * SXK.hoard;
 HM.SCALE *= SLOT_BOOST * SXK.haunted; // coin values scale with the boost, line pays already did
 SLOT_TRIM.aztec = 1.23; SLOT_TRIM.space = 1.0; SLOT_TRIM.frozen = .9; SLOT_TRIM.samurai = .73; SLOT_TRIM.hoard = .71; SLOT_TRIM.haunted = .63;
@@ -7746,14 +7752,14 @@ sxGame({ id: "hoard", k: "dh", title: "DRAGON'S HOARD", name: "Dragon's Hoard", 
   bg: "radial-gradient(ellipse at 50% 100%,#ff6a1a66,transparent 55%),linear-gradient(#1c0a06,#0c0403 70%,#070201)", bgc: "#0c0403", deco: [["\u{1F4B0}", 6, 74, 120, .3, 0], ["\u{1F4B0}", 84, 72, 130, .3, 0], ["\u{1FA99}", 20, 88, 70, .35, 0], ["\u{1F48E}", 72, 86, 70, .3, 0], ["\u{1F525}", 50, 92, 120, .2, 0]], pk: "rise", pn: 22, pe: ["\u{1F525}", "✨", "·"],
   tile: ["#ff9a3a", "#8a1a08", "#0c0403"], tileDeco: [["\u{1F525}", 56, 90, 44, -10], ["\u{1F525}", 248, 120, 34, 10]], hero: "\u{1F409}", navIcon: '<path d="M12 2c3 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-7 1 2 2 2 3-4z"/>',
   buyBg: "linear-gradient(135deg,#ff7a1a,#7a1204)", buyIcon: "\u{1F525}", buyName: "Dragon Free Spins", fsTitle: "THE DRAGON WAKES!", fsInfo: fsLine("fire upgrades to crowns"), infoIdle: "Dragon fire upgrades symbols",
-  desc: "10 lines · each dragon (reels 2–4, wild) breathes fire and upgrades every symbol of a random low kind to a richer one · 3+ treasure bags = 10 free spins where the fire upgrades to crowns", spinAnim: sxLineAnim("hoard") });
+  desc: "10 lines · each dragon (reels 2–4, wild) breathes fire and upgrades every symbol of a random low kind to a richer one · 3+ treasure bags = 10 free spins where the fire upgrades to crowns", spinAnim: async (sp_, bet, sp, acc) => { const l2 = $("dhInfo2"); if (l2 && sp_.fsm > 1) { l2.innerHTML = `Hoard <b>×${sp_.fsm}</b>`; anim(l2, "pop"); } else if (l2) l2.innerHTML = ""; return nsLineSpin(NS.hoard, sp_, bet, sp, acc + sp_.win); } });
 
 sxGame({ id: "haunted", k: "hm", title: "HAUNTED MANSION", name: "Haunted Mansion", cols: 5, rows: 3, C: HM, round: hmRoundF, E: ["\u{1F56F}\uFE0F", "\u{1F5DD}\uFE0F", "\u{1F987}", "\u{1F577}\uFE0F", "\u{1F52E}", "\u{1F383}"], W: "\u{1F47B}", S: "\u{1F3DA}\uFE0F",
   pal: ["#8a7a5a", "#b8a070", "#8a6ac8", "#6a6a7a", "#5ad2c8", "#ff8a1a"], vars: { "--f1": "#d8c8ff", "--f2": "#4a2a8a", "--bg1": "#1a1030", "--bg2": "#0a0618", "--glow": "rgba(150,110,255,.5)", "--t1": "#ffffff", "--t2": "#b89cff" },
   bg: "radial-gradient(circle at 78% 14%,#d8e8ff66,transparent 22%),radial-gradient(ellipse at 50% 100%,#5a2a9a55,transparent 55%),linear-gradient(#1a1233,#0a0716 70%,#05030c)", bgc: "#0a0716", deco: [["\u{1F3DA}\uFE0F", 50, 30, 230, .2, 0], ["\u{1F319}", 82, 4, 120, .5, 0], ["\u{1FAA6}", 8, 80, 90, .3, 0], ["\u{1FAA6}", 90, 82, 80, .3, 0], ["\u{1F987}", 20, 12, 60, .3, 0], ["\u{1F578}\uFE0F", 2, 0, 90, .3, 0]], pk: "tw", pn: 18, pe: ["\u{1F47B}", "\u2726", "\u00B7"],
   tile: ["#b89cff", "#3a1a7a", "#07030f"], tileDeco: [["\u{1F319}", 240, 70, 60, 0], ["\u{1F987}", 56, 90, 40, -10]], hero: "\u{1F3DA}\uFE0F", navIcon: '<path d="M12 2a7 7 0 0 0-7 7v13l3-2 2 2 2-2 2 2 2-2 3 2V9a7 7 0 0 0-7-7z"/><circle cx="9.5" cy="10" r="1.4" fill="#000" opacity=".5"/><circle cx="14.5" cy="10" r="1.4" fill="#000" opacity=".5"/>',
   buyBg: "linear-gradient(135deg,#8a5aff,#2a0a6a)", buyIcon: "\u{1F47B}", buyName: "Haunting Free Spins", fsTitle: "THE MANSION AWAKENS!", fsInfo: fsLine("ghosts stay and keep haunting"), infoIdle: "Ghost wilds float to a new spot each spin",
-  desc: "10 lines · ghost wilds (reels 1–4) float one reel to the right before the win is counted · 3+ haunted houses = 10 free spins where ghosts stay and keep drifting every spin", spinAnim: sxLineAnim("haunted") });
+  desc: "10 lines · ghost wilds (reels 1–4) float one reel to the right before the win is counted · 3+ haunted houses = 10 free spins where ghosts stay and keep drifting every spin", spinAnim: async (sp_, bet, sp, acc) => { const l2 = $("hmInfo2"); if (l2 && sp_.fsm > 1) { l2.innerHTML = `Seance <b>×${sp_.fsm}</b>`; anim(l2, "pop"); } else if (l2) l2.innerHTML = ""; return nsLineSpin(NS.haunted, sp_, bet, sp, acc + sp_.win); } });
 { const s = document.createElement("style"); s.textContent = sxCSS.join("\n"); document.head.append(s); }
 
 // ---------- Two more slots: Fox Lantern Festival (6x5 tumble, orbs) and Phoenix vs Serpent (5x3, 20 lines, wild reels) ----------
