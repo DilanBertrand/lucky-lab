@@ -1416,7 +1416,7 @@ const SLOT_MIN_WIN = 1.1, SLOT_LIFT_TO = 2;
 // But SLOT_SMALL_CHANCE of those small wins stay small instead: they pay back part of the bet, 0.5x to 0.8x (bigger raw win -> bigger part).
 const SLOT_SMALL_CHANCE = 0.35;
 // Per-slot trim so every slot lands near 97% payback (measured over 150k+ rounds each).
-const SLOT_TRIM = { cosmic: .64, heist: .73, forge: .68, clover: .73, candy: .875, salvage: .66, pharaoh: .55, wildwest: .8, neon: .46 };
+const SLOT_TRIM = { cosmic: .64, heist: .73, forge: .68, clover: .63, candy: .875, salvage: .66, pharaoh: .55, wildwest: .8, neon: .46 };
 const CLASSIC_RTP = 0.97;
 // Big-win shape (Dec 12): everyday wins stay small and varied, larger raw wins are paid out 1.2x-1.3x more so 2x+ and big wins show up.
 // Below SL_TAIL_FROM a raw win becomes a small win (0.3-0.8x, chance SL_SMALL) or a lifted win (SL_LOW_MIN-SL_LOW_TO x). From SL_TAIL_FROM up it pays raw * (SL_TAIL + SL_TAIL2 * min(1, (raw-1)/25)).
@@ -3441,7 +3441,7 @@ function fSpin(rng, trail, fs) {
     out.push({ grid: grid.map(col => col.map(x => ({ ...x }))), wins, mult, base, trailI: trail.i });
     if (!wins.length) break;
     win += base * mult;
-    trail.i = Math.min(trail.i + 1, tr.length - 1);
+    trail.i = Math.min(trail.i + 1 + (fs && wins.length >= 2 ? 1 : 0), tr.length - 1);
     const kill = new Set(wins.map(w => w.s));
     for (let c = 0; c < FC; c++) {
       const keep = grid[c].filter(x => !kill.has(x.s)), add = FROWS - keep.length;
@@ -3470,7 +3470,7 @@ const L_WILD = 4, L_POT = 5.5;
 const L_WILDPAY = [3, 10, 50];
 const LLINES = [[1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],[0,0,1,2,2],[2,2,1,0,0],[1,0,0,0,1],[1,2,2,2,1],[1,0,1,2,1]];
 const L_COIN = [[1, 30], [2, 25], [3, 18], [5, 12], [10, 8], [20, 4], [50, 1.5], [100, 0.5]];
-let L_PCOLLECT = 0.22, L_PMULT = 0.12;
+let L_PCOLLECT = 0.22, L_PMULT = 0.12, L_PRAIN = 0.06;
 const L_BUY = 81;
 const LSCALE = 1.407 * SLOT_BOOST, LBSCALE = 1.407 * SLOT_BOOST; // ~99% payback before SLOT_BOOST over ~2M simulated rounds
 const lPick = (rng, l) => { let t = l.reduce((a, x) => a + x[1], 0), x = rng() * t; for (const [v, w] of l) { x -= w; if (x < 0) return v; } return l[0][0]; };
@@ -3507,6 +3507,7 @@ function lBonus(rng) {
     const u = rng();
     if (i >= 3 && u < L_PCOLLECT) { picks.push({ t: "collect" }); break; }
     if (u < L_PCOLLECT + L_PMULT) { mult += 1; picks.push({ t: "mult", v: mult }); }
+    else if (i >= 1 && u < L_PCOLLECT + L_PMULT + L_PRAIN) { coins *= 2; picks.push({ t: "rain", v: coins }); }
     else { const v = lPick(rng, L_COIN) * LBSCALE; coins += v; picks.push({ t: "coin", v }); }
   }
   return { picks, coins, mult, total: coins * mult };
@@ -3594,7 +3595,7 @@ function vRound(rng, buy) {
 }
 
 // Minimum-win boost (must run before the tumble-slot configs below grab fRound / vRound)
-const __ccRaw = ccRound; ccRound = slotFloor(ccRound, SLOT_TRIM.cosmic); if (window.__SIM) window.__SIM({ cosmic: [__ccRaw, ccRound] }); hRound = slotFloor(hRound, SLOT_TRIM.heist); fRound = slotFloor(fRound, SLOT_TRIM.forge); lRound = slotFloor(lRound, SLOT_TRIM.clover); vRound = slotFloor(vRound, SLOT_TRIM.candy);
+const __ccRaw = ccRound; ccRound = slotFloor(ccRound, SLOT_TRIM.cosmic); if (window.__SIM) window.__SIM({ cosmic: [__ccRaw, ccRound] }); hRound = slotFloor(hRound, SLOT_TRIM.heist); const __fRaw = fRound, __lRaw = lRound; fRound = slotFloor(fRound, SLOT_TRIM.forge); lRound = slotFloor(lRound, SLOT_TRIM.clover); if (window.__SIM) window.__SIM({ forge: [__fRaw, fRound], clover: [__lRaw, lRound] }); vRound = slotFloor(vRound, SLOT_TRIM.candy);
 
 // ---------- Shared tumble-slot player (Thunder Forge, Candy Volcano) ----------
 const dataToBlobURL = d => { const [h, b] = d.split(","), bin = atob(b), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return URL.createObjectURL(new Blob([u], { type: h.slice(5, h.indexOf(";")) })); };
@@ -3773,6 +3774,7 @@ async function lcPlayBonus(B, bet, sp) {
       if (k >= B.picks.length || btn.disabled) return;
       const p = B.picks[k++]; btn.disabled = true; btn.classList.add("open");
       if (p.t === "coin") { coins += p.v; btn.innerHTML = `${lcImg("C")}<span class="val">${fmt(bet * p.v)}</span>`; }
+      else if (p.t === "rain") { coins = p.v; btn.innerHTML = `<span class="lmult">🌈 ×2</span>`; btn.classList.add("multp"); lcMascot("cheer"); }
       else if (p.t === "mult") { mult = p.v; btn.innerHTML = `<span class="lmult">×${p.v}</span>`; btn.classList.add("multp"); lcMascot("cheer"); }
       else { btn.innerHTML = `<span class="lcollect">COLLECT</span>`; btn.classList.add("collect"); }
       show(); anim($("lcPickInfo"), "pop");
