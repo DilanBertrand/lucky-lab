@@ -3529,7 +3529,7 @@ const V_BOMB = 1.5, V_SCAT = 0.55, V_FSB = 7;
 const V_SIZE = [1, 1.5, 2, 3, 4, 6, 8, 10, 14, 20, 30, 50, 80, 120, 200]; // cluster size 5..19+
 const V_SPOT = [[2, 40], [3, 30], [5, 18], [10, 9], [25, 3]];
 const V_FS = 10, V_BUY = 61;
-const VSCALE = 5.42 * SLOT_BOOST; // ~99% payback before SLOT_BOOST over ~800k simulated rounds
+const VSCALE = 4.7 * SLOT_BOOST; // ~99% payback before SLOT_BOOST over ~800k simulated rounds
 const vPick = (rng, l) => { let t = l.reduce((a, x) => a + x[1], 0), x = rng() * t; for (const [v, w] of l) { x -= w; if (x < 0) return v; } return l[0][0]; };
 function vCell(rng, fs) {
   const bw = fs ? V_BOMB * V_FSB : V_BOMB;
@@ -3575,6 +3575,7 @@ function vSpin(rng, meter, fs) {
     if (!cl.length) break;
     cl.forEach(w => win += w.pay);
     booms.forEach(b => meter.m += b.m);
+    if (fs && booms.length >= 2) meter.m = Math.ceil(meter.m * 1.5); // eruption chain: two bombs in one tumble = x1.5 on the whole meter
     for (let c = 0; c < VC; c++) {
       const keep = grid[c].filter((_, r) => !kill.has(vKey(c, r))), add = VROWS - keep.length;
       grid[c] = [...Array.from({ length: add }, () => vCell(rng, fs)), ...keep];
@@ -3595,7 +3596,7 @@ function vRound(rng, buy) {
 }
 
 // Minimum-win boost (must run before the tumble-slot configs below grab fRound / vRound)
-const __ccRaw = ccRound; ccRound = slotFloor(ccRound, SLOT_TRIM.cosmic); if (window.__SIM) window.__SIM({ cosmic: [__ccRaw, ccRound] }); hRound = slotFloor(hRound, SLOT_TRIM.heist); const __fRaw = fRound, __lRaw = lRound; fRound = slotFloor(fRound, SLOT_TRIM.forge); lRound = slotFloor(lRound, SLOT_TRIM.clover); if (window.__SIM) window.__SIM({ forge: [__fRaw, fRound], clover: [__lRaw, lRound] }); vRound = slotFloor(vRound, SLOT_TRIM.candy);
+const __ccRaw = ccRound; ccRound = slotFloor(ccRound, SLOT_TRIM.cosmic); if (window.__SIM) window.__SIM({ cosmic: [__ccRaw, ccRound] }); hRound = slotFloor(hRound, SLOT_TRIM.heist); const __fRaw = fRound, __lRaw = lRound, __vRaw = vRound; fRound = slotFloor(fRound, SLOT_TRIM.forge); lRound = slotFloor(lRound, SLOT_TRIM.clover); if (window.__SIM) window.__SIM({ forge: [__fRaw, fRound], clover: [__lRaw, lRound] }); /*volcano hook below*/ vRound = slotFloor(vRound, SLOT_TRIM.candy); if (window.__SIM) window.__SIM({ candy: [__vRaw, vRound] });
 
 // ---------- Shared tumble-slot player (Thunder Forge, Candy Volcano) ----------
 const dataToBlobURL = d => { const [h, b] = d.split(","), bin = atob(b), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return URL.createObjectURL(new Blob([u], { type: h.slice(5, h.indexOf(";")) })); };
