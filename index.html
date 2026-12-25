@@ -2926,7 +2926,8 @@ function ccClusters(grid) {
   return out;
 }
 // charged: COLS x ROWS booleans (persist in free spins)
-function ccSpin(rng, charged) {
+function ccSpin(rng, charged, nm) {
+  nm = nm || 1;
   const grid = Array.from({ length: COLS }, () => Array.from({ length: ROWS }, () => ccCell(rng)));
   const steps = []; let win = 0;
   for (;;) {
@@ -2934,7 +2935,7 @@ function ccSpin(rng, charged) {
     steps.push({ grid: grid.map(col => col.map(x => ({ ...x }))), wins: cl, charged: charged.map(c => c.slice()) });
     if (!cl.length) break;
     const kill = Array.from({ length: COLS }, () => Array(ROWS).fill(false));
-    cl.forEach(w => { win += w.pay; w.cells.forEach(([x, y]) => { kill[x][y] = true; charged[x][y] = true; }); });
+    cl.forEach(w => { w.pay *= nm; win += w.pay; w.cells.forEach(([x, y]) => { kill[x][y] = true; charged[x][y] = true; }); });
     for (let c = 0; c < COLS; c++) {
       const keep = grid[c].filter((_, r) => !kill[c][r]), add = ROWS - keep.length;
       grid[c] = [...Array.from({ length: add }, () => ccCell(rng)), ...keep];
@@ -2967,7 +2968,7 @@ function ccRound(rng, buy) {
   if (buy || base.scat >= 3) {
     const sticky = Array.from({ length: COLS }, () => Array(ROWS).fill(false));
     let left = FS_SPINS;
-    while (left > 0 && fs.length < 100) { left--; const r = ccSpin(rng, sticky); fs.push(r); total += r.total; if (r.scat >= 3) left += 3; }
+    while (left > 0 && fs.length < 100) { left--; const nmv = Math.min(1 + Math.floor(fs.length / 2), 5), r = ccSpin(rng, sticky, nmv); r.nm = nmv; fs.push(r); total += r.total; if (r.scat >= 3) left += 3; }
   }
   return { base, fs, total };
 }
@@ -3118,7 +3119,7 @@ async function cosmicBet(buy) {
     await wait(1800 * sp); m.classList.add("hidden"); m.style.fontSize = "";
     $("ccWrap").classList.add("fs");
     for (let i = 0; i < R.fs.length; i++) {
-      $("ccFS").dataset.base = `FREE SPIN ${i + 1} / ${R.fs.length}`; $("ccFS").textContent = $("ccFS").dataset.base;
+      $("ccFS").dataset.base = `FREE SPIN ${i + 1} / ${R.fs.length} · NEBULA HEAT ×${R.fs[i].nm}`; $("ccFS").textContent = $("ccFS").dataset.base;
       acc += await ccPlay(R.fs[i], bet, sp, true, acc);
       $("ccWin").textContent = acc ? `TOTAL ${fmt(bet * acc)}` : "";
       await wait(250 * sp);
@@ -3593,7 +3594,7 @@ function vRound(rng, buy) {
 }
 
 // Minimum-win boost (must run before the tumble-slot configs below grab fRound / vRound)
-ccRound = slotFloor(ccRound, SLOT_TRIM.cosmic); hRound = slotFloor(hRound, SLOT_TRIM.heist); fRound = slotFloor(fRound, SLOT_TRIM.forge); lRound = slotFloor(lRound, SLOT_TRIM.clover); vRound = slotFloor(vRound, SLOT_TRIM.candy);
+const __ccRaw = ccRound; ccRound = slotFloor(ccRound, SLOT_TRIM.cosmic); if (window.__SIM) window.__SIM({ cosmic: [__ccRaw, ccRound] }); hRound = slotFloor(hRound, SLOT_TRIM.heist); fRound = slotFloor(fRound, SLOT_TRIM.forge); lRound = slotFloor(lRound, SLOT_TRIM.clover); vRound = slotFloor(vRound, SLOT_TRIM.candy);
 
 // ---------- Shared tumble-slot player (Thunder Forge, Candy Volcano) ----------
 const dataToBlobURL = d => { const [h, b] = d.split(","), bin = atob(b), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return URL.createObjectURL(new Blob([u], { type: h.slice(5, h.indexOf(";")) })); };
